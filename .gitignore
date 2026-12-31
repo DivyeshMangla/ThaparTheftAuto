@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vercel/
+.claude/
+docs/
+
+# Local secrets and machine-specific files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
