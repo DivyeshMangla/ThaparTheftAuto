@@ -259,7 +259,8 @@ const level = (q, a, b) => {
   return q.solids.some((s) => s.y1 > h + 0.5 && s.y0 < h + 1.6 && Math.abs(s.x - a) < s.r && Math.abs(s.z - b) < s.r && (inside(s.p, a, b) || edgeDist(s.p, a, b) < 0.28)) ? null : h;
 };
 const ground = (nx, nz) => { // height you may stand at, or null
-  const roomHeight = hostels.ground(nx,nz,y); if (roomHeight !== undefined) return roomHeight;
+  const roomHeight = hostels.ground(nx,nz,y,blocked);
+  if (roomHeight !== undefined) return roomHeight;
   const zn = zoneAt(nx, nz); if (zn) return level(zn, nx, nz);
   if (nx < -1600 || nx > 1100 || nz < -1000 || nz > 1100) return null;
   for (const t of TOWERS) if (inside(t.p, nx, nz) || edgeDist(t.p, nx, nz) < 0.35) return null;
@@ -275,7 +276,7 @@ const ground = (nx, nz) => { // height you may stand at, or null
 let fly = false;
 const FLYTEXT = 'Flying: WASD move, Space up, C down, Shift fast, F land';
 const landY = () => { // where you would come down from here, or null over a roof
-  const roomHeight = hostels.ground(x,z,y); if (roomHeight !== undefined) return roomHeight;
+  const roomHeight = hostels.ground(x,z,y,blocked); if (roomHeight !== undefined) return roomHeight;
   const zn = zoneAt(x, z); if (zn) return level(zn, x, z);
   if (TOWERS.some((t) => inside(t.p, x, z)) || (y < DECK - 1 || !inside(DECK_POLY, x, z) ? blocked(x, z) : false)) return null;
   if (inStair(x, z) && !underStair(x, y)) return stairY(x, z);
@@ -316,10 +317,11 @@ function frame(dt) {
   cam.position.set(x, y + 1.65, z); cam.rotation.set(pitch, yaw, 0, 'YXZ');
   const ax = Math.round((x - Math.sin(yaw) * 55) / 8) * 8, az = Math.round((z - Math.cos(yaw) * 55) / 8) * 8, k = ax + ',' + az;
   const pk = Math.round(x / 5) + ',' + Math.round(z / 5) + (y > 45 ? 'h' : y > 30 ? 'm' : y > 14 ? 'l' : ''); if (pk !== plantKey) { plantKey = pk; sets.forEach((f) => f(x, z, y)); for (const s of camp.small) s.visible = Math.hypot(s.userData.c.x - x, y, s.userData.c.z - z) < 90 + s.userData.r; R.shadowMap.needsUpdate = true; }
+  camp.updateGDoors?.(x,y,z,dt);
   if (hostels.update(x,y,z,dt,fly,yaw)) R.shadowMap.needsUpdate = true;
   U.uTime.value += dt; whereAmI();
   if (k !== anchor) { anchor = k; sun.target.position.set(ax, 0, az); sun.position.copy(sun.target.position).addScaledVector(sunV, 200); sun.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true; }
-  const under = y < 1 && inside(DECK_POLY, x, z) && (!VOIDS.some((p) => inside(p, x, z)) || (inStair(x, z) && underStair(x, y))) ? 4.8 : 1; adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;
+  const under = y < 1 && inside(DECK_POLY, x, z) && (!VOIDS.some((p) => inside(p, x, z)) || (inStair(x, z) && underStair(x, y))) ? 4.8 : (camp.hallExposure?.(x,y,z) ?? 1); adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;
   comp.render(dt);
   if (later && (!bringIn || drawn < 3)) { // each one is a short pause: back to back on the menu, soon when standing still, rarely when moving
     const now = performance.now(), busy = f || s || Math.abs(yaw - lastYaw) + Math.abs(pitch - lastPitch) > 1e-4; lastYaw = yaw; lastPitch = pitch; if (busy) movedAt = now;

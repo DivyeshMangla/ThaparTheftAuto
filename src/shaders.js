@@ -197,7 +197,7 @@ diffuseColor.rgb=c;`)
     .replace('#include <lights_fragment_maps>', GI('(1.-.6*occ(wPos()).r)*(1.-.45*occ(wPos()).g)*.96').replace('radiance*=', 'radiance*=.6*'));
 });
 
-export const waterMat = (c = '#1d2b1c', o = 1) => lit(new T.MeshStandardMaterial({ color: c, roughness: 0.05, transparent: o < 1, opacity: o }), 'wat', (s) => {
+export const waterMat = (c = '#1d2b1c', o = 1) => lit(new T.MeshStandardMaterial({ color: c, roughness: 0.05, userData: { water: true }, transparent: o < 1, opacity: o }), 'wat', (s) => {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
     .replace('#include <normal_fragment_maps>', `{vec3 w=wPos();vec2 q=w.xz;float t=uTime;vec2 n=vec2(0.);for(int i=0;i<4;i++){float f=1.3*pow(1.9,float(i)),a=float(i)*2.4+.6;vec2 d=vec2(cos(a),sin(a));n+=d*cos(dot(q,d)*f+t*sqrt(f)*1.3+float(i)*1.7)*.02;}
 normal=normalize((viewMatrix*vec4(n.x,1.,n.y,0.)).xyz);}`)

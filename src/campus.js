@@ -137,9 +137,9 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
-    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
+    if (b.i === 34 || b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
-    B[b.i] = { ...building(b, k, f, k === 'krav' ? { par: 0.05 } : k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
+    B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
 
   const stone = (t, x, z, th) => { const k = at([x, z], th); k.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); k.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); k.T(t, 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); k.S(0, 0, 3.6, 0.6, 2); };

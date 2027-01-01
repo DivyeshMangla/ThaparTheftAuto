@@ -20,7 +20,8 @@ function sample(o) {
 export function stage(R, sc, rt) {
   const groups = new Map(), plain = new Map(), P = new T.Vector3(1e9, 0, 0), D = new T.Vector3(), from = new T.Vector3(1e9, 0, 0), dir = new T.Vector3();
   const simple = (m) => {
-    const cut = m.alphaTest > 0 || m.transparent, k = [m.color.getHex(), cut && m.map?.uuid, cut && m.alphaMap?.uuid, m.alphaTest, m.side, m.transparent, m.opacity, m.vertexColors, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits].join();
+    // Canvas signs already contain their artwork. Keep it visible during shader preparation.
+    const cut = m.alphaTest > 0 || m.transparent || m.map?.isCanvasTexture, k = [m.color.getHex(), cut && m.map?.uuid, cut && m.alphaMap?.uuid, m.alphaTest, m.side, m.transparent, m.opacity, m.vertexColors, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits].join();
     if (!plain.has(k)) {
       const b = new T.MeshBasicMaterial({ color: m.color, map: cut ? m.map : null, alphaMap: cut ? m.alphaMap : null, alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, opacity: m.opacity, vertexColors: m.vertexColors, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
       b.onBeforeCompile = (s) => { // sun and sky light only: no shadows or reflections

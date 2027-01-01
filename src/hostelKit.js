@@ -1,3 +1,4 @@
+import {anantaCourt} from './anantaCourt.js';
 import {hostelPlan} from './hostelPlan.js';
 import {tableSetting,weights} from './hostelAmenities.js';
 const wood=0xc69970, trim=0x765337, white=0xfaf5e9, plaster=0xe8dfce, steel=0x838e8e, ink=0x33383d, light=0xffebb1;
@@ -79,6 +80,7 @@ function bedroom(f,k,r,index,n){
     b(panel,1.298,-.119,.015,.012,.01,0x73d58f,false,2);
   }
   k.door(...p(r.door,0),swap,r.id,col,1.02,-r.side);
+  r.entry=f.doors.at(-1);
   for(const s of [-1,1]){
     const cut=r.mate&&t===s?2.13:0;
     b(s*(h-.035),1.56,(D+cut)/2,.07,3.12,D-cut,plaster,true);
@@ -181,6 +183,14 @@ function fitSpace(f,k,name,x,z,w,d,entry=1){
     b(m+s*.72,1.5,c+entry*d/2,.09,3,.16,ink);
   }
   b(m,1.55,c-entry*d/2,w,3.1,.1,0x7999a4,true,3);
+  for(const sign of [-1,1]){
+    const face=c+sign*d/2;
+    for(let i=1;i<w/3.2;i++){
+      const offset=i*1.6;
+      for(const side of [-1,1])b(m+side*offset,1.54,face,.044,3.08,.139,0x536161);
+    }
+    b(m,2.61,face,w,.063,.147,0x526262);
+  }
   for(let i=0;i<=w;i+=1.6)b(x+i,1.55,c-entry*d/2,.055,3.1,.14,steel);
   b(m,2.68,c+entry*d/2,w,.86,.15,plaster);
   b(m,3.146,c,w,.095,d,0xc6bfb2);
@@ -188,10 +198,13 @@ function fitSpace(f,k,name,x,z,w,d,entry=1){
   b(m,.025,c,w,.04,d,name==='Gym'?0x305177:0xdacfbf);
   for(let a=x+1;a<x+w;a+=3)b(a,3,c,.16,.06,d*.6,light,false,2);
   const back=c-entry*(d/2-.65);
-  function seat(u,v){
+  function seat(u,v,side=1){
     b(u,.39,v,.49,.09,.47,white);
-    b(u,.67,v+.22,.49,.55,.05,white);
-    for(const a of [-.18,.18])b(u+a,.2,v,.04,.4,.36,steel);
+    b(u,.78,v+.22*side,.47,.257,.045,white);
+    for(const a of [-.18,.18]){
+      b(u+a,.34,v+.198*side,.033,.653,.033,steel);
+      b(u+a,.2,v-.18*side,.033,.393,.033,steel);
+    }
   }
   if(name==='Gym'){
     weights(prop,x+w-3.3,z+d-.65);
@@ -229,7 +242,7 @@ function fitSpace(f,k,name,x,z,w,d,entry=1){
       }
       for(const a of [-.6,.6]){
         b(u+a,.38,v,.08,.76,.68,steel);
-        for(const s of [-1,1])seat(u+a,v+s*.8);
+        for(const s of [-1,1])seat(u+a,v+s*.8,s);
       }
     }
     b(m,.55,back,w-.6,1,.68,white,true);
@@ -359,11 +372,6 @@ function common(b,f,k,n,roof){
   }
   if(n){
     const l=f.lounge;
-    f.polys.push(rect(l-4,11.8,8,4));
-    for(const s of [-1,1])box(l+s*4,1.55,13.8,.12,3.1,4,white,true);
-    box(l,1.51,15.8,8,3,.12,0x84a6ac,true,3);
-    box(l,3.07,13.8,8,.19,4,white);
-    for(let i=-4;i<=4;i++)box(l+i,1.55,15.8,.06,3.1,.17,white);
     for(const s of [-1,1]){
       box(l+s*2,.79,14.95,2.8,.09,.8,wood,true);
       for(let i=-1;i<=1;i++){
@@ -415,22 +423,9 @@ export function buildPlans(){
     if(n){
       f.polys.push(rect(0,0,65.1,48.8));
       if(f.i){
-        f.holes.push(rect(11.2,11.8,43.5,23.5));
-        const edge=(x,z,w,d)=>{
-          k.box(x,.48,z,w,.96,d,white,true);
-          if(!roof){
-            k.box(x,1.93,z,w,1.94,d,0x83a5ab,false,3);
-            k.box(x,2.99,z,w,.2,d,white);
-            const count=Math.ceil((w+d)/1.6);
-            for(let i=0;i<count;i++)k.box(x+(w>.2?w*((i+.5)/count-.5):0),1.9,z+(d>.2?d*((i+.5)/count-.5):0),.072,2,.072,white);
-          }
-        };
-        edge(11.2,23.55,.14,23.5);edge(54.7,23.55,.14,23.5);edge(32.95,35.3,43.5,.14);
-        if(roof)edge(32.95,11.8,43.5,.14);
-        else{
-          edge((11.2+f.lounge-4)/2,11.8,f.lounge-15.2,.14);
-          edge((54.7+f.lounge+4)/2,11.8,50.7-f.lounge,.14);
-        }
+        anantaCourt(f,k,roof);
+        f.court=new Float32Array(f.boxes);
+        f.boxes.length=0;
       }
     }else{
       f.polys.push(f.i<4?b.core:b.upper);

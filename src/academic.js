@@ -93,7 +93,20 @@ export function buildAcademic(api, K) {
   /* ───────── Venture Lab: white portal to the south, metal roof climbing to a perforated box ───────── */
   {
     const W = '#eeeeea', MT = '#8796a1', G = '#8f9391', Hf = 11.5, Hr = 21.5, FL = [285.5, -18.6], FR = [264.2, -17.7], BR = [252, -39.3], BL = [274.8, -38.5], f = at(FR, Math.atan2(FL[1] - FR[1], FL[0] - FR[0])), L = Math.hypot(FL[0] - FR[0], FL[1] - FR[1]), dot = jali(0.6, dots, '#a3a5a4', { flat: 1 });
-    for (const u of [0.45, L - 0.45]) k0(f, u); function k0(k, u) { k.B(u, Hf / 2, 1.2, 0.9, Hf, 4.4, W, pl); } f.B(L / 2, Hf - 0.65, 1.2, L, 1.3, 4.4, W, pl); pane(f, 0.9, L - 0.9, 0.35, Hf - 1.3, -0.4, 10, { f: '#39424a', t: 0.08, c: '#1d2c35', bars: [1.8, 3.2, 4.6, 6, 7.4, 8.8] }); for (let j = 0; j < 7; j++) f.B(1.5, 1.05 + j * 1.4, -0.3, 1.1, 1.3, 0.05, '#c9cdce', s1);
+    for (const u of [0.45, L - 0.45]) k0(f, u); function k0(k, u) { k.B(u, Hf / 2, 1.2, 0.9, Hf, 4.4, W, pl); } f.B(L / 2, Hf - 0.65, 1.2, L, 1.3, 4.4, W, pl); // Clear entrance and an open centre pair. 0182 shows the depth of the portal.
+    const m=L/2, frame='#293236';
+    pane(f,.9,L-.9,3.17,Hf-1.3,-.4,10,{k:'gl2',f:frame,t:.063,c:'#223339',bars:[4.6,6,7.4,8.8]});
+    for(const [a,b] of [[.9,m-1.1],[m+1.1,L-.9]]){
+      pane(f,a,b,.35,3.17,-.4,5,{k:'gl2',f:frame,t:.066,c:'#223339',bars:[1.78]});
+      f.S((a+b)/2,-.4,b-a,.11,3.17);
+    }
+    for(const side of [-1,1]){
+      const x=m+side*1.26;
+      f.C(x,1.54,-.23,.023,1.21,'#a9acab');
+      for(const y of [1,2.08]) f.B(x,y,-.29,.035,.035,.14,'#a9acab');
+      f.T(side>0?'SLIDE  →':'←  SLIDE',m+side*1.85,1.36,-.295,.87,.19,{bg:'#e97224',wt:800});
+    }
+    for (let j = 0; j < 7; j++) f.B(1.5, 1.05 + j * 1.4, -0.3, 1.1, 1.3, 0.05, '#c9cdce', s1);
     f.B(L / 2, 0.17, 1.2, L - 1.6, 0.34, 4.6, '#b6b3ab', { k: 'pv' }); f.B(L / 2, 0.08, 4, L - 3, 0.16, 1, '#b6b3ab', { k: 'pv' }); f.B(L / 2, 0.35, 1.9, 0.5, 0.02, 3.6, '#d9a531', s1); for (const u of [L / 2 - 2.4, L / 2, L / 2 + 2.4]) for (const s of [-0.5, 0.5]) { f.B(u + s, 1, 3.9, 0.05, 0.05, 1.2, '#26292b', s1); for (const v of [3.4, 4.4]) f.B(u + s, 0.6, v, 0.05, 0.9, 0.05, '#26292b', s1); } put('floors', [{ p: [f.Q(1, -0.3), f.Q(L - 1, -0.3), f.Q(L - 1, 3.5), f.Q(1, 3.5)], h: 0.34 }]); f.S(0.45, 1.2, 0.9, 4.4, 11); f.S(L - 0.45, 1.2, 0.9, 4.4, 11);
     { const s = at(f.Q(L - 0.92, 1.3), f.th + HP); s.B(0, 2.9, 0.03, 3, 1.1, 0.05, '#f6f6f4'); s.T('VentureLab', 0.35, 3.08, 0.1, 2.1, 0.5, { fg: '#26357f', wt: 800 }); s.T('THAPAR', 0.15, 2.65, 0.1, 1.5, 0.34, { fg: '#26357f', wt: 800 }); s.B(-1.15, 2.95, 0.08, 0.16, 0.6, 0.04, '#26357f', { rz: 0.4, s: 1 }); s.B(-0.93, 2.98, 0.08, 0.14, 0.5, 0.04, '#3a9b83', { rz: -0.4, s: 1 }); }
     const A = (p, y) => [p[0], y, p[1]]; quad('#c3c9cc', A(FR, Hf), A(FL, Hf), A(BL, Hr), A(BR, Hr)); for (const [a, b] of [[FR, BR], [FL, BL]]) { quad(MT, A(a, 0), A(b, 0), A(b, Hr), A(a, Hf)); const sg = a === FR ? at(b, Math.atan2(a[1] - b[1], a[0] - b[0])) : at(a, Math.atan2(b[1] - a[1], b[0] - a[0])), l = Math.hypot(a[0] - b[0], a[1] - b[1]); for (let u = 0.6; u < l; u += 0.9) { const t = a === FR ? 1 - u / l : u / l, h = Hf + (Hr - Hf) * t; sg.B(u, h / 2, 0.03, 0.05, h, 0.07, '#73828d', s1); } pane(sg, 2, l - 2, 0.9, 2.9, 0.05, Math.round(l / 1.5), { f: '#39424a' }); }
@@ -106,7 +119,111 @@ export function buildAcademic(api, K) {
       const c = T0.reduce((a, q) => [a[0] + q[0] / T0.length, a[1] + q[1] / T0.length], [0, 0]); solid(T0, 20); sides(T0).forEach(({ k, L: l }, i, all) => { if (i === all.length - 1) return; const n = Math.max(2, Math.round(l / 0.42)); for (let j = 0; j < n; j++) { const q = k.Q(((j + 0.5) * l) / n, 0), d = Math.hypot(q[0] - 264, q[1] + 48), h = d > 16.5 ? H2 : H1; k.B(((j + 0.5) * l) / n, h / 2 + 0.2, 0, 0.1, h, 0.34, '#c9cdcd'); } });
       for (let y = 4.1; y < 20; y += 4.1) { out.roof(T0, y, '#b9b8b2'); const k = at(c); k.B(0, y - 0.1, 0, 2.4, 0.2, 2.4, '#b9b8b2', pl); k.B(0.9, y - 2.1, 0, 1.2, 0.18, 4.8, '#a9a8a2', { rx: 0.86, k: 'pl' }); k.B(-0.9, y - 2.1, 0, 1.2, 0.18, 4.8, '#a9a8a2', { rx: -0.86, k: 'pl' }); }
     }
-    solid([FL, FR, BR, BL].map((q, i) => (i < 2 ? [q[0], q[1] - 0.5] : q)), 12); solid(RB, 20); dot.build('ventureScreen'); const g = at(f.Q(L / 2, 8), f.th); g.B(0, 0.012, 0, L + 4, 0.024, 8, '#a5705c', { k: 'pv' }); kerb(g, -L / 2 - 2, L / 2 + 2, 4.1); put('keep', [[g.Q(-L / 2 - 2, -4), g.Q(L / 2 + 2, -4), g.Q(L / 2 + 2, 4.3), g.Q(-L / 2 - 2, 4.3)]]); put('noTrees', [[f.Q(-3, 0), f.Q(L + 3, 0), f.Q(L + 3, 26), f.Q(-3, 26)]]); void G;
+    // Venture Lab ground atrium. The contractor frames record the features,
+    // while the exact locations and dimensions inside this skewed footprint are estimates.
+    const atDepth=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+    const hall=[FR,FL,BL,BR];
+    put('keep',[hall]);
+    out.roof(hall,.34,'#b6b8b6');
+    for(let i=0;i<3;i++){
+      const a=i/3,b=(i+1)/3;
+      put('floors',[{p:[atDepth(FR,BR,a),atDepth(FL,BL,a),atDepth(FL,BL,b),atDepth(FR,BR,b)],h:.34}]);
+    }
+    for(const [a,b] of [[FR,BR],[FL,BL],[BR,BL]]){
+      const edge=at(a,Math.atan2(b[1]-a[1],b[0]-a[0])),w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      edge.S(w/2,0,w,.22,12);
+      if(a===BR){
+        edge.B(w/2,Hr/2,0,w,Hr,.38,'#e1dfdc',pl);
+        // Recessed office fronts on the rear galleries, looking into the atrium.
+        for(let j=0;j<5;j++){
+          const h=.34+4.87*j;
+          if(j<4){
+            for(const x of [3.16,8.06,13,18]){
+              pane(edge,x-2.28,x+2.28,h+.19,h+3.68,.26,4,{f:'#705340',c:'#273d47',bars:[h+2.54]});
+              edge.B(x-1.69,h+1.31,.35,1.08,2.49,.07,'#937051');
+              edge.C(x-1.27,h+1.23,.43,.022,.43,'#cccac4');
+            }
+          }
+          if(!j) continue;
+          edge.B(w/2,h-.13,1.36,w,.26,2.6,frame);
+          edge.B(w/2,h-.27,2.51,w-.55,.04,.08,W,{k:'e'});
+          rail(edge,.2,w-.2,h,2.62,frame);
+        }
+        for(const x of [1.2,6.65,12.1,17.55]){
+          edge.B(x,Hr/2,2.39,.35,Hr,.35,W);
+          edge.S(x,2.39,.35,.35,Hr);
+        }
+        edge.C(10.2,7.62,1.77,1.73,4.82,'#214e80',{k:'gr'});
+        for(let i=0;i<16;i++) edge.C(10.2,5.3+i*.296,1.77,1.735,.014,'#d7d7c9',s1);
+      }
+    }
+    for(let i=1;i<6;i++){
+      const t=i/6,p=atDepth(FR,BR,t),q=atDepth(FL,BL,t);
+      const tr=at(p,Math.atan2(q[1]-p[1],q[0]-p[0])),h=Hf+(Hr-Hf)*t;
+      for(const y of [h-.18,h-1.46]) tr.B(m,y,0,L,.19,.22,W);
+      for(let j=0;j<16;j++) tr.B(.67+j*1.33,h-.82,0,.098,1.85,.12,W,{rz:j%2?.8:-.8});
+      for(const x of [1.05,L-1.05]){
+        tr.B(x,h/2,0,.39,h,.39,W,pl);
+        tr.S(x,0,.39,.39,h);
+      }
+      tr.B(m,h-1.6,0,10,.05,.14,'#fff3da',{k:'e'});
+    }
+    for(const x of [2.7,12.6]){
+      f.B(x,5.34,-10.6,4.7,.32,6.2,frame);
+      f.B(x,8.51,-10.6,4.7,.18,6.2,W);
+      pane(f,x-2.25,x+2.25,5.5,8.45,-7.53,4,{k:'gl2',c:'#76a79d',f:'#935f39',t:.098});
+      for(const s of [-1,1]){
+        f.B(x+s*2.25,7,-10.6,.14,3,6.2,'#e0dacc');
+        for(const z of [-7.62,-13.55]) f.B(x+s*2.25,10.08,z,.12,9.7,.12,frame);
+      }
+      f.B(x,6.25,-9.4,3.2,.09,1.15,'#b18358');
+      f.B(x,5.15,-10.6,.13,.06,4.4,W,{k:'e'});
+    }
+    // Stair is a visual connection to the unmodelled upper workplaces.
+    for(let j=0;j<28;j++){
+      const x=.72-j*.14,z=-3.35-j*.29,y=.34+(j+1)*.174;
+      f.B(x,y-.08,z,1.45,.16,.31,frame);
+      f.B(x,y-.145,z,1.43,.046,.309,W);
+      f.B(x+.66,y+.51,z,.036,1.02,.036,frame);
+      f.B(x+.66,y+1.02,z,.052,.052,.39,frame,{rx:.49,ry:.45});
+    }
+    f.B(-3.06,5.092,-12.3,1.65,.24,2.08,frame);
+    f.B(-4.31,5.092,-15.55,1.71,.24,6.51,frame,{ry:.456});
+    for(const s of [-1,1]){
+      f.B(-4.31+s*.77,6.25,-15.55,.047,.047,6.51,frame,{ry:.456});
+      for(let i=0;i<25;i++) f.B(-2.92+s*.77-i*.116,5.73,-12.67-i*.24,.033,1.05,.033,frame,s1);
+    }
+    for(const x of [2.7,12.6]){
+      f.B(x,5.09,-15.94,3.45,.23,4.54,frame);
+      for(const s of [-1,1]){
+        f.B(x+1.65*s,8.3,-15.94,.16,.16,4.54,frame);
+        for(let j=0;j<3;j++) f.B(x+1.65*s,6.72,-14.39-j*1.46,.11,3.54,.11,frame,{rx:j%2?.44:-.44});
+      }
+      for(const s of [-1,1]) f.B(x+s*1.24,5.88,-9.4,.068,.72,.7,W);
+    }
+    for(let j=0;j<7;j++) f.S(.51-j*.56,-3.78-j*1.16,1.87,1.2,5.3);
+    for(const [x,z] of [[4.9,-5.5],[13,-6.1],[.7,-15.4],[8.4,-15.4]]){
+      f.B(x,1.105,z,3.31,.08,1.14,'#b48253');
+      f.S(x,z,3.42,2.34,1.27);
+      for(const s of [-1,1]){
+        for(const dx of [-1.46,1.46]) f.B(x+dx,.71,z+s*.43,.07,.74,.07,frame);
+        for(const dx of [-1,0,1]){
+          f.B(x+dx,.78,z+s*.88,.46,.069,.44,W);
+          f.B(x+dx,1,z+s*1.08,.46,.45,.055,W,{rx:s*.13});
+          f.C(x+dx,.55,z+s*.88,.049,.42,frame);
+          f.C(x+dx,.365,z+s*.88,.21,.047,frame);
+        }
+      }
+    }
+    // Downlights in the underside of the white portal.
+    for(let j=0;j<9;j++) f.C(2.3+j*2.1,10.165,1.35,.105,.054,'#fff2dc',{k:'e'});
+    for(const side of [-1,1]){
+      const u=m+side*9.2;
+      for(let j=0;j<9;j++) f.B(u, .355, .18+j*.33,.055,.025,.26,'#615e56',s1);
+      for(let j=0;j<5;j++) K.hedge(...f.Q(u+side*2.2,5+j*1.35),1.11,.64+.11*Math.sin(j),1.38,-f.th);
+    }
+    out.places.push({n:'Venture Lab · Atrium',c:f.Q(m,-2),go:[f.Q(m,-1.4),f.Q(5,-15),5.18],y:.34,key:1});
+     solid(RB, 20); dot.build('ventureScreen'); const g = at(f.Q(L / 2, 8), f.th); g.B(0, 0.012, 0, L + 4, 0.024, 8, '#a5705c', { k: 'pv' }); kerb(g, -L / 2 - 2, L / 2 + 2, 4.1); put('keep', [[g.Q(-L / 2 - 2, -4), g.Q(L / 2 + 2, -4), g.Q(L / 2 + 2, 4.3), g.Q(-L / 2 - 2, 4.3)]]); put('noTrees', [[f.Q(-3, 0), f.Q(L + 3, 0), f.Q(L + 3, 26), f.Q(-3, 26)]]); void G;
     out.places.push({ n: 'Venture Lab', c: f.Q(L / 2, 8), go: [f.Q(3, 24), f.Q(L / 2, 0), 5.5], key: 1 }, { n: '', p: [FL, FR, BR, [245.9, -42.8], [247, -49.2], [253, -57], [268.6, -63.3], [274, -65.8], BL], c: [265, -40] });
   }
 
@@ -121,7 +238,43 @@ export function buildAcademic(api, K) {
     const k = at([305.2, -48.4]), L = 67.5, D = 22, C = L / 2; for (const u of [4.4, L - 4.4]) k.B(u, 4.5, 0.2, 0.8, 9, 2.6, R, pl); k.B(C, 8.45, 0.35, L, 1.15, 2.6, R, pl); k.B(C, 4, -0.35, L - 8, 1, 1, R, pl); k.B(C, 0.45, -1.1, L - 8, 0.9, 0.3, R, pl); // giant frame
     const lean = (a, b, y0, y1, v0, v1) => { const l = Math.hypot(y1 - y0, v1 - v0), t = Math.atan2(v1 - v0, y1 - y0), n = Math.round((b - a) / 1.15); k.B((a + b) / 2, (y0 + y1) / 2, (v0 + v1) / 2, b - a, l, 0.08, GL, { k: 'g', rx: t }); for (let i = 0; i <= n; i++) k.B(a + ((b - a) * i) / n, (y0 + y1) / 2, (v0 + v1) / 2 + 0.06, 0.06, l, 0.07, '#c5cac9', { rx: t, s: 1 }); k.B((a + b) / 2, y0 + (y1 - y0) * 0.3, v0 + (v1 - v0) * 0.3 + 0.06, b - a, 0.05, 0.07, '#c5cac9', s1); };
     lean(4.8, C - 6.5, 0.9, 3.5, -1.1, -0.2); lean(C + 6.5, L - 4.8, 0.9, 3.5, -1.1, -0.2); lean(4.8, L - 4.8, 4.5, 7.9, -0.9, 0.7); pane(k, C - 6.5, C + 6.5, 0.85, 3.5, -1.2, 11, { f: '#c5cac9', c: GL, bars: [2.9] }); for (const u of [C - 6.5, C - 2.2, C + 2.2, C + 6.5]) k.B(u, 6.2, 0.1, 0.45, 3.8, 0.5, R, { rx: 0.44, k: 'pl' });
-    for (let u = 0; u <= L; u += 1.2) k.B(u, 9.5, 1.3, 0.04, 1, 0.04, '#2a2422', s1); for (const y of [9.4, 9.75, 10]) k.B(C, y, 1.3, L, 0.04, 0.04, '#2a2422', s1); k.B(C, 10, -3.6, L, 2, 0.1, GL, { k: 'g' }); k.B(C, 11.3, -2.9, L, 0.75, 2.2, R, pl); out.roof([k.Q(0, 1.4), k.Q(L, 1.4), k.Q(L, -3.6), k.Q(0, -3.6)], 9.03, '#a9a49b'); // terrace
+    for (let u = 0; u <= L; u += 1.2) k.B(u, 9.5, 1.3, 0.04, 1, 0.04, '#2a2422', s1); for (const y of [9.4, 9.75, 10]) k.B(C, y, 1.3, L, 0.04, 0.04, '#2a2422', s1); k.B(C, 10, -3.6, L, 2, 0.1, GL, { k: 'g' }); k.B(C, 11.3, -2.9, L, 0.75, 2.2, R, pl); out.roof([k.Q(0, 1.4), k.Q(L, 1.4), k.Q(L, -3.6), k.Q(0, -3.6)], 9.03, '#68804d'); // terrace
+    // DJI 0183, 00:03. Green terrace with a continuous rail, pale mullions,
+    // two pitched lights on the canopy. Panel field visible in 0181 preview.
+    for(let j=0;j<=64;j++) k.B(j*L/64,10,-3.51,.045,1.95,.08,'#c8c9c2');
+    k.B(C,9.52,-3.51,L,.04,.08,'#c8c9c2');
+    k.B(C,9.09,1.5,L,.14,.23,'#e1d6be');
+    for(let j=0;j<10;j++) k.B(3+j*6.8,9.045,-1.1,.023,.012,4.65,'#4c6942',s1);
+    for(const [a,b] of [[-4.15,-12],[-20.96,-12]]){
+      const angle=Math.atan2(1.3,b-a);
+      for(let j=0;j<4;j++){
+        const v=a+(b-a)*(j+.5)/4, y=12.01+(j+.5)*1.3/4;
+        for(let i=0;i<32;i++){
+          const u=2.75+i*2;
+          k.B(u,y,v,1.96,.077,1.92,'#344458',{rx:-angle});
+          k.B(u,y+.052,v,.03,.02,1.92,'#a7afb1',{rx:-angle,s:1});
+        }
+      }
+    }
+    for(const offset of [-3.1,3.1]){
+      const mid=C+offset;
+      for(const s of [-1,1]){
+        const tip=P3(k,mid,5.04,.72), front=P3(k,mid,4.51,12.36);
+        quad(s<0?'#d9d7cc':'#babec1',tip,P3(k,mid+s*3,4.5,.72),P3(k,mid+s*3,4.5,12.36),front);
+      }
+      k.B(mid,4.455,6.5,6,.1,11.8,'#cbcbc6');
+    }
+    for(const u of [C-6.56,C+6.56]) k.B(u,4.49,6,.26,.21,13.78,R,pl);
+    for(let j=0;j<5;j++) for(const v of [3.2,8.95]){
+      const x=C+(j-2)*2.44;
+      k.B(x,3.7,v,1.36,.065,.16, DARK);
+      k.B(x,3.66,v,1.26,.03,.127,'#ffeaca',{k:'e'});
+    }
+    for(const s of [-1,1]) for(let j=0;j<5;j++){
+      const x=C+s*(8.1+j*1.18);
+      K.hedge(...k.Q(x,13.34),1.22,1.02,.71,-k.th);
+      if(j%2===0) (out.trees2 ||= []).push([...k.Q(x,15.6),.8,1]);
+    }
     quad('#a3a6a6', P3(k, 0, 11.6, -3.4), P3(k, L, 11.6, -3.4), P3(k, L, 12.9, -12), P3(k, 0, 12.9, -12)); quad('#a3a6a6', P3(k, 0, 11.6, -D), P3(k, L, 11.6, -D), P3(k, L, 12.9, -12), P3(k, 0, 12.9, -12)); { const n = at(k.Q(L, -D), Math.PI); for (let f = 0; f < 3; f++) { wall(n, 4, L - 4, f * FH, f * FH + 0.95, R); ribbon(n, 4, L - 4, f * FH + 0.95, f * FH + 3.15, -0.1); wall(n, 4, L - 4, f * FH + 3.15, (f + 1) * FH, R); } for (const a of [0, L - 4]) wall(n, a, a + 4, 3.9, 11.8, R); }
     for (const u of [2, L - 2]) { k.B(u, 7.7, -1.4, 4.2, 7.6, 0.3, R, pl); k.B(u, 3.95, -D / 2, 4, 0.2, D, '#cfc9bd', pl); k.B(u, 0.02, -D / 2, 4, 0.04, D + 3, '#aaa79d', { k: 'pv' }); } for (const u of [4.2, L - 4.2]) { k.B(u, 2, -D / 2, 0.3, 4, D, R, pl); } k.S(C, -D / 2 - 0.6, L - 8.2, D - 1, 12); // open passages at both ends
     k.B(C, 3.85, 6, 13, 0.25, 13.4, '#eeece6', pl); k.B(C, 4.15, 6, 13.4, 0.5, 13.8, R, pl); for (const s of [-1, 1]) { k.B(C + s * 5.8, 1.9, 1.7, 0.6, 3.8, 0.6, R, pl); k.S(C + s * 5.8, 1.7, 0.7, 0.7, 4); k.B(C + s * 4.8, 0.45, 1, 1.9, 0.9, 1.5, R, pl); const q = k.Q(C + s * 4.8, 1); K.hedge(...q, 1.6, 0.5, 1.2, 0, 0.9); } for (let j = 0; j < 5; j++) k.B(C, 0.075 + j * 0.15, 2.4 - j * 0.36, 7.6, 0.15, 0.4, '#a7a29a', pl); k.B(C, 0.38, -0.1, 7.6, 0.76, 2, '#a7a29a', pl); put('floors', [{ p: [k.Q(C - 3.7, -1), k.Q(C + 3.7, -1), k.Q(C + 3.7, 0.9), k.Q(C - 3.7, 0.9)], h: 0.76 }, { p: [k.Q(C - 3.7, 0.9), k.Q(C + 3.7, 0.9), k.Q(C + 3.7, 2.4), k.Q(C - 3.7, 2.4)], h: 0.38 }]);

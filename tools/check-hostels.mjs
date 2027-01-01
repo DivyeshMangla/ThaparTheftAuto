@@ -29,6 +29,17 @@ for(const b of plans){
     test('lift',f.cars[1],f.i);
     test('landing',[b.stairs[0]-.55,b.stairs[1]+1.8],f.i);
     for(const s of f.spaces)test(s.name,[s.x,s.z],f.i);
+    if(hall==='N'&&f.rooms.length){
+      assert.ok(f.court.length>0);
+      const bays=f.spaces.filter(s=>s.name==='Reading gallery'||s.name==='South lounge');
+      assert.equal(bays.length,2);
+      for(const s of bays){
+        assert.equal(walk(b,s.x,s.z,f.y),f.y);
+        const sign=s.z<20?1:-1;
+        for(let i=0;i<18;i++)assert.equal(walk(b,s.x,s.z-sign*i*.1,f.y),f.y);
+      }
+      assert.equal(walk(b,32,23,f.y),undefined,'Courtyard void must stay open');
+    }
     if(!f.i)test('entrance',hall==='N'?[1,23]:[b.end-.5,10],f.i);
     for(const r of f.rooms){
       assert.equal(r.furnishedBeds,r.beds);

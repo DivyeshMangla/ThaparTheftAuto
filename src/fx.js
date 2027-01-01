@@ -90,7 +90,7 @@ void mainImage(const in vec4 col,const in vec2 uv,const in float depth,out vec4 
 if(depth>=.9999999){if(uCl>0.){vec3 d=normalize(mat3(uCW)*vAt(uv,.5));if(d.y>0.){vec2 q=vec2(atan(d.z,d.x)/6.2831853+.5,sqrt(d.y));vec4 c=mix(textureLod(tB,q,0.),textureLod(tA,q,0.),uMix);
 float hz=exp(-d.y*5.)*.75;c=mix(c,vec4(0.,0.,0.,1.),hz);o.rgb=mix(col.rgb,col.rgb*c.a+c.rgb,uCl);}}return;}
 if(uRe<=0.)return;vec4 m=textureLod(tM,uv,0.);if(m.a<.01)return;vec3 p=vAt(uv,depth);float mz=vAt(uv,textureLod(tMD,uv,0.).r).z;if(abs(mz-p.z)>.02+.004*abs(p.z))return;
-vec3 n=normalize(m.xyz*2.-1.),wn=mat3(uCW)*n;if(wn.y>.9){vec2 w=(uCW*vec4(p,1.)).xz;wn.xz+=.012*vec2(sin(w.x*2.1+uTm*1.3)+sin(w.y*3.7-uTm),cos(w.y*2.4+uTm*1.1)+sin(w.x*4.3+uTm*1.7));n=normalize(transpose(mat3(uCW))*wn);}
+vec3 n=normalize(m.xyz*2.-1.),wn=mat3(uCW)*n;bool water=m.a>1.5;if(water)m.a-=2.;else if(wn.y>.9)m.a*=.32;if(water && wn.y>.9){vec2 w=(uCW*vec4(p,1.)).xz;wn.xz+=.012*vec2(sin(w.x*2.1+uTm*1.3)+sin(w.y*3.7-uTm),cos(w.y*2.4+uTm*1.1)+sin(w.x*4.3+uTm*1.7));n=normalize(transpose(mat3(uCW))*wn);}
 vec3 v=normalize(p),r=reflect(v,n);float F=.05+.95*pow(1.-max(dot(-v,n),0.),5.);
 float st=.35,t=st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.05,pt=0.;vec2 hit=vec2(-1.);
 for(int i=0;i<40;i++){vec3 q=p+n*.03+r*t;if(q.z>-.1)break;vec4 c=uP*vec4(q,1.);vec2 s=c.xy/c.w*.5+.5;if(any(lessThan(s,vec2(0.)))||any(greaterThan(s,vec2(1.))))break;
@@ -105,7 +105,7 @@ o.rgb=mix(col.rgb,min(textureLod(inputBuffer,hit,0.).rgb,vec3(12.))*F+col.rgb*.1
 }
 
 /* a second tiny scene holding only the glossy surfaces, so reflections know where they are and which way they face.
-   A material joins when its roughness is below 0.3, or when it sets userData.ssr (0 to 1). */
+   Mask alpha carries reflection strength plus 2 for water. A material joins when its roughness is below 0.3, or when it sets userData.ssr (0 to 1). */
 class Glossy {
   constructor(sc) {
     this.src = sc; this.sc = new T.Scene(); this.sc.matrixWorldAutoUpdate = false; this.map = new Map();
@@ -116,7 +116,7 @@ class Glossy {
     this.src.traverse((o) => {
       const m = o.material; if (!o.isMesh || !m || Array.isArray(m)) return; const s = m.userData.ssr ?? (m.isMeshStandardMaterial && m.roughness < 0.3 ? 1 - m.roughness : 0); if (!s) return;
       seen.add(o); if (this.map.has(o)) return;
-      const mt = new T.ShaderMaterial({ side: m.side, uniforms: { s: { value: s } }, vertexShader: `varying vec3 n;void main(){vec4 p=vec4(position,1.);vec3 q=normal;
+      const mt = new T.ShaderMaterial({ side: m.side, uniforms: { s: { value: s + (m.userData.water ? 2 : 0) } }, vertexShader: `varying vec3 n;void main(){vec4 p=vec4(position,1.);vec3 q=normal;
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;q=mat3(instanceMatrix)*q;
 #endif

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {buildPlans,walk} from './hostelKit.js';
 import {detailedRoom} from './hostelRooms.js';
+import {distantRooms} from './anantaCourt.js';
 
 // Detailed floors are batched on demand. The layout, collision and door
 // state stay resident even when the player is on the other side of campus.
@@ -182,10 +183,22 @@ export function createHostels(sc,camp){
     group.rotation.y=-Math.atan2(b.s,b.c);
     group.scale.z=b.sign;
     sc.add(group);
-    for(const f of b.floors)if(f.i||b.name!=='N')group.add(slab(f));
-    const n=b.name==='N', entry=n?[16,9.6]:[b.end-1.1,10];
+    for(const f of b.floors){
+      if(f.i||b.name!=='N')group.add(slab(f));
+      if(!f.court)continue;
+      const skin=new T.Group();
+      skin.position.y=f.y;
+      batch(skin,f.court,true);
+      group.add(skin);
+      if(f.rooms.length){
+        f.backing=new T.Group();
+        batch(f.backing,distantRooms(f),false);
+        skin.add(f.backing);
+      }
+    }
+    const n=b.name==='N', entry=n?[15,9.55]:[b.end-1.1,10];
     const near=b.world(...entry);
-    camp.places.push({key:true,c:near,n:(n?'Ananta':'Anantam '+b.name.slice(2))+' · Inside',go:[near,b.world(n?18:16,n?7:10),n?6.15:1.55],y:n?4.6:0});
+    camp.places.push({key:true,c:near,n:(n?'Ananta':'Anantam '+b.name.slice(2))+' · Inside',go:[near,b.world(n?33:16,n?10.1:10),n?6.15:1.55],y:n?4.6:0});
     if(n||b.name==='M-N'){
       for(const beds of [1,2]){
         const f=b.floors.find(f=>f.i>=2&&f.rooms.some(r=>r.beds===beds));
@@ -197,16 +210,15 @@ export function createHostels(sc,camp){
     }
   }
 
-  function ground(x,z,y){
+  function ground(x,z,y,campusBlocked){
     for(const b of plans){
       if(Math.abs(x-b.origin[0])>80||Math.abs(z-b.origin[1])>80)continue;
       const [u,v]=b.local(x,z);
       if(b.name==='N'&&y<4){
         if(u<0||u>65.1||v<0||v>48.8)continue;
-        // Keep the existing courtyard planting and benches.
-        if(u>11.2&&u<54.7&&v>11.8&&v<35.3&&u<48.7)return;
       }
       const h=walk(b,u,v,y);
+      if(h===0&&b.name==='N'&&campusBlocked?.(x,z))return null;
       if(h!==undefined)return h;
     }
   }
@@ -231,11 +243,13 @@ export function createHostels(sc,camp){
     for(const b of plans){
       const [u,v]=b.local(x,z);
       const dist=Math.hypot(u-30,v-18);
-      const near=dist<92&&y<62;
+      const ananta=b.name==='N';
+      const near=ananta||(dist<92&&y<62);
       b.group.visible=near;
       if(!near)continue;
       for(const f of b.floors){
-        const dy=Math.abs(f.y-y), visible=dist<51&&(dy<5.1||(!f.i&&dy<10));
+        const dy=Math.abs(f.y-y), visible=ananta?(!f.i||dist<55&&dy<4.86):dist<51&&(dy<5.1||(!f.i&&dy<10));
+        if(f.backing)f.backing.visible=!visible;
         if(visible&&!f.view){
           f.view=display(f,b.sign);b.group.add(f.view);changed=true;
         }
@@ -246,7 +260,8 @@ export function createHostels(sc,camp){
             const close=dy<2.9&&(a-u)**2+(c-v)**2<11**2;
             const across=(room.swap?v:u)-room.x;
             const along=((room.swap?u:v)-room.v)*room.side;
-            const full=dy<2.6&&along>-2.25&&along<room.depth+1&&
+            const full=dy<2.6&&along<room.depth+1&&
+              (along>-.24||along>-2.25&&room.entry.open)&&
               (Math.abs(across)<room.w/2+1.4||
                (room.mate&&along<2.65&&Math.abs(across-room.w*room.hand)<room.w/2));
             if(full)showRoom(room,f);
