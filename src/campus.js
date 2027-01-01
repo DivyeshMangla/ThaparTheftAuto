@@ -2,8 +2,16 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANANTAM } from './anantam.js';
+import { TWINS } from './agira.js';
+import { COURTS } from './courts.js';
+import { HALLS } from './halls.js';
+import { TAN } from './tan.js';
+import { GREEN_ROOMS } from './oat.js';
+import { COS } from './cos.js';
+import { buildNirvana } from './nirvana.js';
+import { buildUndercroft } from './undercroft.js';
 import { inside, edgeDist, DECK_POLY, TOWERS, DECK } from './geometry.js';
-import { facade, pieces, glassMat, lit, waterMat } from './shaders.js';
+import { worn, facade, pieces, glassMat, lit, waterMat } from './shaders.js';
 import { buildLandmarks, plainWall, kravingsPlan } from './landmarks.js';
 
 const W0 = '#d9d2c3';
@@ -126,20 +134,11 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
-    if (b.i === 4 || ANANTAM.includes(b.i)) continue; // built by hand in agira.js and anantam.js
+    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
     B[b.i] = { ...building(b, k, f, k === 'krav' ? { par: 0.05 } : k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
 
-  /* hostel towers: the grey entrance frame between the wings, and the name stone on the lawn */
-  const T0 = { 0: 'Neeram Hall', 1: 'Prithvi Hall', 2: 'Vyom Hall', 3: 'Amritam Hall', 14: 'Vahni Hall' };
-  for (const i in T0) if (B[i]) {
-    const { b, c } = B[i], zs = b.p.map((q) => q[1]); let z = Math.min(...zs) - 2; while (z < Math.max(...zs) && !inside(b.p, c[0], z)) z += 0.5; const k = at([c[0], z - 1.6], Math.PI), g = '#8a8d90';
-    for (const s of [-1, 1]) k.B(s * 6.6, 5.9, 0, 1.6, 11.8, 4.4, g); k.B(0, 11.2, 0.5, 14.8, 1.5, 5.4, g); k.B(0, 5.3, -0.5, 1.1, 10.6, 1, g); k.B(0, 5.2, -0.9, 12, 10.4, 0.2, '#101518', { k: 'g' });
-    for (let y = 0; y < 5; y++) k.B(0, 0.15 + y * 2.55, -0.72, 12, 0.1, 0.12, '#d6d8d8'); for (let u = -5; u <= 5; u += 1.25) k.B(u, 5.2, -0.72, 0.07, 10.4, 0.1, '#d6d8d8'); k.S(0, 0, 14.6, 4.4, 12);
-    k.B(5, 1.3, 12, 4.2, 1.9, 0.5, '#26282b'); k.B(5, 0.2, 12, 5, 0.4, 1.2, '#5b5751'); k.T(T0[i], 5, 1.45, 12.27, 3.8, 0.9, { wt: 400 }); k.S(5, 12, 4.4, 0.8, 2);
-    for (const s of [-1, 1]) out.palms.push([...k.Q(s * 10, 6), 6 + rn() * 2], [...k.Q(s * 14, 9), 6 + rn() * 2]);
-  }
   const stone = (t, x, z, th) => { const k = at([x, z], th); k.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); k.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); k.T(t, 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); k.S(0, 0, 3.6, 0.6, 2); };
 
   /* SBI: cream arcade with blue signs */
@@ -153,8 +152,6 @@ export function buildCampus(D, sc, tex, X) {
     const e = front(B[20].b.p, [0, -1]) || B[20].E[0], q = e.at(e.L / 2), k = at(q, Math.atan2(-e.d[1], -e.d[0])), w = '#dcdcd6'; for (const s of [-1, 1]) k.B(s * 3.3, 2.7, 0.5, 1, 5.4, 1, w); for (let r = 0; r < 3; r++) for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, R = 3.7 - r * 0.42; k.B(Math.cos(a) * R, 5.4 + Math.sin(a) * R, 0.5 - r * 0.15, 0.66 - r * 0.07, 0.4, 1, w, { rz: a + Math.PI / 2 }); }
     k.B(0, 6.5, 0, 6, 2.4, 0.2, '#cfcfc9'); k.T(['GOURMET AFFAIRS', 'G BLOCK'], 0, 4.4, 1.05, 6.2, 1.9, { bg: '#1c2f7c', glow: 0.2 }); k.B(0, 1.5, 0.08, 3.4, 3, 0.1, '#11171a', { k: 'g' }); k.B(0, 3.25, 1, 5.8, 0.14, 1.6, w); out.places.push({ n: 'G Block Canteen', c: k.Q(0, 8), go: [k.Q(0, 13), q, 3], key: 1 });
   }
-  /* TAN: open stair at the corner under a big flat canopy */
-  if (B[37]) { const e = front(B[37].b.p, [0, 1]) || B[37].E[0], k = at(e.at(3), Math.atan2(-e.d[1], -e.d[0])), w = '#dedfde'; k.B(0, 18.4, 2.5, 13, 0.5, 9, w); for (const [u, v] of [[-4.5, 5], [4.5, 5], [-4.5, 0.6], [4.5, 0.6]]) k.B(u, 9.1, v, 0.6, 18.2, 0.6, w, { rz: u > 0 ? -0.05 : 0.05 }); for (let f = 0; f < 4; f++) { k.B(0, 3.9 * f + 0.1, 4.6, 9, 0.2, 1.8, '#c9cac8'); k.B(0, 3.9 * f + 2, 2.6, 9.4, 0.22, 1.7, '#c9cac8', { rz: f % 2 ? 0.4 : -0.4 }); k.B(0, 3.9 * f + 2.9, 3.4, 9.4, 0.08, 0.08, '#6d7276', { rz: f % 2 ? 0.4 : -0.4 }); } }
   /* ELC: tall plain slabs either side of a dark glass slot */
   if (B[54]) { const k = at(B[54].c, TURN); for (const [u, h, w] of [[-9, 22, 7], [5, 19, 6], [14, 14, 4]]) { k.B(u, h / 2, -6, w, h, 1, '#dfdfdb'); k.B(u, h / 2, 6, w, h, 1, '#dfdfdb'); k.B(u, h - 0.4, 0, w, 0.8, 12, '#dfdfdb'); } k.B(-2, 9, 0, 6, 18, 9, '#15191b', { k: 'g' }); }
   /* Venture Lab: blue-gray cladding, light sloped roof and white-framed glazed entry */
@@ -200,15 +197,6 @@ export function buildCampus(D, sc, tex, X) {
   }
   /* auditorium: thin wide roof */
   if (B[7]) { const p = B[7].b.p, c = B[7].c, g = p.map(([x, z]) => [c[0] + (x - c[0]) * 1.08, c[1] + (z - c[1]) * 1.08]); roof(g, B[7].H + 0.3, '#a9a598'); for (const e of edges(g)) { const q = e.at(e.L / 2, -0.1); box(q[0], B[7].H + 0.02, q[1], e.L, 0.56, 0.25, '#8d8877', e.ry); } }
-  /* COS: brick piers with white curved brackets, shop boards */
-  if (B[47]) {
-    const N = ['JUICE BAR', 'COFFEE', 'MOMOS', 'PHOTOCOPY', 'ICE CREAM', 'PIZZA', 'STATIONERY', 'MAGGI POINT'], C = ['#b8281c', '#2a1a14', '#0f6a4a', '#1f3fa0', '#a8386a', '#c05a18']; let m = 0;
-    for (const e of B[47].E) if (e.L > 2.5) { const n = Math.max(1, Math.round(e.L / 4.2)); for (let i = 0; i <= n; i++) { const u = Math.min(Math.max((e.L * i) / n, 0.5), e.L - 0.5); for (const [o, y, h, rx, w] of [[0.3, 2.4, 4.8, 0, 1], [0.8, 5.4, 1.4, 0, 0.26], [1.15, 6.5, 1.4, 0.35, 0.26], [1.8, 7.4, 1.3, 0.85, 0.26]]) { const q = e.at(u, o); box(q[0], y, q[1], w, h, w > 0.5 ? 0.7 : 0.36, w > 0.5 ? '#94472f' : '#e9e6de', e.ry + Math.PI, { rx }); } if (i < n && e.L > 4) { const q = e.at((e.L * (i + 0.5)) / n, 0.75); sign(N[m % 8], q[0], 3.7, q[1], e.ry + Math.PI, Math.min(3.1, (e.L / n) * 0.8), 0.7, { bg: C[m++ % 6], glow: 0.35 }); } } const q = e.at(e.L / 2, 1.2); box(q[0], 7.95, q[1], e.L + 1, 0.2, 2.6, '#dcd3bd', e.ry); }
-    const c = B[47].c; out.places.push({ n: 'COS Complex', c, go: [[c[0] + 34, c[1] + 12], c, 3], key: 1 });
-  }
-  /* open air theatre: a fan of stone steps round the stage */
-  if (B[53]) { const c = B[53].c; for (let j = 0; j < 15; j++) { const r = 21 + j * 1.9, h = 0.35 + j * 0.34, n = Math.ceil((r * 1.55) / 3); for (let i = 0; i < n; i++) { const t = 1.3 + TURN + ((i + 0.5) / n) * 1.52, x = c[0] + Math.cos(t) * r, z = c[1] + Math.sin(t) * r; if (out.solids.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 1 && (inside(s.p, x, z) || edgeDist(s.p, x, z) < 1.2))) continue; box(x, h / 2, z, 3.1, h, 1.9, j % 4 === 3 ? '#a9644c' : '#b98a72', Math.PI / 2 - t); } } out.places.push({ n: 'Open Air Theatre', c: [c[0] - 6, c[1] + 22], go: [[c[0] + Math.cos(1.1) * 28, c[1] + Math.sin(1.1) * 28], [c[0] + Math.cos(2.2) * 33, c[1] + Math.sin(2.2) * 33], 1.5], key: 1 }); }
-
   function pool(p, y, c) { const g = new T.BufferGeometry(), v = p.map((q) => new T.Vector2(...q)), a = []; for (const t of T.ShapeUtils.triangulateShape(v, [])) { let [i, j, k] = t; if ((p[j][0] - p[i][0]) * (p[k][1] - p[i][1]) - (p[j][1] - p[i][1]) * (p[k][0] - p[i][0]) > 0) [j, k] = [k, j]; for (const q of [i, j, k]) a.push(p[q][0], y, p[q][1]); } g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, waterMat(c)); m.receiveShadow = true; sc.add(m); return m; }
 
   /* gates */
@@ -231,58 +219,33 @@ export function buildCampus(D, sc, tex, X) {
     k.S(L / 2, 0, L, 0.5, 2.4);
   }
 
-  /* Nirvana: terracotta wall round the pond, sloping bank, path lamps, sign */
-  pool(D.pond, 0.1, '#25331e');
-  { const p = D.pond, c = mid(p); for (const e of edges(p)) { const n = Math.max(1, Math.round(e.L / 1.2)); for (let i = 0; i < n; i++) { const u = ((i + 0.5) * e.L) / n, s = inside(p, ...e.at(u, 0.5)) ? -1 : 1, q = e.at(u, s * 1.35), r = e.at(u, s * 0.6); box(q[0], 0.31, q[1], e.L / n + 0.12, 0.62, 0.36, '#a85a3c', e.ry); box(q[0], 0.66, q[1], e.L / n + 0.14, 0.09, 0.48, '#c98e74', e.ry); box(r[0], 0.12, r[1], e.L / n + 0.3, 0.1, 1.5, '#9d9786', e.ry); } } solid(p.map(([x, z]) => [c[0] + (x - c[0]) * 1.05, c[1] + (z - c[1]) * 1.05]), 1);
-    const g = at(J(770, 536), -0.13 + TURN); for (const s of [-1, 1]) { g.B(s * 3.2, 1.6, 0, 0.7, 3.2, 0.7, '#a85a3c'); g.B(s * 3.2, 3.3, 0, 0.9, 0.2, 0.9, '#c98e74'); } g.B(0, 3.7, 0, 8, 0.8, 0.3, '#7a3a26'); g.T('NIRVANA CENTRAL PARK', 0, 3.7, -0.17, 7, 0.62, { ry: Math.PI }); for (const s of [-1, 1]) g.S(s * 3.2, 0, 0.7, 0.7, 3);
-    out.places.push({ n: 'Nirvana Park', c, go: [(() => { let q = c, m = 1; while (inside(p, ...q) || edgeDist(p, ...q) < 4) { m += 1; q = [c[0] + m, c[1] + m * 0.45]; } return q; })(), c, 1.5], key: 1 }); }
+  buildNirvana({ D, at, box, cyl, solid, out, edges, pool, sc, J, TURN });
   /* COS square, football stand and pool */
   { const a = D.areas.find((q) => q.t === 'swimming_pool'); if (a) { pool(a.p, 0.12, '#1f7ea6'); for (const e of edges(a.p)) { const q = e.at(e.L / 2, 0.9); box(q[0], 0.09, q[1], e.L + 3.4, 0.18, 1.8, '#d9d5c8', e.ry); } solid(a.p, 1); } }
 
   /* under and around the library podium */
-  {
-    const gl = { k: 'g' }, k = at([0, 0]), room = (x, z, w, d, t, o = {}) => { // glass room with a lit ceiling
-      const h = o.h || 3.4, q = at([x, z]); q.B(0, 0.04, 0, w, 0.08, d, o.floor || '#8f877c'); q.B(0, h + 0.1, 0, w + 0.2, 0.2, d + 0.2, '#3a3d40'); for (const s of [-1, 1]) { q.B(0, h / 2, (s * d) / 2, w, h, 0.05, '#9fb0b5', { k: 'gl' }); q.B((s * w) / 2, h / 2, 0, 0.05, h, d, '#9fb0b5', { k: 'gl' }); for (let u = -w / 2; u <= w / 2 + 0.01; u += w / Math.round(w / 1.6)) q.B(u, h / 2, (s * d) / 2, 0.06, h, 0.09, '#23272a'); for (let v = -d / 2; v <= d / 2 + 0.01; v += d / Math.round(d / 1.6)) q.B((s * w) / 2, h / 2, v, 0.09, h, 0.06, '#23272a'); }
-      for (let u = -w / 2 + 1.2; u < w / 2; u += 2.4) q.B(u, h - 0.06, 0, 0.12, 0.05, d * 0.8, '#fff3da', { k: 'e' }); if (t) { const s = o.side || 1; q.B(0, h - 0.35, s * (d / 2 + 0.08), Math.min(w, t.length * 0.42 + 1), 0.62, 0.08, o.bg || '#22272b'); q.T(t, 0, h - 0.35, s * (d / 2 + 0.13), Math.min(w, t.length * 0.42 + 1) * 0.95, 0.56, { ry: s > 0 ? 0 : Math.PI, glow: 0.7 }); } q.S(0, 0, w, d, h); return q; };
-    const table = (q, u, v, c = '#a47c52') => { q.C(u, 0.74, v, 0.42, 0.04, c); q.C(u, 0.38, v, 0.04, 0.72, '#33363a', { s: 1 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; q.B(u + Math.cos(a) * 0.72, 0.45, v + Math.sin(a) * 0.72, 0.4, 0.05, 0.4, '#9c5a3c', { s: 1 }); q.B(u + Math.cos(a) * 0.9, 0.7, v + Math.sin(a) * 0.9, 0.04, 0.36, 0.38, '#9c5a3c', { ry: -a, s: 1 }); q.B(u + Math.cos(a) * 0.72, 0.22, v + Math.sin(a) * 0.72, 0.05, 0.44, 0.05, '#4a4d50', { s: 1 }); } };
-    // Waterbody Cafe, where the map has it, beside a shallow pool
-    let q = room(116, 43.4, 13, 5.6, 'WATERBODY CAFE', { side: 1, floor: '#a5804f' }); q.B(0, 0.55, -1.4, 9, 1.1, 0.7, '#8a5a34'); q.B(0, 2.2, -2.6, 9, 0.9, 0.08, '#e8b83a', { k: 'e2' }); for (let i = 0; i < 5; i++) q.C(-4 + i * 2, 2.5, 0.6, 0.18, 0.24, '#e08a2c', { k: 'e' }); q.B(0, 3.1, 3.5, 13, 0.08, 1.6, '#2c4a3c', { rx: 0.22 });
-    for (let i = 0; i < 4; i++) { table(q, -5 + i * 3.3, 5.4); table(q, -3.6 + i * 3.3, 7.8); }
-    pool([[110, 55.5], [127, 55.5], [127, 62.5], [110, 62.5]].reverse(), 0.16, '#26474c'); for (const [x, z, w, d] of [[118.5, 55.3, 17.8, 0.4], [118.5, 62.7, 17.8, 0.4], [109.8, 59, 0.4, 7.4], [127.2, 59, 0.4, 7.4]]) k.B(x, 0.16, z, w, 0.32, d, '#8d8478'); solid([[109.6, 55.1], [127.4, 55.1], [127.4, 62.9], [109.6, 62.9]], 1);
-    out.places.push({ n: 'Waterbody Cafe', c: [116, 49], go: [[127, 52.2], [113, 43.5], 1.6, 1], key: 1 });
-    // lecture theatre foyer with the campus mural
-    q = room(40, 41, 9, 4.6, 'LT & LP', { side: -1 }); k.B(48.6, 1.7, 41, 8, 3.4, 4.6, '#ddd9d0'); k.S(48.6, 41, 8, 4.6, 3.4); for (const s of [-1, 1]) sign('', 48.6, 1.75, 41 + s * 2.33, s > 0 ? 0 : Math.PI, 7.6, 3, { bg: '#e6e2d8', draw: (g, w, h) => { g.fillStyle = '#a8432f'; [[0.36, 0.42, 0.1, 0.13], [0.48, 0.36, 0.12, 0.19], [0.62, 0.43, 0.08, 0.12]].forEach(([a, b, c, d]) => g.fillRect(a * w, b * h, c * w, d * h)); g.fillStyle = '#c9695a'; g.fillRect(0.3 * w, 0.55 * h, 0.44 * w, 0.03 * h); g.fillStyle = '#46515a'; for (let i = 0; i < 60; i++) g.fillRect((0.05 + ((i * 0.137) % 0.9)) * w, (0.7 + ((i * 0.071) % 0.2)) * h, 0.02 * w, 0.006 * h); g.fillStyle = '#5b7a4a'; for (let i = 0; i < 22; i++) { g.beginPath(); g.arc((0.06 + i * 0.042) * w, 0.54 * h, 0.016 * w * (1 + (i % 3) * 0.4), 0, 7); g.fill(); } } });
-    out.places.push({ n: 'LT Area', c: [40, 37], go: [[35, 32.5], [42.5, 40], 1.9, 1], key: 1 });
-    // activity spaces
-    for (const [n, x, z] of [['ACTIVITY SPACE 1', 74, 84.2], ['ACTIVITY SPACE 2', 60, 90.6]]) { q = room(x, z, 11, 5.4, n, { side: -1, floor: '#77807c' }); for (let i = 0; i < 3; i++) table(q, -3.4 + i * 3.4, 0.2, '#d8d4ca'); q.B(-5.2, 1.6, 0, 0.06, 1.2, 3, '#f0efea', { k: 'e2' }); out.places.push({ n: n[0] + n.slice(1).toLowerCase().replace('space', 'Space'), c: [x, z - 5], go: [[x + 6, z - 9], [x, z], 1.6, 1], key: 1 }); }
-    // library entrance under the podium, with the bag racks outside
-    { const t = TOWERS[2].p, a = t[1], b = t[2], th = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), e = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], th + Math.PI);
-      e.B(0, 1.9, 0.2, L * 0.62, 3.8, 0.16, '#11171a', gl); for (let i = 0; i <= 8; i++) e.B((i / 8 - 0.5) * L * 0.62, 1.9, 0.32, 0.08, 3.8, 0.12, '#5e2a22'); e.B(0, 2.7, 0.34, L * 0.62, 0.08, 0.12, '#5e2a22'); e.B(0, 4.15, 0.9, L * 0.66, 0.5, 1.7, '#8f3a2a'); e.T('BAG AREA', 0, 4.15, 1.78, 3.4, 0.4, { glow: 0.7 }); e.B(0, 0.05, 2.2, 5, 0.03, 1.8, '#33363a');
-      for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const u = s * (6.4 + j * 0.05), v = 2.2 + j * 2.1; for (let y = 0; y < 4; y++) e.B(u, 0.2 + y * 0.48, v, 0.5, 0.04, 1.9, '#8c9296'); for (const w of [-0.95, 0.95]) e.B(u, 0.9, v + w, 0.5, 1.8, 0.04, '#6d7377'); for (let y = 0; y < 4; y++) for (let i = 0; i < 4; i++) if (rn() < 0.8) e.B(u, 0.4 + y * 0.48, v - 0.7 + i * 0.46, 0.3, 0.36, 0.34, ['#20242c', '#2f3f5c', '#5a2a26', '#3b4a38', '#6a6a68', '#1c1c1e'][Math.floor(rn() * 6)], { s: 1, ry: rn() * 0.3 }); e.S(u, v, 0.6, 2, 2); }
-      e.T('BAGS HERE', 6.4, 2.35, 1.2, 1.8, 0.34, { bg: '#22272b' }); out.places.push({ n: 'Library bag area', c: e.Q(0, 5), go: [e.Q(-3, 11), e.Q(3.4, 0), 1.9, 1], key: 1 }); }
-    // CSED door on the west tower
-    { const e = at([44, 50.8], Math.PI); e.B(0, 1.9, 0.16, 8, 3.8, 0.14, '#11171a', gl); for (let i = 0; i <= 5; i++) e.B(-4 + i * 1.6, 1.9, 0.26, 0.08, 3.8, 0.12, '#5e2a22'); e.B(0, 4.1, 0.7, 9, 0.5, 1.4, '#8f3a2a'); e.T('COMPUTER SCIENCE & ENGINEERING', 0, 4.1, 1.42, 8, 0.42, { glow: 0.7 }); out.places.push({ n: 'CSED', c: e.Q(0, 4), go: [e.Q(1, 6.4), e.Q(0.2, 0), 2.4, 1], key: 1 }); }
-  }
+  buildUndercroft({ at, out, pool, solid, rn });
   for (const [n, i, x, z] of [['Vasudha Hall', 46, -14, 0], ['Ananta Hall', 49, -10, 0], ['Ira Hall', 59, -8, 0]]) if (B[i]) { const p = B[i].b.p, xm = Math.min(...p.map((q) => q[0])); stone(n, xm + x + 6, B[i].c[1] + z, Math.PI * 1.5 + 0); }
 
   /* street lamps and benches come from the road list, in main.js, through these */
   Object.assign(out, { box, cyl, at, solid, sign, J, TURN, pool, roof, edges, mid, building });
 
   /* surfaces used by hand-built places: laid stone, stained plaster, roof tiles (drawn in world metres) */
-  const ground0 = (key, frag, o = {}) => pieces(o, key, (s) => { s.uniforms.tK = { value: X.concrete_wall_008 }; s.uniforms.tK2 = { value: X.sandstone_cracks }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKn=normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;uniform sampler2D tK,tK2;float hK(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}').replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 w=wPos();vec2 q=abs(vKn.y)>.7?w.xz:vec2(abs(vKn.x)>.5?w.z:w.x,w.y);${frag}}`); });
+  const ground0 = (key, frag, { worn: wo, ...o } = {}) => pieces(o, key + (wo === undefined ? '' : 'w' + wo), (s) => { s.uniforms.tK = { value: X.concrete_wall_008 }; s.uniforms.tK2 = { value: X.sandstone_cracks }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKn=normal;'); if (wo !== undefined) worn(wo)(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;uniform sampler2D tK,tK2;float hK(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}').replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 w=wPos();vec2 q=abs(vKn.y)>.7?w.xz:vec2(abs(vKn.x)>.5?w.z:w.x,w.y);${frag}}`); });
   const laid = (key, w, h, joint, vary, o) => ground0('laid' + key, `float row=floor(q.y/${h.toFixed(3)}),wd=${w.toFixed(3)}*(.8+.45*hK(vec2(row,3.1)));vec2 b=vec2(q.x/wd+hK(vec2(row,7.7)),q.y/${h.toFixed(3)});vec2 i=floor(b),e=(.5-abs(fract(b)-.5))*vec2(wd,${h.toFixed(3)});float a=max(fwidth(q.x),fwidth(q.y)),j=1.-smoothstep(.004,.012+a,min(e.x,e.y));float t=hK(i);vec3 g=texture2D(${key === 'marb' ? 'tK' : 'tK2'},q*.35+t*7.).rgb;float l=dot(g,vec3(.33))/${key === 'marb' ? '.45' : '.38'};
 diffuseColor.rgb*=(1.-${joint.toFixed(2)}*j*clamp(1.4-a*22.,.15,1.))*(1.+${vary.toFixed(2)}*(t-.5))*mix(1.,l,${key === 'marb' ? '.4' : '.38'})*mix(vec3(1.),vec3(1.05,.97,.93),hK(i+9.)*${(vary * 2).toFixed(2)});${key === 'marb' ? 'float v=abs(sin((q.x*1.7+q.y*.9+t*20.)+3.*texture2D(tK,q*.13+t).r*4.));diffuseColor.rgb*=mix(.78,1.,smoothstep(0.,.16,v));' : ''}`, o);
-  const plaster = () => ground0('plas', 'float l=dot(texture2D(tK,q*.23).rgb,vec3(.33))/.45,m=dot(texture2D(tK,q*.031+.3).rgb,vec3(.33))/.45,st=dot(texture2D(tK,vec2(q.x*.42,q.y*.03)).rgb,vec3(.33))/.45;diffuseColor.rgb*=mix(1.,l,.25)*mix(1.,m,.2)*(1.-.16*smoothstep(.95,.7,st))*(1.-.22*exp(-max(q.y,0.)*2.2))*1.06;');
+  const plaster = (o) => ground0('plas', 'float l=dot(texture2D(tK,q*.23).rgb,vec3(.33))/.45,m=dot(texture2D(tK,q*.031+.3).rgb,vec3(.33))/.45,st=dot(texture2D(tK,vec2(q.x*.42,q.y*.03)).rgb,vec3(.33))/.45;diffuseColor.rgb*=mix(1.,l,.25)*mix(1.,m,.2)*(1.-.16*smoothstep(.95,.7,st))*(1.-.22*exp(-max(q.y,0.)*2.2))*1.06;', o);
+  const painted = (o) => ground0('pnt', 'float l=dot(texture2D(tK,q*.31).rgb,vec3(.33))/.45,m=dot(texture2D(tK,q*.043+.2).rgb,vec3(.33))/.45;diffuseColor.rgb*=mix(1.,l,.2)*mix(1.,m,.16);', o);
   const tiles = () => ground0('tile', 'float r=q.y/.105,a=max(fwidth(q.x),fwidth(q.y))*6.,c=q.x/.21+.5*mod(floor(r),2.);float s=mix(.78,1.12,fract(r))*(1.-.35*smoothstep(.32,.5,abs(fract(c)-.5)));diffuseColor.rgb*=mix(s,.93,clamp(a,0.,1.))*(.86+.28*hK(vec2(floor(c),floor(r))));');
-  buildLandmarks({ sc, at, box, cyl, solid, sign, out, edges, pool, B, J, TURN, kravE, mats: { marble: () => { const m = laid('marb', 0.78, 0.92, 0.3, 0.16); m.color.set('#c9cac8'); return m; }, pier: () => { const m = plaster(); m.color.set('#93858a'); return m; }, soffit: () => { const m = plaster(); m.color.set('#d9d3c2'); return m; }, paint: (c, r = 0.75) => pieces({ color: c, roughness: r }) } });
+  buildLandmarks({ D, sc, at, box, cyl, solid, sign, out, edges, pool, B, J, TURN, kravE, mats: { brick: (c) => { const m = laid('bk', 0.235, 0.078, 0.42, 0.34); m.color.set(c); m.side = T.DoubleSide; return m; }, plaster: (c) => { const m = plaster(); m.color.set(c); m.side = T.DoubleSide; return m; }, marble: () => { const m = laid('marb', 0.78, 0.92, 0.3, 0.16); m.color.set('#c9cac8'); return m; }, pier: () => { const m = plaster(); m.color.set('#93858a'); return m; }, soffit: () => { const m = plaster(); m.color.set('#d9d3c2'); return m; }, paint: (c, r = 0.75) => pieces({ color: c, roughness: r }) } });
 
   out.finish = () => {
     out.landFinish();
     for (const k in G) { const g = new T.BufferGeometry(), a = G[k]; for (const [n, v, c] of [['position', a.pos, 3], ['normal', a.nor, 3], ['tang', a.tan, 3], ['wuv', a.uv, 2], ['wl', a.wl, 4]]) g.setAttribute(n, new T.Float32BufferAttribute(v, c)); const m = new T.Mesh(g, facade(STYLES[k], { d: X.concrete_wall_008, n: X.concrete_wall_008N })); m.castShadow = m.receiveShadow = true; m.name = 'wall_' + k; sc.add(m); }
     { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(roofs.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(roofs.c, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, pieces({ vertexColors: true, roughness: 0.95 })); m.castShadow = m.receiveShadow = true; m.name = 'roofs'; sc.add(m); }
-    const bx = new T.BoxGeometry(1, 1, 1), geo = { b: bx, c: new T.CylinderGeometry(0.5, 0.5, 1, 14), g: bx, gl: bx, e: bx, e2: bx, t: bx, r: new T.CylinderGeometry(0.02, 0.7071, 1, 4).rotateY(Math.PI / 4) }; for (const q of ['ts', 'tb', 'tm', 'pl', 'gr', 'gl2', 'pv']) geo[q] = bx; geo.rt = new T.CylinderGeometry(0.002, 0.7071, 1, 4, 1).rotateY(Math.PI / 4).toNonIndexed(); geo.rt.computeVertexNormals();
-    const mat = { b: pieces(), c: null, g: glassMat(), gl: pieces({ roughness: 0.05, transparent: true, opacity: 0.2, depthWrite: false }), e: pieces({ emissive: '#ffe9c4', emissiveIntensity: 2.2 }), e2: pieces({ emissive: '#8a6a20', emissiveIntensity: 0.7 }), t: pieces(), r: null }; mat.c = mat.r = mat.b;
-    Object.assign(mat, { t: laid('brick', 0.6, 0.3, 0.4, 0.3), ts: laid('agra', 0.92, 0.74, 0.3, 0.42), tb: laid('buff', 1.35, 1.02, 0.28, 0.13), tm: laid('marb', 0.78, 0.92, 0.22, 0.12), pl: plaster(), gr: pieces({ roughness: 0.16 }, 'gran'), rt: tiles(), pv: laid('pave', 0.24, 0.12, 0.35, 0.3), gl2: pieces({ roughness: 0.05, transparent: true, opacity: 0.42, depthWrite: false }) });
+    const bx = new T.BoxGeometry(1, 1, 1), geo = { b: bx, c: new T.CylinderGeometry(0.5, 0.5, 1, 14), g: bx, gl: bx, e: bx, e2: bx, t: bx, r: new T.CylinderGeometry(0.02, 0.7071, 1, 4).rotateY(Math.PI / 4) }; for (const q of ['bk', 'ts', 'tb', 'tm', 'pl', 'gr', 'gl2', 'pv']) geo[q] = bx; geo.rt = new T.CylinderGeometry(0.002, 0.7071, 1, 4, 1).rotateY(Math.PI / 4).toNonIndexed(); geo.rt.computeVertexNormals();
+    const W3 = { worn: 0.3 }, W2 = { worn: 0.18 }; const mat = { b: painted(W3), c: null, g: glassMat(), gl: pieces({ roughness: 0.05, transparent: true, opacity: 0.2, depthWrite: false }), e: pieces({ emissive: '#ffe9c4', emissiveIntensity: 2.2 }), e2: pieces({ emissive: '#8a6a20', emissiveIntensity: 0.7 }), t: pieces(), r: null }; mat.c = mat.r = painted();
+    Object.assign(mat, { t: laid('brick', 0.6, 0.3, 0.4, 0.3, W2), bk: laid('bk', 0.235, 0.078, 0.42, 0.34, W2), ts: laid('agra', 0.92, 0.74, 0.3, 0.42, W2), tb: laid('buff', 1.35, 1.02, 0.28, 0.13, W2), tm: laid('marb', 0.78, 0.92, 0.22, 0.12, W2), pl: plaster(W3), gr: pieces({ roughness: 0.16 }, 'gran'), rt: tiles(), pv: laid('pave', 0.24, 0.12, 0.35, 0.3), gl2: pieces({ roughness: 0.05, transparent: true, opacity: 0.42, depthWrite: false }) });
     const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), P = new T.Vector3(), Z = new T.Vector3(), C = new T.Color(); let n = 0;
     for (const [key, L] of CH) { const [k, , , s] = key.split('|'), I = new T.InstancedMesh(geo[k], mat[k], L.length); n += L.length; L.forEach((b, i) => { E.set(b[8], b[7], b[9]); I.setMatrixAt(i, M.compose(P.set(b[0], b[1], b[2]), Q.setFromEuler(E), Z.set(b[3], b[4], b[5]))); I.setColorAt(i, C.set(b[6])); }); I.castShadow = !/^(gl|gl2|e|e2)$/.test(k); I.receiveShadow = true; I.name = 'bits_' + k; I.computeBoundingSphere(); if (s === '1') { I.userData.c = I.boundingSphere.center; I.userData.r = I.boundingSphere.radius; out.small.push(I); } sc.add(I); }
     out.count = n;

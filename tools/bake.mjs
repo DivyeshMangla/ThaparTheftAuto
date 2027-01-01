@@ -1,7 +1,7 @@
 // Path-traced indirect light (sky + 2 bounces of sun and sky), stored at every mesh corner and instance.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs'; import os from 'node:os'; import * as T from 'three';
-import { MeshBVH } from 'three-mesh-bvh'; import { build, ALBEDO, SUN } from '../src/geometry.js';
+import { MeshBVH } from 'three-mesh-bvh'; import { build, ALBEDO, SUN, TUBES, TUBE_Y } from '../src/geometry.js';
 const RAYS = +(process.env.RAYS || 112);
 // neutral clear sky for the bake, in units where open-sky irradiance is about pi
 const sky = (d) => { const y = Math.max(0, d[1]), s = Math.max(0, d[0]*SUN[0]+d[1]*SUN[1]+d[2]*SUN[2]), h = 1 - y; const k = 0.75 + 0.75*h**3 + 0.9*s**6; return d[1] < 0 ? [0.12,0.11,0.08] : [k*(0.62+0.35*h**2), k*(0.82+0.2*h**2), k*1.15]; };
@@ -46,7 +46,9 @@ if (!isMainThread) {
   const pass=(count,prev,rays)=>new Promise((ok)=>{const res=new Float32Array(count*3);let next=0,done=0;const step=600;
     const give=(w)=>{if(next<count){const from=next;next=Math.min(count,next+step);w.postMessage({from,to:next,prev,rays});}};
     for(const w of W){w.removeAllListeners('message');w.on('message',({from,out})=>{res.set(out,from*3);done+=out.length/3;if(done===count)ok(res);else give(w);});give(w);}});
-  const a=await pass(S.n,null,32),b=await pass(S.n,a,32),c=await pass(total,b,RAYS);
+  // the tube lights under the deck, added on top (no shadows: they hang everywhere)
+  const lamps=(r)=>{for(let i=0;i<r.length/3;i++){const p=S.P[i],N=S.N[i];if(p[1]>8.4||p[0]<-2||p[0]>134||p[2]<-2||p[2]>134)continue;let e=0;for(const[x,z]of TUBES){const d=[x-p[0],TUBE_Y-p[1],z-p[2]],q=d[0]**2+d[1]**2+d[2]**2;if(q>220)continue;const c=(d[0]*N[0]+d[1]*N[1]+d[2]*N[2])/Math.sqrt(q);if(c>0)e+=26*c/(q+1.5)*(1-q/220);}r[i*3]+=e;r[i*3+1]+=e*.94;r[i*3+2]+=e*.82;}return r;};
+  const a=lamps(await pass(S.n,null,32)),b=lamps(await pass(S.n,a,32)),c=lamps(await pass(total,b,RAYS));
   fs.writeFileSync('public/bake.bin',Buffer.from(c.buffer));fs.writeFileSync('public/bake.json',JSON.stringify({off:S.off,io:S.io,n:S.n}));
   console.log('baked in',((Date.now()-t0)/1000).toFixed(1),'s; NaN',c.some(Number.isNaN));for(const w of W)w.terminate();
 }

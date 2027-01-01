@@ -52,7 +52,7 @@ export function lit(m, key = 'lit', patch) {
   const k0 = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : ''; m.customProgramCacheKey = () => key + k0; return m;
 }
 /* sky and ground light on a surface that has no baked light */
-const GI = (ao) => `#include <lights_fragment_maps>
+export const GI = (ao) => `#include <lights_fragment_maps>
 #if defined(RE_IndirectDiffuse)
 {vec3 nw=toW(normal);float a=${ao};iblIrradiance=vec3(0.);irradiance=(${SKY}*(.5+.5*nw.y)*1.25+${BOUNCE}*(.5-.5*nw.y)*1.35)*a;}
 #endif
@@ -62,9 +62,22 @@ radiance*=${ao};
 
 /* plain painted pieces: ledges, posts, railings, kerbs */
 export const pieces = (o = {}, key = '', patch) => lit(new T.MeshStandardMaterial({ roughness: 0.82, ...o }), 'pc' + key + (o.transparent ? 't' : ''), (s) => {
-  s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', GI('mix(.72,1.,clamp(wPos().y/5.,0.,1.))*(1.-.3*occ(wPos()).r)*(1.-.72*occ(wPos()).b*step(wPos().y,6.2))'));
+  s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', GI('mix(.72,1.,clamp(wPos().y/5.,0.,1.))*(1.-.3*occ(wPos()).r)*(1.-.4*occ(wPos()).b*step(wPos().y,6.2))'));
   patch?.(s);
 });
+/* boxes: edges catch the light as if rounded by about 2 cm, tall ones get rain streaks under the top edge and dust near the foot */
+export const worn = (streak = 0.3) => (s) => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;flat varying vec3 vBh,vBn,vRx,vRy,vRz;').replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef USE_INSTANCING
+{vec3 L=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vBh=L*.5;vBp=position*L;vBn=normal;mat3 V=mat3(viewMatrix);vRx=V*(instanceMatrix[0].xyz/L.x);vRy=V*(instanceMatrix[1].xyz/L.y);vRz=V*(instanceMatrix[2].xyz/L.z);}
+#endif`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;flat varying vec3 vBh,vBn,vRx,vRy,vRz;')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{float r=min(.024,min(vBh.x,min(vBh.y,vBh.z))*.5),px=length(fwidth(vBp));vec3 k=smoothstep(vec3(r),vec3(0.),vBh-abs(vBp))*(1.-abs(vBn))*clamp(1.6-px/r,0.,1.);vec3 l=normalize(vBn+sign(vBp)*k*.85);normal=normalize(vRx*l.x+vRy*l.y+vRz*l.z);}`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+if(vBh.y>.45&&abs(vBn.y)<.5){vec3 w=wPos();float u=abs(vBn.x)>.5?vBp.z:vBp.x,q=u+dot(w.xz,vec2(.31,.17));float a=sin(q*2.3)+sin(q*5.9+1.7)*.8+sin(q*13.7+.4)*.55+sin(q*31.)*.3,t=vBh.y-vBp.y;
+float st=smoothstep(.1,2.,a)*exp(-t*.55)+.35*exp(-t*7.);float ft=exp(-max(w.y,0.)*2.6)*(.6+.2*a);diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.58,.52),clamp(${streak.toFixed(2)}*st*1.7+ft*.42,0.,.8));}`);
+};
 /* door and shopfront glass: frames at the edges, a mullion about every metre, a transom, and a dim room behind */
 export const glassMat = () => pieces({ roughness: 0.07 }, 'gls', (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ,vS;varying float vF;').replace('#include <project_vertex>', `#include <project_vertex>

@@ -3,7 +3,12 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pieces } from './shaders.js';
-import { buildAgira } from './agira.js';
+import { buildTwins } from './agira.js';
+import { buildHalls } from './halls.js';
+import { buildCourts } from './courts.js';
+import { buildOAT } from './oat.js';
+import { buildTAN } from './tan.js';
+import { buildCOS } from './cos.js';
 import { buildAnantam } from './anantam.js';
 
 const HP = Math.PI / 2;
@@ -49,12 +54,12 @@ function kit(api) {
   const finish = () => {
     let sd = 991; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
     const leafy = (kind, N, size) => { const p = [], n = [], c = []; for (let i = 0; i < N; i++) { let q, m; if (kind === 'ball') { const y = rn() * 2 - 1, a = rn() * 6.283, r = Math.sqrt(1 - y * y); m = [Math.cos(a) * r, y, Math.sin(a) * r]; const k = 0.93 + rn() * 0.1; q = m.map((v) => v * k); } else { const f = rn(), a = rn() - 0.5, b = rn(), s = rn() < 0.5 ? -1 : 1, j = () => (rn() - 0.5) * 0.07; if (f < 0.4) { q = [a, 1 + j(), b - 0.5]; m = [0, 1, 0]; } else if (f < 0.86) { q = [a, b, s * (0.5 + j())]; m = [0, 0.25, s]; } else { q = [s * (0.5 + j()), b, a]; m = [s, 0.25, 0]; } }
-      const t = [rn() - 0.5, rn() - 0.5, rn() - 0.5], b = [rn() - 0.5, rn() - 0.5, rn() - 0.5], L = (v) => { const l = Math.hypot(...v) || 1; return v.map((w) => (w / l) * size * (0.7 + rn() * 0.6)); }, T1 = L(t), B1 = L(b); for (const [x, y] of [[-1, 0], [0.2, -0.7], [1, 0.3], [-1, 0], [1, 0.3], [0, 0.8]]) p.push(...q.map((v, h) => v + T1[h] * x + B1[h] * y)); const g = 0.55 + rn() * 0.75, y = rn() < 0.12 ? 1.6 : 1; for (let h = 0; h < 6; h++) { n.push(m[0] + t[0] * 0.7, m[1] + t[1] * 0.7, m[2] + t[2] * 0.7); c.push(0.085 * g * y, 0.15 * g, 0.028 * g); } }
+      const t = [rn() - 0.5, rn() - 0.5, rn() - 0.5], b = [rn() - 0.5, rn() - 0.5, rn() - 0.5], L = (v) => { const l = Math.hypot(...v) || 1; return v.map((w) => (w / l) * size * (0.7 + rn() * 0.6)); }, T1 = L(t), B1 = L(b); for (const [x, y] of [[-1, 0], [0, -0.42], [1, 0], [-1, 0], [1, 0], [0, 0.42]]) p.push(...q.map((v, h) => v + T1[h] * x + B1[h] * y)); const g = 0.55 + rn() * 0.75, y = rn() < 0.12 ? 1.6 : 1; for (let h = 0; h < 6; h++) { n.push(m[0] + t[0] * 0.7, m[1] + t[1] * 0.7, m[2] + t[2] * 0.7); c.push(0.085 * g * y, 0.15 * g, 0.028 * g); } }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.normalizeNormals();
       const core = (kind === 'ball' ? new T.SphereGeometry(0.93, 14, 10) : new T.BoxGeometry(0.96, 0.96, 0.92).translate(0, 0.48, 0)).toNonIndexed(); core.deleteAttribute('uv'); core.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(core.attributes.position.count * 3).map((_, i) => [0.03, 0.058, 0.012][i % 3]), 3)); return mergeGeometries([g, core]); };
     const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), Z = new T.Vector3(), lm = () => pieces({ vertexColors: true, side: T.DoubleSide, roughness: 0.75 }, 'topi');
     const inst = (g, m, L, f, name) => { if (!L.length) return; const I = new T.InstancedMesh(g, m, L.length); L.forEach((q, i) => I.setMatrixAt(i, f(q))); I.castShadow = I.receiveShadow = true; I.name = name; I.computeBoundingSphere(); sc.add(I); return I; };
-    inst(leafy('ball', 1100, 0.085), lm(), leaves.ball, ([x, y, z, r, h]) => M.compose(P.set(x, y, z), Q.setFromEuler(E.set(0, x * 7, 0)), Z.set(r, h, r)), 'topiary');
+    inst(leafy('ball', 1900, 0.062), lm(), leaves.ball, ([x, y, z, r, h]) => M.compose(P.set(x, y, z), Q.setFromEuler(E.set(0, x * 7, 0)), Z.set(r, h, r)), 'topiary');
     inst(leafy('hedge', 800, 0.045), lm(), leaves.hedge, ([x, y, z, w, h, d, ry]) => M.compose(P.set(x, y, z), Q.setFromEuler(E.set(0, ry, 0)), Z.set(w, h, d)), 'hedge');
     /* cars: a rounded body, dark cabin glass, wheels and lights */
     for (const kind of [0, 1]) {
@@ -205,13 +210,13 @@ export function buildLandmarks(api) {
     // shallow dark water along the foot of the wall
     const w = [[100.6, Z + 0.02], [128.6, Z + 0.02], [128.6, Z + 3.3], [100.6, Z + 3.3]]; pool(w, 0.11, '#1d2422'); for (let i = 0; i < 24; i++) k.B(101.2 + i * 1.167, 0.09, Z + 3.5, 1.15, 0.2, 0.42, ['#a09a8d', '#98917f', '#a8a294'][i % 3]); for (const x of [100.4, 128.8]) k.B(x, 0.09, Z + 1.85, 0.42, 0.2, 3.7, ST); solid(w, 1);
     // tree in a bed of pale pebbles
-    k.B(95.4, 0.08, Z + 2.6, 5.6, 0.16, 3.4, '#6b6358'); for (const [u, v, a, b] of [[95.4, 0.85, 6, 0.24], [95.4, 4.35, 6, 0.24], [92.5, 2.6, 0.24, 3.6], [98.3, 2.6, 0.24, 3.6]]) k.B(u, 0.11, Z + v, a, 0.22, b, '#a29c8f'); let q = 5; const r = () => ((q = (q * 48271) % 2147483647) / 2147483647); for (let i = 0; i < 520; i++) k.C(92.8 + r() * 5.2, 0.17 + r() * 0.05, Z + 1.05 + r() * 3.1, 0.05 + r() * 0.06, 0.07, ['#c9c0ae', '#b5a992', '#ddd6c8', '#9d9484'][i % 4], { rx: r(), s: 1 }); out.trees2 = [[95.2, Z + 2.7, 1.45, 1.75], [66, Z + 3.4, 1.5, 1.7]]; k.S(95.2, Z + 2.7, 0.6, 0.6, 3);
+    k.B(95.4, 0.08, Z + 2.6, 5.6, 0.16, 3.4, '#6b6358'); for (const [u, v, a, b] of [[95.4, 0.85, 6, 0.24], [95.4, 4.35, 6, 0.24], [92.5, 2.6, 0.24, 3.6], [98.3, 2.6, 0.24, 3.6]]) k.B(u, 0.11, Z + v, a, 0.22, b, '#a29c8f'); let q = 5; const r = () => ((q = (q * 48271) % 2147483647) / 2147483647); for (let i = 0; i < 520; i++) k.C(92.8 + r() * 5.2, 0.17 + r() * 0.05, Z + 1.05 + r() * 3.1, 0.05 + r() * 0.06, 0.07, ['#c9c0ae', '#b5a992', '#ddd6c8', '#9d9484'][i % 4], { rx: r(), s: 1 }); (out.trees2 ||= []).push([95.2, Z + 2.7, 1.45, 1.75], [66, Z + 3.4, 1.5, 1.7]); k.S(95.2, Z + 2.7, 0.6, 0.6, 3);
     // glass doors in a gap in the fins
-    k.B(88.3, 2.46, Z + 0.35, 4.6, 0.14, 0.8, '#7d4538'); for (const u of [86.1, 90.5]) k.B(u, 1.2, Z + 0.3, 0.12, 2.42, 0.62, '#7d4538'); k.B(88.3, 0.05, Z + 1.4, 4.2, 0.03, 1.9, '#33363a'); k.T('ENTRY', 88.3, 2.2, Z + 0.18, 0.8, 0.2, { bg: '#22272b' });
+    k.B(88.3, 2.46, Z + 0.35, 4.6, 0.14, 0.8, '#7d4538'); for (const u of [86.1, 90.5]) k.B(u, 1.2, Z + 0.3, 0.12, 2.42, 0.62, '#7d4538'); k.B(88.3, 0.05, Z + 1.4, 4.2, 0.03, 1.9, '#33363a');
     // white chair by the tree, curved lamp post, bins
     { const c = at([91.4, Z + 2.2], 0.25); c.B(0, 0.44, 0, 0.5, 0.05, 0.48, '#e6e6e2'); c.B(0, 0.78, -0.24, 0.5, 0.62, 0.05, '#e6e6e2', { rx: -0.14 }); for (const a of [-1, 1]) { c.B(a * 0.27, 0.66, 0, 0.05, 0.05, 0.5, '#e6e6e2'); for (const b of [-0.2, 0.2]) c.B(a * 0.23, 0.32, b, 0.05, 0.66, 0.05, '#e6e6e2'); } } for (const u of [84, 108, 126]) { k.C(u, 2.9, Z + 7.2, 0.05, 5.8, '#3d4144'); for (let i = 0; i < 7; i++) { const a = (i / 7) * 1.7; k.B(u, 5.8 + Math.sin(a) * 0.7, Z + 7.2 - 0.7 + Math.cos(a) * 0.7, 0.06, 0.2, 0.06, '#3d4144', { rx: -a }); } k.B(u, 6.45, Z + 6.2, 0.2, 0.07, 0.6, '#dcdad2'); }
     for (let i = 0; i < 26; i++) K.hedge(52 + i * 1.02, Z + 8.6, 1.1, 0.5, 0.7, 0);
-    out.libPave = [[46, Z - 0.5], [133, Z - 0.5], [133, Z + 8.4], [46, Z + 8.4]]; out.places.push({ n: 'Library entrance', c: [98, Z + 5], go: [[101.5, Z + 15.5], [99.5, Z], 7.6], key: 1 });
+    out.libPave = [[46, Z - 0.5], [133, Z - 0.5], [133, Z + 8.4], [46, Z + 8.4]]; out.places.push({ n: 'Library south wall', c: [98, Z + 5], go: [[101.5, Z + 15.5], [99.5, Z], 7.6], key: 1 });
   }
 
   /* ───────── 5. Kravings ───────── u = to the right as you face it, v = out */
@@ -248,7 +253,12 @@ export function buildLandmarks(api) {
     k.B(2.75, Y + 0.95, 0.75, 0.78, 1.85, 0.05, '#e6e6e0', { ry: -0.35 }); k.T(['EAT', 'FRESH', 'SUBS'], 2.76, Y + 0.96, 0.8, 0.74, 1.78, { ry: -0.35, bg: '#1f7a3c', fg: '#f3d23a', wt: 800, sz: 0.5 }); k.B(3.55, Y + 0.75, 0.35, 0.5, 1.5, 0.04, '#dfe5ea'); solid(B[34].b.p, 6); floor(k, -4.45, 4.45, -2.4, 2.55, Y); floor(k, -4.45, 4.45, 2.55, 3.08, 0.3); floor(k, -4.5, 4.5, 3.08, 3.43, 0.15);
     out.places.push({ n: 'Kravings', c: k.Q(0, 9), go: [k.Q(-0.8, 12.5), k.Q(0, 0), 3.6], key: 1 }); out.kk = k;
   }
-  buildAgira(api, K);
+  buildTwins(api, K);
+  buildHalls(api, K); buildCourts(api, K);
+  buildOAT(api, K);
+  buildTAN(api, K);
+  buildCOS(api, K);
+  for (const h of out.lowHedges || []) K.hedge(...h); // Nirvana's round garden
   buildAnantam(api, K);
   out.landFinish = K.finish;
 }

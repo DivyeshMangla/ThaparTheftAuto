@@ -3,16 +3,19 @@
 // Runs in the browser and in Node (tools/bake.mjs), so both see identical vertices.
 import { ShapeUtils, Vector2 } from 'three';
 
-export const DECK = 6.6; // podium height, scaled from the section
+export const DECK = 9; // podium height: architects' elevation scaled by the plan (8.4 to 9.3), checked against a person in the road photo
+export const SEATS = 20, TUBE_Y = 7.1; // seat tiers in the big steps; height of the tube lights under the deck
 const T = 0.55; // deck thickness
 
 /* ---------- plan ---------- */
 export const DECK_POLY = [[0, 0], [132, 0], [254.8, 32.5], [254.8, 45.2], [132, 45.2], [132, 131.8], [-122.6, 131.8], [-122.6, 123.6], [0, 100.7]];
-export const STAIR = { x0: 81.4, x1: 104.6, z0: 50.8, z1: 70.6 };
+export const STAIR = { x0: 78.4, x1: 104.6, z0: 50.8, z1: 70.6 };
+export const SOF = 0.95; // depth of the sloping slab under the steps
+export const CSED = { c: [101.6, 32.76], th: Math.atan2(-6.8, 19.1), w: 9, h: 4.75 }; // main doors, in the red wall facing the pool
 export const TOWERS = [
-  { n: 'north', top: 25.1, p: [[30.4, 0], [107.1, 0], [107.1, 30.8], [88, 37.6], [30.4, 14.9]], k: ['flat', 'end', 'facet', 'diag', 'end'] },
-  { n: 'cs', top: 24.3, p: [[0, 50.8], [61.7, 50.8], [61.7, 74.7], [18, 92.2], [10.1, 88.3], [0, 85]], k: ['flat', 'end', 'diag', 'facet', 'facet', 'end'] },
-  { n: 'library', top: 26.6, p: [[51.4, 117.8], [111.6, 92.8], [131.8, 101.4], [131.8, 131.8], [51.4, 131.8]], k: ['diag', 'facet', 'end', 'flat', 'end'] },
+  { n: 'north', top: 31.8, split: 2.9, p: [[30.4, 0], [107.1, 0], [107.1, 30.8], [88, 37.6], [30.4, 14.9]], k: ['flat', 'end', 'facet', 'diag', 'end'] },
+  { n: 'cs', top: 28, split: 6, p: [[0, 50.8], [61.7, 50.8], [61.7, 74.7], [18, 92.2], [10.1, 88.3], [0, 85]], k: ['flat', 'end', 'diag', 'facet', 'facet', 'end'] },
+  { n: 'library', top: 31.5, split: 8, p: [[51.4, 117.8], [111.6, 92.8], [131.8, 101.4], [131.8, 131.8], [51.4, 131.8]], k: ['diag', 'facet', 'end', 'flat', 'end'] },
 ];
 export const VOIDS = [
   [[0.4, 0.4], [30.4, 0.4], [30.4, 14.9], [88, 37.6], [84.5, 40.4], [14.7, 12.2], [0.4, 17.5]],
@@ -21,6 +24,14 @@ export const VOIDS = [
   [[-20.2, 111.6], [0.3, 111.6], [0.3, 117.8]],
   [[136, 24], [165.8, 32.2], [149.7, 38.4]],
 ];
+/* what stands under the deck, read off the architects' ceiling plan */
+const turned = (c, th, w, d) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [c[0] + (a * w * Math.cos(th) - b * d * Math.sin(th)) / 2, c[1] + (a * w * Math.sin(th) + b * d * Math.cos(th)) / 2]);
+const poolC = [110.8, 62.3], poolR = 11.6, poolA = Math.acos((104.95 - 110.8) / 11.6);
+export const POOL = { c: poolC, r: poolR, p: Array.from({ length: 41 }, (_, i) => { const a = -poolA + (i / 40) * 2 * poolA; return [poolC[0] + Math.cos(a) * poolR, poolC[1] + Math.sin(a) * poolR]; }) };
+export const KIOSK = { c: [113.9, 75.15], th: 0.749 }; KIOSK.p = turned(KIOSK.c, KIOSK.th, 14, 4.7);
+export const PAV = { c: [61.9, 94.3], th: -0.373, w: 48.3, d: 13.3 }; PAV.p = turned(PAV.c, PAV.th, PAV.w, PAV.d); // lecture rooms LP 105 to 107
+export const HALL = [4, 47, 28.3, 40.3]; // x0, x1, z0, z1
+export const SPIRALS = [{ c: [34.8, 120.8], r0: 3.9, r1: 7, end: -0.62, sweep: 5.17 }, { c: [7.97, 10.6], r0: 2.3, r1: 4.8, end: 1.22, sweep: 5.17, bridge: 1 }];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const deckY = (x) => DECK * Math.min(clamp((x + 122.6) / 112.6, 0, 1), clamp((254.8 - x) / 112.8, 0, 1));
 export const inside = (p, x, z) => {
@@ -38,6 +49,8 @@ export const edgeDist = (p, x, z) => {
   }
   return best;
 };
+/* tube lights hung under the deck: [x, z, turn] */
+export const TUBES = (() => { const L = []; for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const x = 8.4 * i + (j % 2) * 4.2, z = 8.4 * j + 0.2; if (x < 1 || x > 131 || !inside(DECK_POLY, x, z) || [...VOIDS, ...TOWERS.map((t) => t.p)].some((p) => inside(p, x, z) || edgeDist(p, x, z) < 2) || edgeDist(PAV.p, x, z) < 0.5 || inside(PAV.p, x, z) || (x > HALL[0] && x < HALL[1] && z > HALL[2] && z < HALL[3])) continue; L.push([x, z, (i + j) % 3 ? 0.39 : -0.39]); } return L; })();
 let seed = 7;
 export const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -138,14 +151,16 @@ export function build() {
     for (let i = 0; i <= n; i++)
       mull.push({ p: f.at(u0 + ((u1 - u0) * i) / n, (y0 + y1) / 2, -dep / 2), ry: ang(f), s: [0.09, y1 - y0, dep], n: [f.n[0], 0, f.n[1]], tone: rnd() });
   };
+  const atSpiral = (x, z) => SPIRALS.some((s) => { const d = Math.hypot(x - s.c[0], z - s.c[1]); let a = Math.atan2(z - s.c[1], x - s.c[0]) - s.end; a = Math.atan2(Math.sin(a), Math.cos(a)); return d > s.r0 && d < s.r1 + 0.2 && Math.abs(a) < 0.75; }); // gap where a spiral stair arrives
   const railing = (a, b, inn) => {
     const f = frame(a, b, inn), n = Math.floor(f.L / 0.15);
     for (let i = 0; i <= n; i++) {
-      const u = (f.L * i) / n, q = f.at(u, 0);
+      const u = (f.L * i) / n, q = f.at(u, 0); if (atSpiral(q[0], q[2])) continue;
       bars.push({ p: [q[0], deckY(q[0]) + 0.52, q[2]], ry: ang(f) + 1.57, rz: (rnd() - 0.5) * 0.14, s: [0.075, 1.0, 0.012], n: [0, 1, 0], tone: rnd() });
     }
     const m = Math.ceil(f.L / 3);
     for (let i = 0; i < m; i++) {
+      { const q = f.at((f.L * (i + 0.5)) / m, 0); if (atSpiral(q[0], q[2])) continue; }
       const A = f.at((f.L * i) / m, 0), B = f.at((f.L * (i + 1)) / m, 0), ya = deckY(A[0]), yb = deckY(B[0]);
       cap.push({ p: [(A[0] + B[0]) / 2, (ya + yb) / 2 + 1.06, (A[2] + B[2]) / 2], ry: ang(f), rz: Math.atan2(yb - ya, f.L / m), s: [f.L / m + 0.01, 0.05, 0.22], n: [0, 1, 0], tone: 0.5 });
     }
@@ -156,21 +171,27 @@ export function build() {
     const c = w.p.reduce((s, q) => [s[0] + q[0] / w.p.length, s[1] + q[1] / w.p.length], [0, 0]);
     w.p.forEach((a, i) => {
       const f = frame(a, w.p[(i + 1) % w.p.length], c), L = f.L, k = w.k[i], top = w.top, D = DECK;
-      const split = top - 6; // split-faced stone above, sawn stone below
+      const split = top - w.split; // split-faced stone above, sawn stone below
       const holes = [], cut = (u0, u1, y0, y1) => holes.push([u0, u1, y0, y1]);
       if (k === 'diag') {
         jali(f, 0.6, L - 0.6, D + 3.3, split, (t) => t > 0.38 && t < 0.85); cut(0.6, L - 0.6, D + 3.3, split);
         glazing(f, 0.6, L - 0.6, D + 0.05, D + 3.2, 1.15, 0.45); cut(0.6, L - 0.6, D + 0.05, D + 3.2);
-        wall('concrete', f, rect(0.6, L - 0.6, 0.1, D - 0.6), [], 0.01, 2.4);
+        for (const [y0, y1] of [[0.08, 2.72], [2.88, 3.75], [3.91, 6.2], [6.36, D - 0.75]]) { glazing(f, 0.6, L - 0.6, y0, y1, 1.25, 0.5); cut(0.6, L - 0.6, y0, y1); } // four rows of deep red steel frames
       } else if (k === 'end') {
-        const y0 = D + 5.6, y1 = top - 0.5;
-        jali(f, 0.35, L - 0.35, y0, y1, (t) => t < 0.22); cut(0.35, L - 0.35, y0, y1);
-        if (L > 20) { glazing(f, L * 0.42, L * 0.42 + 2.9, D + 1.5, D + 5.1, 1.45, 0.3); cut(L * 0.42, L * 0.42 + 2.9, D + 1.5, D + 5.1); }
-        if (L > 20) { glazing(f, L * 0.62, L * 0.92, D + 0.1, D + 1.1, 1.0, 0.25); cut(L * 0.62, L * 0.92, D + 0.1, D + 1.1); }
+        const y0 = D + 6.2, y1 = top - 0.5, lib = w.n === 'library', cs = w.n === 'cs';
+        jali(f, 0.35, L - 0.35, y0, y1, lib ? (t) => rnd() < 0.3 + 0.7 * t : (t) => (cs ? t < 0.22 : t > 0.7)); cut(0.35, L - 0.35, y0, y1);
+        if (w.n === 'library') for (const [a, b, dep] of [[2.1, 9.7, 5], [13.1, 15.5, 5]]) { glazing(f, a, b, 0.05, 3, 1.3, dep); cut(a, b, 0.05, 3); } // the open bays at the east end
+        if (L > 20) { const u = lib ? 14 : L * (cs ? 0.42 : 0.56), v = u + (lib ? 3.7 : 2.9); glazing(f, u, v, D + 2.5, y0 - 0.03, 1.3, 0.12); cut(u, v, D + 2.5, y0 - 0.03); }
+        if (L > 20 && !lib) { const [a, b, t] = cs ? [0.62, 0.92, 1.1] : [0.06, 0.36, 2.5]; glazing(f, L * a, L * b, D + 0.05, D + t, 1.0, 0.25); cut(L * a, L * b, D + 0.05, D + t); }
       } else if (k === 'flat' && w.n === 'library') { // long south wall, measured from the July 2025 photo
-        for (const [y0, y1] of [[7.4, 9.8], [10.9, 13.3], [14.4, 16.8]]) { jali(f, 0.6, L - 0.6, y0, y1, () => true); cut(0.6, L - 0.6, y0, y1); }
+        for (const [y0, y1] of [[7.9, 10.3], [11.95, 14.5], [16, 18.75]]) { jali(f, 0.6, L - 0.6, y0, y1, () => true); cut(0.6, L - 0.6, y0, y1); }
         for (const [a, b] of [[0.6, 41.3], [45.7, L - 0.6]]) { jali(f, a, b, 0.04, 2.42, () => true); cut(a, b, 0.04, 2.42); }
         glazing(f, 41.5, 45.5, 0.04, 2.42, 1, 0.35); cut(41.5, 45.5, 0.04, 2.42);
+      } else if (k === 'flat' && w.n === 'north') { // road side, measured from the architects' photo: three fin rows, then white marble, a louvre and the lab doors at ground level
+        for (const [y0, y1] of [[10.8, 13.5], [15.6, 18.4], [20.8, 23.6]]) { jali(f, 0.6, L - 2, y0, y1, () => true); cut(0.6, L - 2, y0, y1); }
+        const m0 = L - 17.6, m1 = L - 2; cut(m0, m1, 0.05, 3.2); wall('marble', f, rect(m0, m1, 0.05, 3.2), [], -0.14, 1.4); reveal('marble', f, m0, m1, 0.05, 3.2, 0.14);
+        glazing(f, m0 - 2.7, m0 - 0.05, 0.05, 3.2, 0.3, 0.16); cut(m0 - 2.7, m0 - 0.05, 0.05, 3.2);
+        for (let i = 0; i < 6; i++) { const b = m0 - 3.1 - i * 9.2, a = b - 8.5; if (a < 0.5) break; glazing(f, a, b, 0.05, 3.2, 1.06, 0.3); cut(a, b, 0.05, 3.2); }
       } else if (k === 'flat') {
         const u0 = L * 0.62, u1 = L * 0.93;
         jali(f, u0, u1, split - 4.8, top - 1.2, () => true); cut(u0, u1, split - 4.8, top - 1.2);
@@ -178,11 +199,12 @@ export function build() {
         glazing(f, u0, u1, D + 0.05, D + 2.9, 1.5, 0.2); cut(u0, u1, D + 0.05, D + 2.9);
         glazing(f, L * 0.52, L * 0.52 + 2.2, D + 0.05, D + 2.6, 1.1, 0.12); cut(L * 0.52, L * 0.52 + 2.2, D + 0.05, D + 2.6);
       } else if (L > 14) {
-        const u0 = L * 0.12, u1 = L * 0.62; // white marble recess at the entrance corner
+        if (w.n === 'north') { const u = Math.hypot(CSED.c[0] - a[0], CSED.c[1] - a[1]); reveal('stone', f, u - CSED.w / 2, u + CSED.w / 2, 0.03, CSED.h, 0.4); cut(u - CSED.w / 2, u + CSED.w / 2, 0.03, CSED.h); }
+        const lib = w.n === 'library', u0 = L * (lib ? 0.38 : 0.12), u1 = L * (lib ? 0.92 : 0.62); // white marble recess at the entrance corner
         cut(u0, u1, D + 0.05, D + 4.6);
         wall('marble', f, rect(u0, u1, D + 0.05, D + 4.6), [], -3.6, 1.4);
         reveal('marble', f, u0, u1, D + 0.05, D + 4.6, 3.6);
-        for (const y of [D + 7, D + 10.6]) { glazing(f, L * 0.8, L * 0.8 + 0.9, y, y + 1.9, 0.45, 0.3); cut(L * 0.8, L * 0.8 + 0.9, y, y + 1.9); }
+        if (!lib) for (const y of [D + 7, D + 10.6]) { glazing(f, L * 0.8, L * 0.8 + 0.9, y, y + 1.9, 0.45, 0.3); cut(L * 0.8, L * 0.8 + 0.9, y, y + 1.9); }
       }
       const part = (k, y0, y1) =>
         wall(k, f, rect(0, L, y0, y1), holes.map(([a, b, c, d]) => [a, b, Math.max(c, y0), Math.min(d, y1)]).filter(([, , c, d]) => d - c > 0.02).map(([a, b, c, d]) => rect(a, b, c === y0 ? c + 0.004 : c, d === y1 ? d - 0.004 : d)));
@@ -228,7 +250,7 @@ export function build() {
     for (let j = 0; j < n; j++) {
       const u0 = (f.L * j) / n, u1 = (f.L * (j + 1)) / n, y0 = deckY(f.at(u0, 0)[0]), y1 = deckY(f.at(u1, 0)[0]), mid = f.at((u0 + u1) / 2, 0);
       if (TOWERS.some((t) => edgeDist(t.p, mid[0], mid[2]) < 0.4)) continue;
-      const lo = (y) => (Math.min(y0, y1) < DECK - 0.05 ? -0.1 : y - 1.5), H = 0.95;
+      const lo = (y) => (Math.min(y0, y1) < DECK - 0.05 ? -0.1 : 3.5), H = 1.2; // the stone edge hangs to 3.5 m above the ground
       wall('stone', f, [[u0, lo(y0)], [u1, lo(y1)], [u1, y1 + H], [u0, y0 + H]], [], 0.02);
       wall('stone', f, [[u0, y0], [u1, y1], [u1, y1 + H], [u0, y0 + H]], [], -0.4, 1.4, -1);
       face(g('stone'), rect(u0, u1, -0.4, 0.02), [], 1.4, (u, o) => { const q = f.at(u, 0, o); q[1] = deckY(q[0]) + H; return q; }, [0, 1, 0], [f.d[0], 0, f.d[1]]);
@@ -243,7 +265,8 @@ export function build() {
     const n = Math.ceil(f.L / 6);
     for (let j = 0; j < n; j++) {
       const u0 = (f.L * j) / n, u1 = (f.L * (j + 1)) / n, y0 = deckY(f.at(u0, 0)[0]), y1 = deckY(f.at(u1, 0)[0]);
-      wall('concrete', f, [[u0, Math.max(0, y0 - 1.3)], [u1, Math.max(0, y1 - 1.3)], [u1, y1], [u0, y0]], [], 0.01);
+      wall('concrete', f, [[u0, Math.max(0, y0 - 2)], [u1, Math.max(0, y1 - 2)], [u1, Math.max(0, y1 - 0.7)], [u0, Math.max(0, y0 - 0.7)]], [], 0.01);
+      wall('stone', f, [[u0, Math.max(0, y0 - 0.7)], [u1, Math.max(0, y1 - 0.7)], [u1, y1], [u0, y0]], [], 0.05);
     }
     if (Math.abs(a[0] - STAIR.x1) < 0.1 && Math.abs(b[0] - STAIR.x1) < 0.1) return; // head of the steps
     railing(a, b, c);
@@ -251,13 +274,27 @@ export function build() {
 
   /* ---------- the big steps ---------- */
   {
-    const n = 15, r = DECK / n, d = (STAIR.x1 - STAIR.x0) / n;
-    const zEnd = (x) => 61.7 + (104.6 - x) * 0.3889 - 0.2;
+    // 20 seat-high tiers, with a flight of half-height steps down each side, a slatted rail and a concrete side wall
+    const n = SEATS, r = DECK / n, d = (STAIR.x1 - STAIR.x0) / n, z0 = STAIR.z0, z1 = z0 + 1.9, zEnd = (x) => 61.7 + (104.6 - x) * 0.3889 - 0.2, zIn = (x) => zEnd(x) - 2;
+    const top = (x0, x1, a, b, y) => face(g('paving'), [[x0, a(x0)], [x1, a(x1)], [x1, b(x1)], [x0, b(x0)]], [], 1.4, (x, z) => [x, y, z], [0, 1, 0], [0, 0, 1]);
+    const front = (x, a, b, y0, y1) => face(g('paving'), rect(a(x), b(x), y0, y1), [], 1.4, (z, v) => [x, v, z], [-1, 0, 0], [0, 0, 1]);
+    const N0 = () => z0, N1 = () => z1;
     for (let i = 0; i < n; i++) {
-      const x0 = STAIR.x0 + d * i, x1 = x0 + d, y = r * (i + 1);
-      face(g('stone'), [[x0, STAIR.z0], [x1, STAIR.z0], [x1, zEnd(x1)], [x0, zEnd(x0)]], [], 1.4, (x, z) => [x, y, z], [0, 1, 0], [0, 0, 1]);
-      face(g('stone'), rect(STAIR.z0, zEnd(x0), y - r, y), [], 1.4, (z, v) => [x0, v, z], [-1, 0, 0], [0, 0, 1]);
+      const x0 = STAIR.x0 + d * i, x1 = x0 + d, xm = x0 + d / 2, y = r * (i + 1), h = y - r / 2;
+      top(x0, x1, N1, zIn, y); front(x0, N1, zIn, y - r, y - 0.07); face(g('dark'), rect(z1, zIn(x0), y - 0.07, y - 0.02), [], 1.4, (z, v) => [x0 + 0.05, v, z], [-1, 0, 0], [0, 0, 1]); front(x0 - 0.04, N1, zIn, y - 0.03, y);
+      for (const [a, b] of [[N0, N1], [zIn, zEnd]]) { top(x0, xm, a, b, h); front(x0, a, b, y - r, h); top(xm, x1, a, b, y); front(xm, a, b, h, y); }
+      face(g('stone'), rect(x0, xm, h, y), [], 1.4, (x, v) => [x, v, z1], [0, 0, -1], [1, 0, 0]); face(g('stone'), rect(x0, xm, h, y), [], 1.4, (x, v) => [x, v, zIn(x)], [0, 0, 1], [1, 0, 0]);
     }
+    const slope = DECK / (STAIR.x1 - STAIR.x0), S = (x) => (x - STAIR.x0) * slope, xs = STAIR.x0 + SOF / slope;
+    for (const [Z, s] of [[N0, -1], [zEnd, 1]]) {
+      const L = STAIR.x1 - STAIR.x0, run = (Z(STAIR.x1) - Z(STAIR.x0)) / L, ry = -Math.atan(run), len = Math.hypot(1, run);
+for (const o of [0, 0.2]) face(g('concrete'), [[STAIR.x0 - 0.3, 0], [xs, 0], [STAIR.x1, DECK - SOF], [STAIR.x1, DECK], [STAIR.x0, 0.55], [STAIR.x0 - 0.3, 0.55]], [], 2.4, (x, v) => [x, v, Z(x) + s * o], [0, 0, o ? s : -s], [1, 0, 0]);
+      const m = 170; for (let i = 0; i <= m; i++) { const x = STAIR.x0 + (L * i) / m; bars.push({ p: [x, S(x) + 0.95, Z(x) + s * 0.1], ry: ry + 1.57, rz: (rnd() - 0.5) * 0.1, s: [0.075, 1.05, 0.012], n: [0, 1, 0], tone: rnd() }); }
+      for (let i = 0; i < 9; i++) { const x = STAIR.x0 + (L * (i + 0.5)) / 9; for (const [y, h] of [[1.5, 0.05], [0.5, 0.09]]) cap.push({ p: [x, S(x) + y, Z(x) + s * 0.1], ry, rz: Math.atan(slope / len), s: [(L / 9) * Math.hypot(len, slope) + 0.02, h, 0.16], n: [0, 1, 0], tone: 0.5 }); }
+    }
+    // a sloping slab, open underneath
+    { const q = Math.hypot(slope, 1); face(g('concrete'), [[xs, z0 - 0.2], [STAIR.x1, z0 - 0.2], [STAIR.x1, zEnd(STAIR.x1) + 0.2], [xs, zEnd(xs) + 0.2]], [], 2.4, (x, z) => [x, S(x) - SOF, z], [slope / q, -1 / q, 0], [0, 0, 1]); }
+    face(g('concrete'), rect(z0, 61.7, DECK - 1.4, DECK - T), [], 2.4, (z, v) => [104.62, v, z], [1, 0, 0], [0, 0, 1]);
   }
 
   /* ---------- below the deck: columns and beams ---------- */
@@ -267,7 +304,7 @@ export function build() {
       face(g(k), rect(-L / 2, L / 2, y0, y1), [], 1.65, (u, v) => (nx ? [x + (nx * o) / 2, v, z + u] : [x + u, v, z + (nz * o) / 2]), [nx, 0, nz], nx ? [0, 0, 1] : [1, 0, 0]);
   };
   for (let x = 4.2; x < 132; x += 8.4) for (let z = 4.2; z < 131; z += 8.4)
-    if (cellIn(x, z) && hole2.every((h) => edgeDist(h, x, z) > 0.8)) { box('concrete', x, z, 0.8, 0.8, 0, DECK - T); columns.push([x, z]); }
+    if (cellIn(x, z) && !(Math.abs(x - 30.7) < 4 && z > 42 && z < 51) && !(Math.abs(x - 102.5) < 6 && z > 31 && z < 42) && hole2.every((h) => edgeDist(h, x, z) > 0.8) && !inside(POOL.p, x, z) && !inside(KIOSK.p, x, z) && edgeDist(KIOSK.p, x, z) > 0.8 && !inside(PAV.p, x, z) && edgeDist(PAV.p, x, z) > 0.6 && !(x > HALL[0] - 1 && x < HALL[1] + 1 && z > HALL[2] - 1 && z < HALL[3] + 1) && SPIRALS.every((q) => Math.hypot(x - q.c[0], z - q.c[1]) > q.r1 + 0.8)) { box('concrete', x, z, 0.8, 0.8, 0, DECK - T); columns.push([x, z]); }
   const beam = (fx, fz, dx, dz, len, w, dep) => {
     let run = null;
     const N = [-dz, 0, dx];
@@ -300,5 +337,5 @@ export function build() {
 }
 
 /* linear albedo per surface, used by the light bake */
-export const ALBEDO = { stone: [0.36, 0.125, 0.08], rough: [0.29, 0.095, 0.062], paving: [0.42, 0.165, 0.11], concrete: [0.33, 0.31, 0.28], dark: [0.05, 0.025, 0.02], glass: [0.03, 0.035, 0.04], steel: [0.1, 0.02, 0.015], marble: [0.7, 0.7, 0.69], roof: [0.4, 0.38, 0.35], pavers: [0.3, 0.27, 0.24], lawn: [0.09, 0.12, 0.04], road: [0.09, 0.09, 0.09], kerb: [0.4, 0.38, 0.35] };
+export const ALBEDO = { stone: [0.36, 0.125, 0.08], rough: [0.29, 0.095, 0.062], paving: [0.42, 0.165, 0.11], concrete: [0.33, 0.31, 0.28], dark: [0.05, 0.025, 0.02], glass: [0.03, 0.035, 0.04], steel: [0.1, 0.02, 0.015], marble: [0.7, 0.7, 0.69], roof: [0.4, 0.38, 0.35], pavers: [0.46, 0.42, 0.37], lawn: [0.09, 0.12, 0.04], road: [0.09, 0.09, 0.09], kerb: [0.4, 0.38, 0.35] };
 export const SUN = (() => { const v = [0.5, 0.62, 0.66], l = Math.hypot(...v); return v.map((q) => q / l); })();

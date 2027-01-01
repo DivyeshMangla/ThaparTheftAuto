@@ -23,7 +23,15 @@ Research notes and source-preparation files remain in `docs/`, `data/`, `assets-
 | `tools/campus.mjs` | Fits the traced map onto OpenStreetMap and writes `public/campus.json` |
 | `src/campus.js` | Buildings, their styles, landmarks, gates, walls, places list |
 | `src/landmarks.js` | The five places rebuilt from photos: main building, main gate, G Block, library entrance, Kravings |
-| `src/agira.js` | Agira Hall (Hostel A), rebuilt from a photo, a tour video and the satellite roof |
+| `src/agira.js` | The tower design shared by Agira (A), Neeram (D), Dhriti (PG 1) and Pavani (PG 2) |
+| `src/courts.js` | The older courtyard hostels: Amritam (B) and Prithvi (C) |
+| `src/anantam.js` | Anantam Hall (M) |
+| `src/nirvana.js` | Nirvana Park with its boundary fence, and the edges of the FETE ground |
+| `src/oat.js` | Open Air Theatre: stage, stepped seating, walkway and both ramps |
+| `src/tan.js` | TAN Building |
+| `src/undercroft.js` | Under the library podium: pool and Waterbody Cafe, library and CSED doors, lecture pavilions, activity spaces, spiral stairs |
+| `src/cos.js` | COS: shopping arcade, Cultural Street upstairs, stairs and bridge to the OAT |
+| `src/trees.js` | Grows the five tree types in code (neem, mango, tall eucalyptus/poplar, mast tree, frangipani) |
 | `src/paths.js` | Red cycle tracks, footpaths, and the tree and lamp strips beside them |
 | `src/ground.js` | Draws the maps of roads, paving, courts and shade |
 | `src/shaders.js` | Light, haze, long-range shadows, facades, ground, water, sky |
@@ -34,7 +42,7 @@ Research notes and source-preparation files remain in `docs/`, `data/`, `assets-
 | `tools/bake.mjs` | Bounced light for the library. Run `node tools/bake.mjs` after changing `geometry.js` |
 | `tools/plants.mjs`, `tools/fetch.py` | Prepare and download the scans |
 
-**Guessed, not measured:** Agira Hall's west, north and outer east walls, its lounge boxes, lobby furniture and courtyard planting; the footpath along the north-south cycle track (the map shows none there), the 5.5 m width of the avenues, and the spacing of the avenue trees; the positions of Activity Space 1 and 2, the lecture hall foyer, the CSED door and the library bag racks; many facades and floor counts; tree species; every house outside the campus wall. For the five rebuilt places: the library door position, the exact spot and angle of the main gate, small signs and posters at Kravings, everything seen through its windows, and any side no photo shows.
+**Guessed, not measured:** that the block beside the pool is the Waterbody Cafe, and its counter and signs; which rooms are the activity spaces; where the library's bag racks stand; the size, number and position of the benches under the library steps; which kind of tree stands where; the order of some COS shops and its rear walls; the south, east and west walls of the TAN Building and everything inside it; the exact line of the OAT's patterned ramp; the back and outer walls, lobbies and courtyard planting of the hostels; all of Pavani Hall's look (no photo found, so it copies Dhriti's); the Punjabi and Hindi on Dhriti's and Pavani's stones; the word hidden by a branch in Prithvi's motto; Anantam's deck west of the centre tower and the back of its western towers; at Nirvana, the exact fence line, where the dark fence starts and ends, the hut's position and all heights; the shapes of the bare patches on the FETE ground; the footpath along the north-south cycle track (the map shows none there), the 5.5 m width of the avenues, and the spacing of the avenue trees; the positions of Activity Space 1 and 2, the lecture hall foyer, the CSED door and the library bag racks; many facades and floor counts; tree species; every house outside the campus wall. For the five rebuilt places: the library door position, the exact spot and angle of the main gate, small signs and posters at Kravings, everything seen through its windows, and any side no photo shows.
 
 A copy left in the background for 20 seconds draws only 8 frames a second, so it does not slow the one being played. Add `?full` to the address to turn that off.
 

@@ -9,7 +9,11 @@ export function groundMaps(D, camp) {
   const line = (g, p, w, s) => { g.strokeStyle = s; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); };
   const poly = (g, p, s) => { g.fillStyle = s; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fill(); };
   const draw = (g) => {
-    for (const a of D.areas) if (/construction|parking|motorcycle/.test(a.t)) poly(g, a.p, a.t === 'construction' ? '#00f' : a.n ? '#00f' : '#0f0'); else if (a.n === 'Fete Area') poly(g, a.p, '#00f');
+    for (const a of D.areas) if (/construction|parking|motorcycle/.test(a.t)) poly(g, a.p, a.t === 'construction' ? '#00f' : a.n ? '#00f' : '#0f0'); else if (a.n === 'Fete Area') { // open ground: thin grass with bare, trodden soil, mostly in the southern part
+      g.save(); g.beginPath(); a.p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.clip(); let s = 31; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647), blob = (x, z, w, h, al) => { g.fillStyle = `rgba(0,0,255,${al})`; g.beginPath(); for (let i = 0; i <= 14; i++) { const t = i * 0.4488, k = 0.65 + r() * 0.6; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(t) * w * k, z + Math.sin(t) * h * k); } g.fill(); };
+      for (let i = 0; i < 420; i++) { const x = -560 + r() * 172, z = r() < 0.12 ? -50 + r() * 50 : 6 + r() * 118; blob(x, z, 1 + r() * r() * 9, 1 + r() * r() * 7, 0.35 + r() * 0.6); }
+      for (let i = 0; i < 26; i++) { blob(-452 + r() * 3, 48 + i * 1.6, 2, 2, 1); blob(-403 + r() * 9, 8 + i * 4, 5, 4, 0.8); blob(-549 + r() * 6, 6 + i * 3.4, 3.4, 3, 0.7); blob(-480 + r() * 62, 58 + r() * 16, 6, 3, 0.9); } g.restore();
+    }
     for (const f of camp?.paved || []) poly(g, f, '#0f0'); for (const f of camp?.sand || []) poly(g, f, '#00f');
     for (const r of D.roads) if (onFoot(r) && widthOf(r)) line(g, r.p, widthOf(r) - (r.side || r.t === 'cycleway' ? 0.5 : 0), '#0f0'); // tracks and side paths get their own sharp surface on top
     for (const r of D.roads) if (!onFoot(r) && widthOf(r)) line(g, r.p, widthOf(r), '#f00');

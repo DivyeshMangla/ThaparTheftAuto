@@ -4,10 +4,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { EffectComposer, RenderPass, EffectPass, SMAAEffect, BloomEffect, HueSaturationEffect, BrightnessContrastEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
-import { build, SUN, DECK_POLY, VOIDS, TOWERS, STAIR, DECK, deckY, inside, edgeDist } from './geometry.js';
+import { build, SUN, DECK_POLY, VOIDS, TOWERS, STAIR, SOF, SEATS, DECK, deckY, inside, edgeDist } from './geometry.js';
 import { giMaterial } from './stone.js';
-import { U, lit, groundMat, skyDome, pieces } from './shaders.js';
+import { U, lit, groundMat, skyDome, pieces, GI } from './shaders.js';
 import { buildCampus } from './campus.js';
+import { growTrees } from './trees.js';
 import { planPaths, plantPaths, buildPaths, besideTrack } from './paths.js';
 import { groundMaps, RECT, WIDE, widthOf, onFoot } from './ground.js';
 
@@ -23,7 +24,7 @@ const tl = new T.TextureLoader(), tex = (n, c) => tl.loadAsync('/tex/' + n + '.j
 const names = ['sandstone_cracks', 'concrete_wall_008', 'forrest_ground_01', 'asphalt_02', 'concrete_pavers_02'], X = {};
 const jobs = names.flatMap((n) => [tex(n + '_diff', 1).then((t) => (X[n] = t)), tex(n + '_nor').then((t) => (X[n + 'N'] = t))]);
 const gl = new GLTFLoader(), P = {};
-for (const n of ['tree_near', 'tree_far', 'shrub_a', 'shrub_b', 'grass']) jobs.push(gl.loadAsync('/models/' + n + '.glb').then((g) => (P[n] = g.scene)));
+for (const n of ['shrub_a']) jobs.push(gl.loadAsync('/models/' + n + '.glb').then((g) => (P[n] = g.scene)));
 let sky; jobs.push(new HDRLoader().loadAsync('/tex/kloofendal_43d_clear_puresky.hdr').then((t) => (sky = t)));
 let bake, meta, D; jobs.push(fetch('/bake.bin').then((r) => r.arrayBuffer()).then((b) => (bake = new Float32Array(b))), fetch('/bake.json').then((r) => r.json()).then((j) => (meta = j)), fetch('/campus.json').then((r) => r.json()).then((j) => (D = j)));
 await Promise.all(jobs); $('msg').textContent = 'Building the campus…'; await new Promise((r) => setTimeout(r, 30));
@@ -39,7 +40,7 @@ await Promise.all(jobs); $('msg').textContent = 'Building the campus…'; await 
   sky.wrapS = T.RepeatWrapping; sky.needsUpdate = true; sc.add(skyDome(sky, yaw));
 }
 const sun = new T.DirectionalLight(new T.Color(1, 0.9, 0.755), 17); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 420 }); sun.shadow.bias = -0.00012; sun.shadow.normalBias = 0.035; sun.shadow.radius = 2; sc.add(sun, sun.target);
+Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 420 }); sun.shadow.bias = -0.00012; sun.shadow.normalBias = 0.07; sun.shadow.radius = 2; sc.add(sun, sun.target);
 
 /* library: the baked light on every corner */
 const S = X.sandstone_cracks, SN = X.sandstone_cracksN, red = (h) => new T.Color(h), gi = (p, o) => lit(giMaterial(p, o), 'L');
@@ -47,7 +48,7 @@ const slab = (c, w, h, rough, scale, r = 0.85) => gi({ color: red(c), roughness:
 const scan = (n, scale, c = '#fff', rough = 1, r = 0.9) => gi({ color: red(c), roughness: r }, { kind: 'scan', diff: X[n], nor: X[n + 'N'], scale, rough });
 const MAT = {
   stone: slab('#a26254', 0.6, 1.15, 0.22, 0.45), rough: slab('#94564a', 0.62, 0.66, 1.5, 0.55, 0.92), paving: slab('#b3674b', 0.32, 1.7, 0.2, 0.4, 0.78),
-  concrete: scan('concrete_wall_008', 0.3, '#fff4e6', 0.7), marble: slab('#dcdad5', 0.9, 0.6, 0.05, 0.3, 0.45), pavers: scan('concrete_pavers_02', 0.35, '#e8ddd4', 1), roof: gi({ color: '#a8a095', roughness: 0.95 }),
+  concrete: scan('concrete_wall_008', 0.3, '#fff4e6', 0.7), marble: slab('#dcdad5', 0.9, 0.6, 0.05, 0.3, 0.45), pavers: slab('#b3a896', 0.3, 1.5, 0.12, 0.4, 0.82), roof: gi({ color: '#a8a095', roughness: 0.95 }),
   dark: gi({ color: '#2a1714', roughness: 0.8 }), glass: gi({ color: '#0c1114', roughness: 0.06, metalness: 0, envMapIntensity: 1.6 }), steel: gi({ color: '#7d3226', roughness: 0.45 }),
 };
 const W = build(), inst = {};
@@ -74,18 +75,18 @@ for (const [k, mat] of [['fins', finMat], ['bars', MAT.steel], ['mull', MAT.stee
 const camp = buildCampus(D, sc, tex, X), J = camp.J, inC = (x, z) => inside(D.campus, x, z), nearSolid = (x, z, r) => camp.solids.some((s) => Math.abs(s.x - x) < s.r + r && Math.abs(s.z - z) < s.r + r && (inside(s.p, x, z) || edgeDist(s.p, x, z) < r));
 { // paved squares in front of the busy places
   const sq = (n, w, d) => { const p = camp.places.find((a) => a.n === n && a.key); return p && [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => [p.c[0] + a, p.c[1] + b]); };
-  camp.paved = [sq('Kravings', 9, 14), sq('SBI Bank', 12, 6), sq('G Block Canteen', 9, 6), sq('COS Complex', 30, 24), sq('Streat', 15, 9), [[-1, -1], [133, -1], [133, 131], [-1, 131]]].filter(Boolean); camp.sand = [];
+  camp.paved = [sq('Kravings', 9, 14), sq('SBI Bank', 12, 6), sq('G Block Canteen', 9, 6), sq('Streat', 15, 9), [[-1, -1], [133, -1], [133, 131], [-1, 131]]].filter(Boolean); camp.sand = camp.sandy || [];
   camp.paved.push(camp.libPave, ...camp.gatePave, ...camp.keep, [[-476, 376], [-450, 376], [-450, 384], [-476, 384]], [[219, 339], [249, 339], [249, 347.6], [219, 347.6]]);
   const lane = (w, ...p) => D.roads.push({ t: 'service', w, s: '', n: '', p }); lane(9, ...camp.gateRoad); lane(7.5, ...camp.gateApron); if (camp.gRoad) { const [a, b] = camp.gRoad; lane(21, a, b); lane(6, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [97, (a[1] + b[1]) / 2 + 1]); }
   planPaths(D); camp.places.push({ n: 'Cycle track', c: [240, 414], go: [[301, 416.1], [230, 415.7], 0.9], key: 1, treed: 1 });
 }
 let sd = 5; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
-const M4b = new T.Matrix4(), plant = (x, y, z, s, tall = 1) => { const v = 0.78 + rn() * 0.4; return { x, z, s, m: new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, rn() * 6.3, 0)), new T.Vector3(s, s * tall, s)), c: new T.Color(v * (0.92 + rn() * 0.16), v, v * (0.85 + rn() * 0.15)) }; };
+const M4b = new T.Matrix4(), plant = (x, y, z, s, tall = 1) => { const v = 0.78 + rn() * 0.4; return { x, y, z, s, tall, m: new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, rn() * 6.3, 0)), new T.Vector3(s, s * tall, s)), c: new T.Color(v * (0.92 + rn() * 0.16), v, v * (0.85 + rn() * 0.15)) }; };
 const roadGap = (() => { const seg = new Map(), K = (x, z) => Math.floor(x / 24) + ',' + Math.floor(z / 24); for (const r of D.roads) { const w = widthOf(r) / 2; if (!w) continue; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12), done = new Set(); for (let j = 0; j <= n; j++) { const x = a[0] + ((b[0] - a[0]) * j) / n, z = a[1] + ((b[1] - a[1]) * j) / n; for (const dx of [-24, 0, 24]) for (const dz of [-24, 0, 24]) { const k = K(x + dx, z + dz); if (!done.has(k)) { done.add(k); if (!seg.has(k)) seg.set(k, []); seg.get(k).push([a, b, w]); } } } } }
   return (x, z) => { let d = 99; for (const [a, b, w] of seg.get(K(x, z)) || []) { const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) - w); } return d; }; })();
 const views = camp.places.filter((p) => p.go && !p.treed).map((p) => { const [a, b] = p.go, L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.min(1, 34 / L); return [a, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]]; });
 const inView = (x, z, r) => views.some(([a, b]) => { const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) < r; }); // keep the well-known fronts clear
-const tr = [], sh = [];
+const GROWN = growTrees(), tr = [], sh = [];
 {
   const ok = (x, z, g = 1) => roadGap(x, z) > g && !inView(x, z, 7) && !nearSolid(x, z, 2.2) && !(inside(DECK_POLY, x, z) || edgeDist(DECK_POLY, x, z) < 3);
   for (let i = 0; i < D.trees.length; i += 2) { const x = D.trees[i], z = D.trees[i + 1]; if (ok(x, z, 0.4)) tr.push(plant(x, 0, z, 1.35 + rn() * rn() * 1.9, 1.05 + rn() * 0.45)); }
@@ -95,7 +96,11 @@ const tr = [], sh = [];
   for (let i = 0; i < 260; i++) { const x = 136 + rn() * 115; sh.push(plant(x, 0, 47 + rn() * 4, 0.6 + rn() * 0.6)); }
   for (const s of camp.solids) if (s.h > 5 && inC(s.x, s.z)) for (const e of camp.edges(s.p)) for (let u = 1.5; u < e.L - 1; u += 2.6) { if (rn() < 0.55) continue; const p = e.at(u, 1.6 + rn() * 0.6); if (roadGap(...p) > 0.6 && !inView(p[0], p[1], 6) && !nearSolid(p[0], p[1], 0.9)) sh.push(plant(p[0], 0, p[1], 0.5 + rn() * 0.45)); }
   plantPaths({ rn, plant, tr, sh, ok, roadGap, nearSolid });
-  for (let i = tr.length; i--; ) if (camp.keep.some((p) => inside(p, tr[i].x, tr[i].z)) && !camp.trees2.some((t) => t[0] === tr[i].x && t[1] === tr[i].z)) tr.splice(i, 1);
+  for (let i = tr.length; i--; ) if (camp.keep.concat(camp.noTrees || []).some((p) => inside(p, tr[i].x, tr[i].z)) && !camp.trees2.some((t) => t[0] === tr[i].x && t[1] === tr[i].z)) tr.splice(i, 1);
+  // which tree stands where: groups of the same kind, small ones by signs are frangipani
+  const grove = (x, z) => Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.027) + 0.6 * Math.sin(x * 0.053 - z * 0.041), near = (list, x, z, d) => list.some((s) => Math.abs(s.x - x) < s.r + d && Math.abs(s.z - z) < s.r + d && s.h > 5 && edgeDist(s.p, x, z) < d), Eq = new T.Quaternion(), Ee = new T.Euler();
+  for (const t of tr) { const g = grove(t.x, t.z), u = rn(); t.k = t.s < 0.9 ? 'frangi' : t.tall > 1.6 ? 'tall' : inC(t.x, t.z) && near(camp.solids, t.x, t.z, 7) && u < 0.45 ? 'mast' : g > 0.75 ? (u < 0.8 ? 'tall' : 'neem') : g < -0.55 ? (u < 0.75 ? 'mango' : 'neem') : u < 0.62 ? 'neem' : u < 0.82 ? 'mango' : 'tall';
+    const want = { neem: 7, mango: 6, tall: 11.5, mast: 6, frangi: 2.4 }[t.k] * (0.72 + 0.26 * Math.min(2.2, t.s) * (t.k === 'frangi' ? 1.6 : 1)) * (0.9 + rn() * 0.22), s = want / GROWN[t.k].userData.h; t.m.compose(new T.Vector3(t.x, t.y, t.z), Eq.setFromEuler(Ee.set(0, rn() * 6.3, 0)), new T.Vector3(s * (0.92 + rn() * 0.2), s, s * (0.92 + rn() * 0.2))); }
   camp.trees = tr;
 }
 /* town round the campus: simple houses along its streets */
@@ -127,20 +132,20 @@ function layer(src, max, o = {}) { // returns fill(list): shows these plants
   src.traverse((m) => {
     if (!m.isMesh) return; const leaf = m.material.alphaTest > 0, mt = m.material.clone(); mt.metalness = 0; mt.envMapIntensity = leaf ? 1 : 0.7;
     if (leaf) { mt.side = T.DoubleSide; mt.alphaTest = 0.35; mt.roughness = 0.75; mt.color.set(o.tint || '#fff');
-      mt.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      mt.onBeforeCompile = (s) => { if (o.soft) { s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float uTime;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 b=instanceMatrix[3].xyz;float w=uTime*1.5+b.x*.4+b.z*.3;transformed.xz+=vec2(sin(w+position.y*.7),cos(w*.8+position.x*1.3))*.012*position.y;transformed.y+=sin(uTime*3.1+position.x*5.+position.z*4.)*.012;}'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); } s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.15,1.25,.5)*directionalLights[0].color*.11*max(0.,dot(-normal,directionalLights[0].direction));`); }; }
-    const I = new T.InstancedMesh(m.geometry, mt, max); lit(mt, 'leaf' + leaf); I.castShadow = o.cast ?? true; I.receiveShadow = true; I.frustumCulled = false; I.count = 0; I.setColorAt(0, C.set('#fff')); sc.add(I); parts.push([I, m.matrixWorld.clone()]);
+    const I = new T.InstancedMesh(m.geometry, mt, max); lit(mt, 'leaf' + leaf + (o.soft ? 's' : ''), o.soft ? (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', GI(leaf ? '.85' : '.7')); } : undefined); I.castShadow = o.cast ?? true; I.receiveShadow = true; I.frustumCulled = false; I.count = 0; I.setColorAt(0, C.set('#fff')); sc.add(I); parts.push([I, m.matrixWorld.clone()]);
   });
   return (list) => { for (const [I, mw] of parts) { I.count = Math.min(max, list.length); for (let i = 0; i < I.count; i++) { const p = list[i]; I.setMatrixAt(i, M4.copy(p.m).multiply(mw)); I.setColorAt(i, p.c); } I.instanceMatrix.needsUpdate = I.instanceColor.needsUpdate = true; } };
 }
 function pictures(src, max, tint) { // four side views of the scan on one sheet, shown on boards that turn to the camera
   const bb = new T.Box3().setFromObject(src), sz = bb.getSize(new T.Vector3()), w = Math.max(sz.x, sz.z) * 1.05, h = sz.y, N = 512, s2 = new T.Scene(), cl = src.clone(true);
-  cl.traverse((m) => { if (m.isMesh) m.material = new T.MeshBasicMaterial({ map: m.material.map, alphaTest: m.material.alphaTest, side: T.DoubleSide, color: m.material.alphaTest ? tint : '#fff' }); }); s2.add(cl);
+  cl.traverse((m) => { if (m.isMesh) m.material = new T.MeshBasicMaterial({ map: m.material.map, alphaTest: m.material.alphaTest, vertexColors: m.material.vertexColors, side: T.DoubleSide, color: m.material.alphaTest ? tint : '#fff' }); }); s2.add(cl);
   const rt = new T.WebGLRenderTarget(N * 4, N, { colorSpace: T.SRGBColorSpace, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 4 }), c = new T.OrthographicCamera(-w / 2, w / 2, h, 0, 0.1, 40);
   R.setClearColor('#39421f', 0); R.setRenderTarget(rt); R.clear(); R.autoClear = false;
   for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; c.position.set((bb.min.x + bb.max.x) / 2 + Math.sin(a) * 15, bb.min.y, (bb.min.z + bb.max.z) / 2 + Math.cos(a) * 15); c.rotation.y = a; rt.viewport.set(i * N, 0, N, N); rt.scissor.set(i * N, 0, N, N); rt.scissorTest = true; R.setRenderTarget(rt); R.render(s2, c); }
   R.setRenderTarget(null); R.autoClear = true; R.setClearColor('#000', 1);
-  const g = new T.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const mt = new T.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.42, color: new T.Color(1.55, 1.6, 1.4) });
+  const g = new T.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const mt = new T.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.42, color: new T.Color(1.06, 1.12, 1.08) });
   mt.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 vMapUv.x=(vMapUv.x+floor(fract(instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.71)*4.))*.25;`).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
@@ -148,7 +153,7 @@ vMapUv.x=(vMapUv.x+floor(fract(instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.71
 vec3 wpos=c0+vec3(td.y,0.,-td.x)*position.x*sc0+vec3(0.,position.y*sy0,0.);vec4 mvPosition=viewMatrix*vec4(wpos,1.);gl_Position=projectionMatrix*mvPosition;`)
       .replace('#include <defaultnormal_vertex>', 'vec2 tn=normalize(cameraPosition.xz-instanceMatrix[3].xz);vec3 transformedNormal=normalize(mat3(viewMatrix)*(vec3(tn.y,0.,-tn.x)*(uv.x-.5)*1.5+vec3(tn.x,0.,tn.y)*.45+vec3(0.,.25+uv.y*.7,0.)));').replace('#include <worldpos_vertex>', '').replace('#include <shadowmap_vertex>', '');
   };
-  lit(mt, 'board', (s) => { s.fragmentShader = s.fragmentShader.replace('wPos()+n*.5', 'wPos()+uSunD*11.'); }); const dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: rt.texture, alphaTest: 0.42, side: T.DoubleSide });
+  lit(mt, 'board', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '{vec4 c=texture2D(map,vMapUv,-1.);float l=dot(c.rgb,vec3(.3,.6,.1));c.rgb*=mix(.5,1.12,smoothstep(.15,.9,vMapUv.y))*mix(.62,1.25,smoothstep(.02,.13,l));diffuseColor*=c;}').replace('wPos()+n*.5', 'wPos()+uSunD*11.').replace('#include <lights_fragment_maps>', GI('.3')); }); const dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: rt.texture, alphaTest: 0.42, side: T.DoubleSide });
   dm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 vMapUv.x=(vMapUv.x+floor(fract(instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.71)*4.))*.25;`).replace('#include <project_vertex>', `vec3 c0=instanceMatrix[3].xyz;float sc0=length(instanceMatrix[0].xyz),sy0=length(instanceMatrix[1].xyz);vec2 td=normalize(uSunD.xz);
 vec3 wpos=c0+vec3(td.y,0.,-td.x)*position.x*sc0+vec3(0.,position.y*sy0,0.);vec4 mvPosition=viewMatrix*vec4(wpos,1.);gl_Position=projectionMatrix*mvPosition;`).replace('void main() {', 'uniform vec3 uSunD;\nvoid main() {'); s.uniforms.uSunD = U.uSunD; };
@@ -156,11 +161,10 @@ vec3 wpos=c0+vec3(td.y,0.,-td.x)*position.x*sc0+vec3(0.,position.y*sy0,0.);vec4 
   return (list) => { I.count = Math.min(max, list.length); for (let i = 0; i < I.count; i++) { I.setMatrixAt(i, list[i].m); I.setColorAt(i, list[i].c); } I.instanceMatrix.needsUpdate = I.instanceColor.needsUpdate = true; };
 }
 
-// a fuller crown: the scan's leaves again, turned round the trunk
-const full = (src, k) => { const g = new T.Group(); src.updateMatrixWorld(true); g.add(src.clone(true)); for (let i = 1; i <= k; i++) { const t = new T.Group(); src.traverse((m) => { if (m.isMesh && m.material.alphaTest > 0) { const c = new T.Mesh(m.geometry, m.material); c.applyMatrix4(m.matrixWorld); t.add(c); } }); t.rotation.y = i * 2.2; t.scale.set(1.04 + i * 0.05, 1.03 - i * 0.045, 1.04 + i * 0.05); g.add(t); } g.updateMatrixWorld(true); return g; };
 let farTrees; const V3 = new T.Vector3();
 {
-  const tn = layer(full(P.tree_near, 1), 3, { tint: '#d6e8a4' }), tm = layer(full(P.tree_far, 2), 20, { tint: '#d6e8a4' }), tf = (farTrees = pictures(full(P.tree_near, 4), 7500, '#d6e8a4'));
+  const byKind = Object.keys(GROWN).map((k) => { const all = tr.filter((t) => t.k === k); return { k, all, full: layer(GROWN[k], 34, { tint: '#fff', soft: 1 }), far: pictures(GROWN[k], Math.max(1, all.length), '#fff') }; });
+  const tf = (skip) => byKind.forEach((b) => b.far(skip ? b.all.filter((p) => !skip.has(p)) : b.all)); farTrees = tf;
   const kids = []; P.shrub_a.traverse((m) => m.isMesh && kids.push(m)); const single = (m) => { const g = new T.Group(), c = m.clone(); c.position.set(0, 0, 0); g.add(c); return g; };
   const sl = kids.map((m) => layer(single(m), 20, { tint: '#cfd8a0' }));
   // lawn: clumps of blades that shrink away with distance so there is no visible edge
@@ -172,10 +176,10 @@ let farTrees; const V3 = new T.Vector3();
   const cell = new Map(); for (const [L, k] of [[tr, 't'], [sh, 's']]) for (const p of L) { const c = k + Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40); if (!cell.has(c)) cell.set(c, []); cell.get(c).push(p); }
   const around = (k, x, z, far) => { const L = [], n = Math.ceil(far / 40); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const p of cell.get(k + (Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const d = Math.hypot(p.x - x, p.z - z); if (d < far) L.push([d, p]); } return L.sort((a, b) => a[0] - b[0]); };
   let lastFar = '';
-  farTrees.all = () => tf(tr);
+  farTrees.all = () => tf();
   sets.push((x, z, y) => {
-    const g = (l) => l.map((p) => p[1]), t = y > 45 ? [] : around('t', x, z, 62), n = t.filter((p, i) => i < 3 && p[0] < 14), m = t.slice(n.length).slice(0, 20), near = new Set(g(n).concat(g(m)));
-    tn(g(n)); tm(g(m)); const key = [...near].map((p) => p.x.toFixed(1)).join(); if (key !== lastFar) { lastFar = key; tf(near.size ? tr.filter((p) => !near.has(p)) : tr); }
+    const g = (l) => l.map((p) => p[1]), t = y > 45 ? [] : around('t', x, z, 55).slice(0, 26), near = new Set(g(t));
+    byKind.forEach((b) => b.full(g(t).filter((p) => p.k === b.k))); const key = [...near].map((p) => p.x.toFixed(1)).join(); if (key !== lastFar) { lastFar = key; tf(near.size ? near : null); }
     const s = y > 30 ? [] : g(around('s', x, z, 55)); sl.forEach((f, i) => f(s.filter((_, j) => j % sl.length === i)));
     const solidNear = camp.solids.filter((s) => Math.hypot(s.x - x, s.z - z) < s.r + 18); let c = 0; if (y < 14) for (let i = -28; i <= 28; i++) for (let j = -28; j <= 28; j++) { const a = Math.round(x / 0.62) + i, b = Math.round(z / 0.62) + j, u = hs(a, b), v = hs(b, a + 9), px = (a + u) * 0.62, pz = (b + v) * 0.62; if (c >= 2600 || Math.hypot(px - x, pz - z) > 17 || maps.at(px, pz) !== 0 || roadGap(px, pz) < 0.25 || (inside(DECK_POLY, px, pz) && deckY(px) > 0.3) || solidNear.some((s) => inside(s.p, px, pz))) continue; const s = 0.8 + hs(a + 3, b) * 0.5; lawn.setMatrixAt(c++, M4b.makeRotationY(u * 6.3).scale(V3.set(s, 0.7 + hs(a, b + 5) * 0.8, s)).setPosition(px, -0.02, pz)); }
     lawn.count = c; lawn.instanceMatrix.needsUpdate = true;
@@ -198,19 +202,20 @@ let farTrees; const V3 = new T.Vector3();
 
 /* people-height camera, floors and walls */
 const VIEWS = {
-  1: { n: 'East ramp', p: [172, 0, 41.5], l: [70, 10.5, 47], f: 62 }, 2: { n: 'Library, long face', p: [119, 0, 58], l: [93, 15, 98], f: 60 }, 3: { n: 'Between the towers', p: [22.5, 0, 95.8], l: [75, 10.6, 70], f: 58 },
-  4: { n: 'Under the podium', p: [74, 0, 82], l: [92, 3.4, 58], f: 66, g: 1 }, 5: { n: 'The big steps', p: [73, 0, 58], l: [100, 6.5, 56], f: 66, g: 1 }, 6: { n: 'West ramp', p: [-70, 0, 126], l: [40, 11, 85], f: 60 },
+  1: { n: 'East ramp', p: [172, 0, 41.5], l: [70, 13, 47], f: 62 }, 2: { n: 'Library, long face', p: [119, 0, 58], l: [93, 18, 98], f: 60 }, 3: { n: 'Between the towers', p: [22.5, 0, 95.8], l: [75, 13, 70], f: 58 },
+  4: { n: 'Under the podium', p: [74, 0, 82], l: [92, 3.4, 58], f: 66, g: 1 }, 5: { n: 'The big steps', p: [73, 0, 58], l: [100, 8.4, 56], f: 66, g: 1 }, 6: { n: 'West ramp', p: [-70, 0, 126], l: [40, 13.5, 85], f: 60 },
 };
 let yaw = 0, pitch = 0, x = 172, z = 41, y = 0, vy = 0, onDeck = true, anchor = null, plantKey = '', adapt = 1, snap = true;
 const look = (v) => { snap = true; fly = false; onDeck = !v.g; x = v.p[0]; z = v.p[2]; y = onDeck ? deckY(x) : 0; const e = y + 1.65; yaw = Math.atan2(-(v.l[0] - x), -(v.l[2] - z)); pitch = Math.atan2(v.l[1] - e, Math.hypot(v.l[0] - x, v.l[2] - z)); cam.fov = v.f; cam.updateProjectionMatrix(); $('ui').textContent = v.n; hold = 4; };
 const goTo = (p) => { const [a, l, h] = p.go; look({ n: p.n, p: [a[0], 0, a[1]], l: [l[0], h - (p.y || 0), l[1]], f: 62, g: 1 }); y = p.y || 0; };
 let hold = 0, wt = 0; const whereAmI = () => { if (fly || (wt += 1) % 20) return; if (hold > 0) { hold -= 0.33; return; } let b = 45, n = ''; for (const p of camp.places) if (p.n) { const d = p.p ? edgeDist(p.p, x, z) : Math.hypot(p.c[0] - x, p.c[1] - z); if (d < b) { b = d; n = p.n; } } $('ui').textContent = n; };
 const inStair = (x, z) => x > STAIR.x0 && x < STAIR.x1 + 0.4 && z > STAIR.z0 + 0.3 && z < 61.4 + (104.6 - x) * 0.3889;
-const stairY = (x) => DECK * Math.min(1, Math.max(0, Math.ceil(((x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * 15) / 15));
+const stairY = (x, z) => { const side = z < STAIR.z0 + 1.9 || z > 59.5 + (104.6 - x) * 0.3889, n = side ? SEATS * 2 : SEATS; return DECK * Math.min(1, Math.max(0, (Math.floor(((x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * n) + 1) / n)); };
+const underStair = (x, y) => (DECK * (x - STAIR.x0)) / (STAIR.x1 - STAIR.x0) - SOF > y + 1.85; // room to stand below the steps
 const blocked = (x, z) => camp.solids.some((s) => s.h > 0.6 && Math.abs(s.x - x) < s.r && Math.abs(s.z - z) < s.r && (inside(s.p, x, z) || edgeDist(s.p, x, z) < 0.3));
 const lift = (a, b) => camp.floors.reduce((m, f) => (Math.abs(f.p[0][0] - a) < 25 && Math.abs(f.p[0][1] - b) < 25 && f.h > m && inside(f.p, a, b) ? f.h : m), 0); // steps and raised floors
 /* places with more than one walking level: floors with a height, solids from y0 to y1 */
-const zoneAt = (a, b) => (camp.zones || []).find((q) => a > q.x0 && a < q.x1 && b > q.z0 && b < q.z1);
+const zoneAt = (a, b) => (camp.zones || []).find((q) => a > q.x0 && a < q.x1 && b > q.z0 && b < q.z1 && (!q.p || inside(q.p, a, b)));
 const level = (q, a, b) => {
   let h = 0; for (const f of q.floors) if (f.h > h && f.h <= y + 0.7 && inside(f.p, a, b) && !f.holes?.some((o) => inside(o, a, b))) h = f.h;
   return q.solids.some((s) => s.y1 > h + 0.5 && s.y0 < h + 1.6 && Math.abs(s.x - a) < s.r && Math.abs(s.z - b) < s.r && (inside(s.p, a, b) || edgeDist(s.p, a, b) < 0.28)) ? null : h;
@@ -219,9 +224,10 @@ const ground = (nx, nz) => { // height you may stand at, or null
   const zn = zoneAt(nx, nz); if (zn) return level(zn, nx, nz);
   if (nx < -1600 || nx > 1100 || nz < -1000 || nz > 1100) return null;
   for (const t of TOWERS) if (inside(t.p, nx, nz) || edgeDist(t.p, nx, nz) < 0.35) return null;
-  if (inStair(nx, nz)) return stairY(nx);
+  if (inStair(nx, nz) && !underStair(nx, y)) return y < 0.1 && nx > STAIR.x0 + 3 ? null : stairY(nx, nz);
   const d = inside(DECK_POLY, nx, nz), v = VOIDS.some((p) => inside(p, nx, nz)), h = deckY(nx), up = y > 0.5 || (d && h < 0.65);
   if (up && d && !v) return edgeDist(DECK_POLY, nx, nz) < 0.6 && nx > -122 && nx < 254 ? null : VOIDS.some((p) => edgeDist(p, nx, nz) < 0.35) && !inStair(x, z) && nx < 104 ? null : h;
+  if (up && !d && edgeDist(DECK_POLY, nx, nz) > 4) return blocked(nx, nz) ? null : lift(nx, nz); // steps elsewhere on campus
   if (up) return y > 0.65 || blocked(nx, nz) ? null : lift(nx, nz);
   if (d && !v && h < DECK - 0.1) return null; // solid sides of the ramps
   if (W.columns.some(([a, b]) => Math.abs(a - nx) < 0.7 && Math.abs(b - nz) < 0.7)) return null;
@@ -232,7 +238,7 @@ const FLYTEXT = 'Flying: WASD move, Space up, C down, Shift fast, F land';
 const landY = () => { // where you would come down from here, or null over a roof
   const zn = zoneAt(x, z); if (zn) return level(zn, x, z);
   if (TOWERS.some((t) => inside(t.p, x, z)) || (y < DECK - 1 || !inside(DECK_POLY, x, z) ? blocked(x, z) : false)) return null;
-  if (inStair(x, z)) return stairY(x);
+  if (inStair(x, z) && !underStair(x, y)) return stairY(x, z);
   const h = deckY(x); if (!inside(DECK_POLY, x, z) || VOIDS.some((p) => inside(p, x, z))) return 0;
   return y > h - 0.5 ? h : h < DECK - 0.1 ? null : 0;
 };
@@ -250,7 +256,7 @@ const comp = new EffectComposer(R, { frameBufferType: T.HalfFloatType });
 comp.addPass(new RenderPass(sc, cam));
 const ao = new N8AOPostPass(sc, cam, 4, 4); Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 2.2, halfRes: true, gammaCorrection: false }); ao.setQualityMode('Medium'); if (q.get('ao') !== '0') comp.addPass(ao);
 const EXPO = +(q.get('ev') || 0.3);
-R.toneMappingExposure = EXPO; comp.addPass(new EffectPass(cam, new BloomEffect({ intensity: 0.35, luminanceThreshold: 5, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.3 }), new BrightnessContrastEffect({ contrast: 0.15, brightness: 0.025 }), new SMAAEffect(), new VignetteEffect({ darkness: 0.35, offset: 0.3 })));
+R.toneMappingExposure = EXPO; comp.addPass(new EffectPass(cam, new BloomEffect({ intensity: 0.35, luminanceThreshold: 5, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.1 }), new BrightnessContrastEffect({ contrast: 0.15, brightness: 0.025 }), new SMAAEffect(), new VignetteEffect({ darkness: 0.35, offset: 0.3 })));
 const size = () => { comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 function frame(dt) {
   const f = (K.KeyW || K.ArrowUp || 0) - (K.KeyS || K.ArrowDown || 0), s = (K.KeyD || K.ArrowRight || 0) - (K.KeyA || K.ArrowLeft || 0), sp = (K.ShiftLeft ? 9 : 3) * dt;
@@ -266,7 +272,7 @@ function frame(dt) {
   const pk = Math.round(x / 5) + ',' + Math.round(z / 5) + (y > 45 ? 'h' : y > 30 ? 'm' : y > 14 ? 'l' : ''); if (pk !== plantKey) { plantKey = pk; sets.forEach((f) => f(x, z, y)); for (const s of camp.small) s.visible = Math.hypot(s.userData.c.x - x, y, s.userData.c.z - z) < 90 + s.userData.r; R.shadowMap.needsUpdate = true; }
   U.uTime.value += dt; whereAmI();
   if (k !== anchor) { anchor = k; sun.target.position.set(ax, 0, az); sun.position.copy(sun.target.position).addScaledVector(sunV, 200); sun.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true; }
-  const under = y < 1 && inside(DECK_POLY, x, z) && !VOIDS.some((p) => inside(p, x, z)) ? 4.8 : 1; adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;
+  const under = y < 1 && inside(DECK_POLY, x, z) && (!VOIDS.some((p) => inside(p, x, z)) || (inStair(x, z) && underStair(x, y))) ? 4.8 : 1; adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;
   comp.render(dt);
 }
 look(VIEWS[q.get('v')] || VIEWS[1]); $('msg').textContent = 'Click to walk'; for (const p of camp.places.filter((p) => p.key).sort((a, b) => a.n.localeCompare(b.n))) { const b = document.createElement('button'); b.textContent = p.n; b.onclick = () => { $('start').hidden = $('map').hidden = true; goTo(p); }; $('map').append(b); } if (q.get('v')) $('start').hidden = true;
