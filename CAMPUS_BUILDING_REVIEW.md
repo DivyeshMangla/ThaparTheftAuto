@@ -52,11 +52,24 @@ See the [eight game views](reviews/central-review.jpg). Press M to jump to the n
 | SBI Bank | [West elevation](reviews/central-bank.jpg), post office, ATM and branch signage | July 2025 frontage. Exterior only. |
 | Health Centre | [Approach](reviews/central-clinic.jpg), [waiting corridor](reviews/central-desk.jpg) and two consultation rooms | Health Centre tour. Room dimensions estimated. Dressing room, dispensing area and annex closed. |
 
+## Academic blocks
+
+[Eight in-game views](reviews/academic-blocks.jpg) show B and C verandas, D and H exteriors, E and F approaches, and both courts. Press M to visit them.
+
+| Blocks | Changes | Reference limits |
+|---|---|---|
+| B and C | Ground-floor veranda barriers, ramps, lighting, framed doors and noticeboards | B from the 2023 tour. C follows B by inference. The room sequence is unknown. |
+| D | Blank east end of the west wing, ribbon windows and high square openings on the northeast wing | 2011 aerial. The present window pattern needs confirmation. Exterior only. |
+| E and F | Walkable courtyards, west and north approaches respectively, gallery details and benches | OpenStreetMap outlines and July 2025 photos. Internal connections, finishes and planting are estimates. Upper galleries and rooms remain closed. |
+| H | Door pulls, step edges and walking heights, service fittings and solar panel details | One undated entrance photo. West orientation inferred from the approach path. Exterior only. |
+
+To check routes, collision boundaries and stair heights in the loaded Vite game, run `(await import('/tools/check-blocks.mjs')).checkBlocks(window.__s)` in the browser console.
+
 ## Remaining queue
 
 1. Follow up the podium with aerial roof comparisons and the remaining interiors listed above.
 2. Confirm the current auditorium stage and use of the older gate booths. Check the remaining gates.
-3. B/C/D, E, F, H, TAN, Polytechnic, ELC and workshops. Check each wing separately against recent photographs. Record where a reference predates renovation.
+3. TAN, Polytechnic, ELC and workshops. Check each wing separately against recent photographs. Record where a reference predates renovation.
 4. Agira, Amritam, Prithvi, Neeram, Tejas, Vyan, Vyom, Vahni, Vasudha, Ira, Ambaram, Viyat, Dhriti, Pavani, Ananta and Anantam. Check screens, courts, arrivals and walkable room transitions. Retest N and M on any shared lighting change.
 5. COS, OAT, Nirvana, FETE, sports areas, guest houses, housing, minor structures, perimeter and route seams.
 

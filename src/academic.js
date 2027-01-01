@@ -20,31 +20,140 @@ export function buildAcademic(api, K) {
     { n: 'E Block', w: '#ecece9', j: scr.grey, jc: '#b9b9b6', H: 12.6, P: [[295.9, 267.1], [299.1, 263.9], [295.7, 260], [295.8, 254.5], [299.3, 251.4], [296.3, 248.4], [309.1, 236], [316.4, 243.5], [320, 244], [327.4, 236.9], [339.6, 249.3], [332.2, 256.4], [332.1, 259.4], [339.3, 266.8], [326.5, 279.1], [319.2, 271.7], [316.4, 271.5], [308.1, 279.5]], C: [[308, 255.6], [316.7, 247.1], [319.9, 247.2], [328.1, 255.5], [328.2, 258.8], [327, 259.9], [319.5, 267.2], [316.2, 267.3], [307.9, 259]] },
   ]) {
     const { H, w, P, C } = e, ST = '#8f9294';
-    sides(P).forEach(({ k, L, m, n }) => {
-      wall(k, 0, L, 0, H, w); k.B(L / 2, H - 0.3, 0.3, L + 0.5, 1.1, 0.7, w, pl);
-      if (L < 16) { if (!e.tower && n[0] < -0.9 && L > 5) { pane(k, L / 2 - 1, L / 2 + 1, 9.1, 10.6, 0.03, 3, { f: '#f2f2ee', bars: [10.25], c: '#6d665a' }); k.B(L / 2, 1.35, 0.03, 2.2, 2.7, 0.08, '#31393c', { k: 'g' }); k.B(L / 2, 1.35, 0.08, 0.07, 2.7, 0.08, '#e4e4df', s1); } return; }
+    sides(P).forEach(({ k, L, m, n }, i) => {
+      const entry=i===(e.tower?17:2);
+      if(entry){
+        wall(k,0,L,3.48,H,w);
+        const gap=e.tower?1.35:1.24;
+        for(const [a,b] of [[0,L/2-gap],[L/2+gap,L]]) if(b-a>.01){
+          wall(k,a,b,0,3.48,w);
+          k.S((a+b)/2,-.15,b-a,.3,3.48);
+        }
+        if(!e.tower){
+          pane(k,.12,L-.12,2.82,3.46,.04,6,{f:'#e0ded1'});
+          for(const s of [-1,1]){
+            k.B(L/2+s*gap,1.48,.08,.105,2.85,.17,'#c7c5b8');
+            pane(k,L/2+s*1.93-.55,L/2+s*1.93+.55,.16,2.82,.045,2,{bars:[1.11]});
+          }
+        }
+      }else{
+        wall(k,0,L,0,H,w);
+        k.S(L/2,-.15,L,.3,H);
+      } k.B(L / 2, H - 0.3, 0.3, L + 0.5, 1.1, 0.7, w, pl);
+      if (L < 16) { if (!e.tower && n[0] < -0.9 && L > 5) { pane(k, L / 2 - 1, L / 2 + 1, 9.1, 10.6, 0.03, 3, { f: '#f2f2ee', bars: [10.25], c: '#6d665a' }); } return; }
       const t = L / 15, V = 1.35, pat = 'PLPPLPPLPPLPPLP'; for (let f = 0; f < 3; f++) for (let i = 0; i < 5; i++) { const u = ((i + 0.5) * L) / 5; pane(k, u - 1.3, u + 1.3, f * 4.1 + 1, f * 4.1 + 2.7, 0.02, 3, { f: '#5b6063' }); }
       for (let i = 0; i < 15; i++) { const a = i * t, u = a + t / 2; for (const s of [0.03, t - 0.03]) k.B(a + s, 5.4, V, 0.07, 10.4, 0.09, ST);
         if (pat[i] === 'P') { e.j.add(k, a + 0.05, a + t - 0.05, 0.35, 10.6, V); for (let y = 0.35; y < 11; y += 2.56) k.B(u, y, V, t, 0.06, 0.07, e.jc, s1); }
         else { for (let y = 0.45; y < 11.9; y += 0.3) k.B(u, y, V + 0.08, t - 0.08, 0.07, 0.24, '#55595b', { rx: 0.5, s: y > 6 ? 0 : 1 }); for (const s of [0.05, t - 0.05]) { k.B(a + s, 6.1, V + 0.1, 0.09, 12, 0.1, ST); k.B(a + s, 11.9, V / 2, 0.08, 0.08, V, ST); k.B(a + s, 11.1, V / 2, 0.07, 0.07, 2.1, ST, { rx: 0.85 }); k.B(a + s, 4.2, V / 2, 0.07, 0.07, V, ST, s1); } k.B(u, 12.05, V / 2, t, 0.07, 0.07, ST); } }
       const q = [k.Q(0, V + 0.2), k.Q(L, V + 0.2), k.Q(L, -1), k.Q(0, -1)]; solid(q, 12); void m;
     });
-    for (const { k, L } of sides(C)) { const b = at(k.Q(L, 0), k.th + Math.PI); b.B(L / 2, H - 0.25, 0.15, L, 0.9, 0.5, e.tower ? '#d9cfc8' : w, pl); for (let f = 0; f < 3; f++) { wall(b, 0, L, f * 4.1, f * 4.1 + 1, e.tower ? '#a5665f' : '#dededa'); b.B(L / 2, f * 4.1 + 2.2, -2.3, L, 3.9, 0.2, '#8b8982', pl); b.B(L / 2, f * 4.1, -1.2, L, 0.2, 2.4, '#b4b0a6', pl); for (let u = 0.1; u < L + 0.1; u += Math.max(1.5, L / Math.ceil(L / 3.4))) b.B(Math.min(u, L - 0.1), f * 4.1 + 2, 0, 0.3, 4.1, 0.3, '#d8d5cb', pl); } } // galleries round the court
-    out.roof(P, H + 0.1, '#a29b90', [C]); solid(P, 13); out.places.push({ n: '', p: P, c: [P[0][0], P[0][1]] });
-    const g = C.reduce((a, q) => [a[0] + q[0] / C.length, a[1] + q[1] / C.length], [0, 0]); put('keep', [C]); { const c = at(g); c.B(0, 0.01, 0, 15, 0.02, 15, '#aaa79d', { k: 'pv', ry: HP / 2 }); K.ball(g[0], 1.2, g[1], 1.6, 1.3); }
+    // Both portals meet the closing side of the surveyed court polygon.
+    const level=e.tower?.75:.16, trim=e.tower?'#934737':'#667779';
+    const floor=(k,x,v,l,d,y=level)=>{
+      k.B(x,y-.061,v,l,.122,d,'#b7afa0',{k:'pv'});
+      put('floors',[{p:[k.Q(x-l/2,v-d/2),k.Q(x+l/2,v-d/2),k.Q(x+l/2,v+d/2),k.Q(x-l/2,v+d/2)],h:y}]);
+    };
+    const tunnel=e.tower?at([311.45,180.45],Math.PI):at([295.45,257.25],HP);
+    const depth=e.tower?6.7:12.6;
+    floor(tunnel,0,-depth/2,2.76,depth+.32);
+    tunnel.B(0,3.57,-depth/2,2.85,.18,depth,'#ded9d0',pl);
+    for(let j=1;j<depth;j+=2.5) tunnel.B(0,3.44,-j,1.18,.055,.17,'#fff0c8',{k:'e'});
+    for(const s of [-1,1]){
+      tunnel.B(s*1.44,1.74,-depth/2,.16,3.48,depth,'#ede8df',pl);
+      tunnel.S(s*1.44,-depth/2,.16,depth,3.48);
+      tunnel.B(s*1.34,level+.11,-depth/2,.05,.22,depth,trim);
+      if(!e.tower) for(let j=0;j<25;j++)tunnel.B(s*1.35,1.83,-.4-j*.48,.045,3.17,.083,'#b4b5b0');
+    }
+    if(!e.tower){
+      tunnel.B(1.29,1.35,-4,.12,2.38,1.15,'#774631');
+      tunnel.C(1.18,1.33,-3.59,.028,.27,'#d5c29e');
+    }
+    sides(C).forEach(({k,L},i)=>{
+      const b=at(k.Q(L,0), k.th+Math.PI), portal=i===C.length-1;
+      b.B(L/2,12.29,-1.19,L,.16,2.72,'#d7d1c5',pl);
+      b.B(L/2,H-.25,.15,L,.9,.5,e.tower?'#d9cfc8':w,pl);
+      for(let f=0;f<3;f++){
+        const y=f*4.1;
+        if(f){
+          wall(b,0,L,y,y+1,trim);
+          b.B(L/2,y+1,.02,L,.064,.38,'#ded8c9');
+          b.B(L/2,y,-1.2,L,.2,2.4,'#b4b0a6',pl);
+        }
+        if(f||!portal){
+          b.B(L/2,y+2.1,-2.3,L,4.2,.2,'#e5dfce',pl);
+          if(!f) b.S(L/2,-2.3,L,.23,4);
+        }
+        const bays=Math.max(1,Math.round(L/3.35));
+        for(let j=0;j<bays;j++){
+          const a=j*L/bays,u=a+L/bays/2;
+          const post = e.tower && i === C.length-2 && j === 0 ? .61 : a;
+          b.B(post,y+2,0,.31,4.12,.31,'#d8d5cb',pl);
+          if(!f)b.S(post,0,.31,.31,4);
+          if((portal&&!f)||L<2)continue;
+          if(j%3===0){
+            b.B(u,y+1.27,-2.16,1.08,2.54,.12,'#704738');
+            b.B(u,y+1.86,-2.08,.74,.85,.048,'#27343a',{k:'g'});
+            b.C(u+.37,y+1.23,-2,.023,.38,'#c9b799');
+          }else pane(b,u-.88,u+.88,y+1.27,y+2.68,-2.12,3,{f:trim});
+          if(!f)b.B(u,3.94,-1.15,.95,.07,.14,'#ffedc2',{k:'e'});
+        }
+      }
+    });
+    out.roof(P,H+.1,'#a29b90',[C]);
+    out.places.push({n:'',p:P,c:P[0]});
+    const g=e.tower?[310.25,198.1]:[318,257.25], c=at(g);
+    put('keep',[P]);
+    for(const x of [-6.85,6.85])for(const z of [-6.85,6.85])floor(c,x,z,13.7,13.7);
+    c.C(0,level+.24,0,2.15,.48,trim);
+    c.C(0,level+.49,0,2.21,.075,'#d1c7b5');
+    c.C(0,level+.54,0,1.92,.05,'#67503b');
+    c.S(0,0,3.88,3.88,1.6);
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5;
+      K.ball(g[0]+1.36*Math.cos(a),level+.83,g[1]+1.36*Math.sin(a),.67,.62);
+    }
+    K.ball(g[0],level+1.54,g[1],1.29,1.52);
+    // Inferred courtyard seating, set back from the entrance axis.
+    for(const side of [-1,1]){
+      const seat=at(e.tower?[g[0]+side*5,g[1]]:[g[0],g[1]+side*5],e.tower?side*HP:side===1?Math.PI:0);
+      for(const u of [-.91,.91]){
+        seat.B(u,level+.21,0,.16,.42,.56,'#797775');
+        seat.B(u,level+.64,-.26,.048,.58,.055,'#494743');
+      }
+      for(let j=0;j<4;j++){
+        seat.B(0,level+.444,-.204+j*.136,2.38,.061,.119,'#99603d');
+        seat.B(0,level+.56+j*.111,-.225,2.38,.092,.053,'#915c3d');
+      }
+      seat.S(0,0,2.38,.55,level+.92);
+    }
+    const eye=tunnel.Q(.54,-depth-1.42);
+    out.places.push({n:e.n+' · Court',c:eye,go:[eye,g,level+1.62],y:level,key:1});
+
   }
   { // F: white folded stair tower in the north notch
     const k = at([311.45, 182.7], Math.PI), W = '#e6e4de', R = '#8c2f2b', E = 4.7, V = 6.6, M = 4.6; for (const s of [-1, 1]) {
       const f = s < 0 ? seg(k, -E, V, 0, M) : seg(k, 0, M, E, V); k.B(s * E, 6.4, V, 0.5, 12.8, 0.6, W, pl); for (const [y, h] of [[4.5, 0.9], [8.7, 0.6], [12.4, 0.6]]) f.k.B(f.L / 2, y, 0, f.L, h, 0.4, W, pl); f.k.B(f.L / 2, 13.2, 0.15, f.L + 0.4, 1, 0.5, R, pl); for (const [a, b] of [[4.95, 8.4], [9, 12.1]]) { scr.red.add(f.k, 0.25, f.L - 0.2, a, b, 0.05); f.k.B(f.L / 2, (a + b) / 2, -0.5, f.L, b - a, 0.05, '#7f3f3b', pl); }
-      wall(seg(k, s < 0 ? -E : 0.35, 2.2, s < 0 ? -0.35 : E, 2.2).k, 0, E - 0.35, 0.6, 4, '#e9e8e3'); pane(k, s < 0 ? -1.9 : 0.4, s < 0 ? -0.4 : 1.9, 0.75, 3.4, 2.25, 2, { f: '#d9d2bd', t: 0.1, bars: [1.5, 2.2, 2.8] });
+      const a=s<0?-E:1.94,b=s<0?-1.94:E;
+      k.B((a+b)/2,2.31,2.2,b-a,3.38,.22,W,pl);
+      k.S((a+b)/2,2.2,b-a,.22,4);
+      pane(k,s<0?-1.94:.35,s<0?-.35:1.94,3.01,3.43,2.25,2,{f:'#d9d2bd'});
+      for(const d of [.36,1.91]) k.B(s*d,1.92,2.25,.08,2.36,.13,'#d9d2bd');
+      k.B(s*1.68,1.86,2.28,.46,2.22,.062,'#3b4448',{k:'g'});
+      k.S(s*1.68,2.28,.46,.08,3);
       for (let j = 0; j < 10; j++) k.B(s * (1.3 + j * 0.34), 2.75 + j * 0.16, 4.1, 0.36, 0.34, 1.4, W, pl); k.B(s * 3, 4.45, 4.9, 3.8, 0.05, 0.05, '#17191b', { rz: s * 0.44 }); for (let j = 0; j < 12; j++) k.B(s * (1.3 + j * 0.3), 3.35 + j * 0.142, 4.9, 0.03, 0.95, 0.03, '#17191b', s1);
       for (const y of [4.1, 8.3]) { k.B(s * (E + 1.5), y, 4.6, 3, 0.3, 2.6, W, pl); k.B(s * (E + 1.4), y - 0.5, 4.6, 0.3, 0.9, 2, W, pl); rail(k, s * E - (s < 0 ? 2.9 : 0), s * E + (s > 0 ? 2.9 : 0), y + 0.15, 5.85); } k.B(s * (E + 1.3), 0.45, 5.6, 2.6, 0.9, 1.4, R, pl); const q = k.Q(s * (E + 1.3), 5.6); K.hedge(...q, 2.3, 0.5, 1.1, 0, 0.9); k.B(s * 2.5, 13.68, 2.8, 5, 0.1, 7.4, '#a29b90'); }
     k.B(0, 2, 2.3, 0.7, 2.8, 0.6, W, pl); k.B(0, 8.4, M, 0.12, 7.8, 0.3, W); k.B(0, 0.38, 3.3, 9, 0.75, 2.6, '#8f9391', pl); for (let j = 0; j < 5; j++) k.B(0, 0.075 + j * 0.15, 6.4 - j * 0.36, 8.8, 0.15, 0.4, '#8b8f8e', pl);
-    solid([k.Q(-E, 2.1), k.Q(E, 2.1), k.Q(E, -1), k.Q(-E, -1)], 12); for (const s of [-1, 1]) k.S(s * E, V, 0.6, 0.6, 12); put('floors', [{ p: [k.Q(-4.4, 2.3), k.Q(4.4, 2.3), k.Q(4.4, 4.9), k.Q(-4.4, 4.9)], h: 0.75 }, { p: [k.Q(-4.4, 4.9), k.Q(4.4, 4.9), k.Q(4.4, 6.5), k.Q(-4.4, 6.5)], h: 0.38 }]);
+    k.S(0,2.3,.7,.6,3); for (const s of [-1, 1]) k.S(s * E, V, 0.6, 0.6, 12);
+    for(let j=0;j<=5;j++){
+      const a=j===5?2.03:6.24-j*.36,b=j===5?4.8:a+.36;
+      put('floors',[{p:[k.Q(-4.4,a),k.Q(4.4,a),k.Q(4.4,b),k.Q(-4.4,b)],h:Math.min(5,j+1)*.15}]);
+    }
     const g = at([311.45, 172.5], Math.PI); g.B(0, 0.012, -3, 34, 0.024, 14, '#b3a597', { k: 'pv' }); put('keep', [[g.Q(-17, -10), g.Q(17, -10), g.Q(17, 4), g.Q(-17, 4)]]); const A = [[-8, -1], [8, -1], [0, 3.4]]; A.forEach((a, i) => { const b = A[(i + 1) % 3], f = seg(g, ...a, ...b); kerb(f.k, 0, f.L, 0); }); out.places.push({ n: 'F Block', c: [311, 170], go: [[321, 156], [311, 178], 6], key: 1 });
   }
   { // E: covered walk to the west door
-    const k = at([247.9, 257.3]), L = 47.5; k.B(L / 2, 3.2, 0, L, 0.35, 4.2, '#d4d2ca', pl); k.B(L / 2, 3.1, 0, L + 0.1, 0.14, 4.3, '#6d747a', s1); k.B(L / 2, 0.08, 0, L, 0.16, 3.6, '#aaa69c', { k: 'pv' }); for (let u = 1; u < L - 1; u += 3.3) for (const v of [-1.7, 1.7]) { k.C(u, 1.55, v, 0.17, 3.1, '#a9a59c'); k.S(u, v, 0.3, 0.3, 3); } for (let u = 0; u < L; u += 20) put('floors', [{ p: [k.Q(u, -1.8), k.Q(Math.min(L, u + 20), -1.8), k.Q(Math.min(L, u + 20), 1.8), k.Q(u, 1.8)], h: 0.16 }]); put('keep', [[k.Q(0, -2.2), k.Q(L, -2.2), k.Q(L, 2.2), k.Q(0, 2.2)]]); out.places.push({ n: 'E Block', c: [290, 250], go: [[268, 261], [297, 257], 5.5], key: 1 });
+    const k = at([247.9, 257.3]), L = 47.5;
+    for(let x=2.65;x<L;x+=6.6) k.B(x,2.99,0,1.25,.05,.21,'#ffefcf',{k:'e'});
+     k.B(L / 2, 3.2, 0, L, 0.35, 4.2, '#d4d2ca', pl); k.B(L / 2, 3.1, 0, L + 0.1, 0.14, 4.3, '#6d747a', s1); k.B(L / 2, 0.08, 0, L, 0.16, 3.6, '#aaa69c', { k: 'pv' }); for (let u = 1; u < L - 1; u += 3.3) for (const v of [-1.7, 1.7]) { k.C(u, 1.55, v, 0.17, 3.1, '#a9a59c'); k.S(u, v, 0.3, 0.3, 3); } for (let u = 0; u < L; u += 20) put('floors', [{ p: [k.Q(u, -1.8), k.Q(Math.min(L, u + 20), -1.8), k.Q(Math.min(L, u + 20), 1.8), k.Q(u, 1.8)], h: 0.16 }]); put('keep', [[k.Q(0, -2.2), k.Q(L, -2.2), k.Q(L, 2.2), k.Q(0, 2.2)]]); out.places.push({ n: 'E Block', c: [290, 250], go: [[268, 261], [297, 257], 5.5], key: 1 });
   }
 
   /* ───────── workshops: one long red building with a passage through the middle ───────── */

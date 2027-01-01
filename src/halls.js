@@ -108,14 +108,33 @@ export function buildHalls(api, K) {
     /* entrance stretch, measured from the photo */
     { const u = (x) => e0 + x; k.B(u(-4.2), 4.45, 0.03, 4.4, 8.5, 0.05, '#3a3d3f'); for (let y = 0.3; y < 8.7; y += 0.16) k.B(u(-4.2), y, 0.08, 4.4, 0.05, 0.11, '#d3d4d0', { rx: 0.5, s: 1 }); for (const a of [-6.4, -2]) k.B(u(a), 4.45, 0.08, 0.1, 8.6, 0.16, '#dfe0dc'); k.B(u(-4.4), H + 1.1, 0.1, 6, 2.1, 0.14, '#c6d4da'); for (let i = 0; i < 26; i++) k.B(u(-7.3 + i * 0.23), H + 1.1, 0.19, 0.05, 2.1, 0.05, '#dbe6ea', s1);
       k.B(u(0), 1.68, 0.02, 2, 2.66, 0.06, '#181d20', gl); for (const a of [-1, 0, 1]) k.B(u(a), 1.68, 0.07, 0.08, 2.7, 0.1, '#eeeeec'); k.B(u(0), 3, 0.07, 2.08, 0.08, 0.1, '#eeeeec'); k.B(u(-0.5), 0.85, 0.08, 0.9, 1, 0.05, '#e8e8e5'); k.B(u(0), 3.33, 0.05, 0.62, 0.22, 0.05, '#232629'); k.T('H-BLOCK', u(0), 3.33, 0.085, 0.58, 0.18, { wt: 800, sz: 0.85 });
-      win(k, u(0), 5.9); k.B(u(3.1), H / 2, 0.18, 0.65, H, 0.36, '#d5d7d1'); for (let i = 0; i < 3; i++) k.B(u(2.7), 0.06 + i * 0.12, 0.95 - i * 0.28, 6, 0.12, 1.7 - i * 0.56 + 0.2, '#22282a', { k: 'gr' }); put('floors', [{ p: [k.Q(u(-0.3), 0), k.Q(u(5.7), 0), k.Q(u(5.7), 1.3), k.Q(u(-0.3), 1.3)], h: 0.36 }]);
+      win(k, u(0), 5.9); k.B(u(3.1), H / 2, 0.18, 0.65, H, 0.36, '#d5d7d1'); for (let i = 0; i < 3; i++) k.B(u(2.7), 0.06 + i * 0.12, 0.95 - i * 0.28, 6, 0.12, 1.7 - i * 0.56 + 0.2, '#22282a', { k: 'gr' });
+      for(const a of [-.12,.12]){
+        k.C(u(a),1.58,.178,.018,.64,'#ced5d5');
+        for(const y of [1.29,1.87]) k.B(u(a),y,.123,.04,.04,.127,'#959d9e');
+      }
+      for(let i=0;i<3;i++){
+        const z=1.9-i*.56;
+        k.B(u(2.7),.115+i*.12,z,6,.018,.035,'#aaa9a6');
+        put('floors',[{p:[k.Q(u(-.3),z-.56),k.Q(u(5.7),z-.56),k.Q(u(5.7),z),k.Q(u(-.3),z)],h:.12+i*.12}]);
+      }
+      k.B(u(-1.15),1.23,.24,.23,.15,.18,'#8e2125');
+      k.C(u(-1.15),1.24,.36,.109,.037,'#b52c30',{rx:HP});
       pipe(k, u(-1.72)); pipe(k, u(4.75)); pipe(k, u(-1.15), '#9a2431', 3.9); K.acUnit(k, u(3.95), 1.75, 0.24); for (const a of [3.95, 4.95, 6.3, 7.2, 8.1]) K.acUnit(k, u(a), 0.4, 0.5);
-      for (const a of [-7.6, -6.4]) { const q = at(k.Q(u(a), 3.2), k.th); q.B(0, 0.75, 0, 1, 0.05, 1.5, '#1f3763', { rx: 0.6 }); q.B(0, 0.35, -0.3, 0.06, 0.7, 0.06, '#8d9193'); } k.C(u(-0.6), 0.55, 2.2, 0.32, 1.1, '#1f4aa0'); k.C(u(-0.6), 1.15, 2.2, 0.33, 0.14, '#2a5bbd'); k.S(u(-0.6), 2.2, 0.7, 0.7, 1);
+      for (const a of [-7.6, -6.4]) { const q = at(k.Q(u(a), 3.2), k.th); q.B(0, 0.75, 0, 1, 0.05, 1.5, '#1f3763', { rx: 0.6 }); for(let i=-2;i<=2;i++) q.B(i*.222,.78,.02,.016,.018,1.51,'#b5c0cc',{rx:.6});
+        for(let i=-3;i<=3;i++) q.B(0,.78-i*.13,.02+i*.19,1,.018,.014,'#a7b8c7');
+        q.B(0, 0.35, -0.3, 0.06, 0.7, 0.06, '#8d9193'); } k.C(u(-0.6), 0.55, 2.2, 0.32, 1.1, '#1f4aa0'); k.C(u(-0.6), 1.15, 2.2, 0.33, 0.14, '#2a5bbd'); k.S(u(-0.6), 2.2, 0.7, 0.7, 1);
+      k.B(u(6),.025,.52,5.69,.05,1.05,'#a8aaa5',pl);
+      k.S(u(6),.52,5.7,1.05,1.15);
+      for(const a of [4.95,6.3,7.2,8.1]) {
+        k.C(u(a),1.02,.14,.03,1.33,'#88867e');
+        k.B(u(a),1.69,.14,.19,.24,.14,'#a7a8a4');
+      }
       k.B(u(1), 0.012, 5, 10, 0.024, 8, '#9a8b7c', { k: 'pv' }); }
     for (let u = 3.4; u < L - 2; u += 6.2) { if (u > e0 - 9 && u < e0 + 3.5) continue; win(k, u, 1, rn() < 0.6); win(k, u, 5.9, rn() < 0.3); pipe(k, u + 2.6); } joints(k, L);
     const b = at(k.Q(L, -D), k.th + Math.PI), n = at(k.Q(0, -D), k.th + HP), s = at(k.Q(L, 0), k.th - HP); for (let u = 4; u < L - 2; u += 6.2) { win(b, u, 1, rn() < 0.5); win(b, u, 5.9, rn() < 0.3); pipe(b, u + 3); } joints(b, L); for (const q of [n, s]) { joints(q, D); for (const u of [6, 13.5, 21]) win(q, u, 5.9); for (const u of [6, 21]) win(q, u, 1, 1); q.B(13.5, 1.4, 0.03, 2, 2.6, 0.08, '#5b6468'); }
     for (let i = 0; i < 5; i++) { const u = 3.4 + i * 4.9; n.B(u, 1.15, 1.6, 3.4, 2, 1.7, '#dadcd9'); n.B(u, 1.15, 2.47, 2.9, 1.5, 0.04, '#8c9296'); n.S(u, 1.6, 3.4, 1.7, 3); }
-    out.places.push({ n: 'H Block', c: k.Q(e0, 4), go: [k.Q(e0 + 1.5, 15), k.Q(e0 + 0.5, 0), 4.4], key: 1 }, { n: '', p: [k.Q(0, 0), k.Q(L, 0), k.Q(L, -D), k.Q(0, -D)], c: k.Q(L / 2, -D / 2) });
+    out.places.push({ n:'H Block · Steps',c:k.Q(e0,7),go:[k.Q(e0-3,8),k.Q(e0+.6,0),1.84],key:1 },{ n: 'H Block', c: k.Q(e0, 4), go: [k.Q(e0 + 1.5, 15), k.Q(e0 + 0.5, 0), 4.4], key: 1 }, { n: '', p: [k.Q(0, 0), k.Q(L, 0), k.Q(L, -D), k.Q(0, -D)], c: k.Q(L / 2, -D / 2) });
   }
 
   for (const c in Q) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(Q[c], 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((Q[c].length / 3) * 2), 2)); g.computeVertexNormals(); K.put(g, pieces({ color: c, side: T.DoubleSide, roughness: 0.75 }), 'halls_slopes'); }

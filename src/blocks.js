@@ -66,7 +66,36 @@ export function buildBlocks(api, K) {
       const band = (y0, y1, c, v = 0, d = 0.24) => k.B(m, (y0 + y1) / 2, v, L, y1 - y0, d, c, pl);
       band(2.9, 2.98, RED, 0.06); band(2.95, 5.05, CR); band(5.05, 5.75, CR); k.B(m, 5.08, 0.2, L, 0.12, 0.5, '#d9c492', pl); band(7.6, 9.15, CR); band(9.15, 9.45, RED, 0.08);
       if (floors === 3) { band(9.45, 10.3, CR); band(12, 13.2, CR); band(13.2, 13.95, RED, 0.06); if (o.glazed) for (let i = 0; i < n; i++) pane(k, a + i * w + 0.45, a + (i + 1) * w - 0.45, 10.3, 12, -0.02, 3, { f: '#f0efe8', t: 0.08 }); } else band(9.45, 9.9, CR);
-      const q = (u, v) => k.Q(u, v); for (let u = a; u < b - 0.01; u += 15) { const e = Math.min(b, u + 15); put('floors', [{ p: [q(u, -D), q(e, -D), q(e, -0.1), q(u, -0.1)], h: 0.3 }]); } // the walking check only finds floors shorter than 25 m for (let i = 0; i < n; i++) if (i !== door) k.S(a + (i + 0.5) * w, 0, w, 0.25, 1); if (door >= 0) put('floors', [{ p: [q(a + door * w + 0.3, -0.2), q(a + (door + 1) * w - 0.3, -0.2), q(a + (door + 1) * w - 0.3, 2), q(a + door * w + 0.3, 2)], h: 0.15 }]);
+      const q = (u, v) => k.Q(u, v); for (let u = a; u < b - 0.01; u += 15) { const e = Math.min(b, u + 15); put('floors', [{ p: [q(u, -D), q(e, -D), q(e, -0.1), q(u, -0.1)], h: 0.3 }]); }
+      // Keep the ramp, parapets and piers aligned with the rendered bays.
+      k.S(m,-D-.1,L,.2,4);
+      k.B(m,.425,-D+.025,L,.25,.06,'#7a695c');
+      for(let i=0;i<=n;i++) k.S(a+i*w,0,.79,.51,4);
+      for(let i=0;i<n;i++){
+        const u=a+(i+.5)*w;
+        if(i!==door) {
+          k.S(u,0,w,.22,1);
+          k.B(u,.97,0,w-.46,.055,.24,'#b99f79');
+        } else {
+          for(let j=0;j<6;j++){
+            const v=-.12+j*.36;
+            put('floors',[{p:[q(u-.86,v),q(u+.86,v),q(u+.86,v+.36),q(u-.86,v+.36)],h:.29-.047*j}]);
+          }
+        }
+        if(i%2===0) k.B(u,4.52,-1.34,1.22,.084,.16,'#fff1cf',{k:'e'});
+        if(i%3===0){
+          k.B(u-.5,1.37,-D+.103,.87,1.96,.035,'#794333');
+          for(const h of [.86,1.85]) k.B(u-.5,h,-D+.13,.68,.79,.032,BR);
+          k.B(u-.18,1.37,-D+.18,.16,.04,.09,'#c3ad81');
+          k.B(u+.65,1.84,-D+.062,1.01,.9,.11,BR);
+          k.B(u+.65,1.84,-D+.126,.93,.82,.027,'#315048');
+          for(let j=0;j<5;j++){
+            const x=u+.35+j%3*.29, y=2.01-Math.floor(j/3)*.35;
+            k.B(x,y,-D+.146,.227,.302,.01,j===3?'#e8c38c':'#e9e5d8');
+            for(let r=0;r<4;r++) k.B(x,y+.092-r*.045,-D+.154,.16,.011,.006,'#8b8478',s1);
+          }
+        } else k.B(u,1.23,-D+.1,2,.07,.29,'#b2a58e',pl);
+      }
     };
     const K_port = (k, u, y) => { k.C(u, y, 0.13, 0.5, 0.05, '#8c3526', { rx: HP, s: 1 }); k.C(u, y, 0.15, 0.4, 0.05, DARK, { rx: HP, s: 1 }); };
     /* plain face: small windows between slim red posts */
@@ -94,12 +123,32 @@ export function buildBlocks(api, K) {
     for (const [x, z, h] of [[228, 279, 9], [232, 276, 7], [224, 275, 6]]) { const k = at([x, z]); for (const [a, b] of [[-0.35, -0.3], [0.35, -0.3], [0, 0.4]]) k.C(a, 13.9 + h / 2, b, 0.04, h, '#c9cbcc'); for (let y = 1; y < h; y += 1) k.B(0, 13.9 + y, -0.3, 0.7, 0.04, 0.04, '#c9cbcc', s1); for (let j = 0; j < 3; j++) k.B(Math.cos(j * 2.1) * 0.6, 13.9 + h - 0.9, Math.sin(j * 2.1) * 0.6, 0.28, 1.7, 0.16, '#eceded', { ry: -j * 2.1 }); k.B(1.6, 14.7, 0, 1, 1.5, 0.8, '#d5d6d3'); }
     /* link running south from B */
     { const A = [[247.1, 321.7], [247.4, 292], [234.6, 291.9], [234.4, 321.6]], S = sides(A), w = at([234.5, 286.3], HP); veranda(w, 3, 35.3, 10, 3, { glazed: 1 }); wall(w, 0, 3, 0, 14.1, CR); w.B(1.5, 13.6, 0.05, 3, 0.7, 0.2, RED, pl); slim(S[0].k, S[0].L, H3); slim(S[3].k, S[3].L, H3, { door: 1 }); top([[247.1, 321.7], [247.4, 291.9], [234.6, 286.2], [234.4, 321.6]], 13.92); box(237.4, 247.2, 291, 321.6, 14); }
+    out.places.push({n:'B Block · Veranda',c:[198,284.6],go:[[198,284.6],[185,283],1.92],y:.3,key:1});
     /* C Block */
     const C = [[122.1, 235.5], [168.4, 235.5], [233.1, 235.6], [233.1, 241.6], [267.9, 241.7], [267.9, 239.7], [273.9, 239.7], [273.9, 235.5], [287.1, 235.5], [287.1, 222.5], [128.1, 222.4], [128.1, 225.9], [122.1, 225.9]];
     sides(C).forEach(({ k, L }, i) => { if (i === 0) { veranda(k, 0.3, 30.4, 9, 3, { door: 4 }); slim(at(k.Q(30.4, 0), k.th), L - 30.4, H3); } else if (i === 1) { slim(k, 6, H3); veranda(at(k.Q(6, 0), k.th), 0, L - 6, 17, 3, { door: 8 }); } else slim(k, L, H3, { door: i === 9 }); });
     top(C, 13.9); box(122, 287, 222.5, 232.7, 14); box(233.1, 268, 232, 241.6, 14); box(152.5, 174.4, 232, 236, 14); box(268, 287, 232, 235.5, 14);
+    out.places.push({n:'C Block · Veranda',c:[203.7,234.2],go:[[203.7,234.2],[213,233],1.92],y:.3,key:1});
     /* D Block */
-    const D1 = [[128.5, 182], [183.6, 181.7], [183.5, 167.7], [128.2, 168.3]], D2 = [[221.8, 183.9], [231.4, 184], [231.4, 181], [235.3, 181.1], [235.1, 186.9], [272, 187.3], [272.2, 167.9], [229.3, 167.4], [229.2, 178], [221.8, 177.9]]; for (const p of [D1, D2]) { ring(p, 9.9, [], { sq: 1, door: 1 }); top(p, 9.85); solid(p, 10); }
+    const D1 = [[128.5, 182], [183.6, 181.7], [183.5, 167.7], [128.2, 168.3]], D2 = [[221.8, 183.9], [231.4, 184], [231.4, 181], [235.3, 181.1], [235.1, 186.9], [272, 187.3], [272.2, 167.9], [229.3, 167.4], [229.2, 178], [221.8, 177.9]];
+    // The west bar ends in a blank return. The east bar has a long glazed group.
+    for (const p of [D1,D2]) {
+      const east=p===D2, S=ring(p,9.9,east?[6]:[1],{sq:1,door:1});
+      const {k,L}=S[east?6:1];
+      wall(k,0,L,0,9.9,CR);
+      k.B(L/2,9.55,.05,L,.7,.2,RED,pl);
+      if(east) for(const y of [.3,4.7]){
+        for(let i=0;i<4;i++){
+          const a=1+i*(L-2)/4,b=a+(L-2)/4;
+          pane(k,a+.16,b-.16,y+1,y+2.62,.06,8,{f:BR,bars:[y+2.2]});
+          k.B((a+b)/2,y+.96,.19,b-a,.085,.43,'#b69973');
+          for(let j=0;j<8;j++) k.B(a+(j+.5)*(b-a)/8,y+3.29,.027,.39,.39,.07,DARK);
+          k.B(a,y+2.1,.15,.25,4.4,.34,RED,pl);
+        }
+      }
+      top(p,9.85);solid(p,10);
+    }
+    out.places.push({n:'D Block · North wing',c:[251,154],go:[[251,154],[253,168],3.4],key:1});
     /* links between the three: red ribbed on the west, cream with square holes on the east */
     for (const [x0, x1, z0, z1, red] of [[152.5, 174.3, 235.5, 272, 1], [236.7, 247.7, 241.6, 272.7, 0], [153.7, 174.3, 181.8, 222.4, 1], [234.6, 247.6, 187, 222.5, 0]]) { const H = 9.8, L = z1 - z0; for (const k of [at([x0, z0], HP), at([x1, z1], -HP)]) { wall(k, 0, L, 0, H, red ? RED : CR); k.B(L / 2, H - 0.2, 0.05, L, 0.4, 0.3, CR, pl); if (red) for (let u = 0.5; u < L; u += 0.9) k.B(u, H / 2, 0.1, 0.34, H - 0.5, 0.24, '#96382a', pl); else for (const y of [2.1, 6.6]) for (let u = 1.2; u < L - 0.6; u += 1.5) k.B(u, y, 0.02, 0.55, 0.55, 0.05, DARK, s1); k.B(L / 2, 1.2, 0.24, 1.8, 2.4, 0.08, BR); } top(rect(x0, x1, z0, z1), H - 0.05); box(x0, x1, z0, z1, 10); }
     out.places.push({ n: 'B Block', c: [200, 292], go: [[207, 309], [188, 286], 5.5], key: 1 }, { n: 'C Block', c: [200, 240], go: [[222, 256], [196, 236], 5.5], key: 1 }, { n: 'D Block', c: [205, 180], go: [[203, 205], [180, 182], 4.5], key: 1 }, { n: '', p: B, c: [210, 280] }, { n: '', p: C, c: [205, 229] }, { n: '', p: D1, c: [156, 175] }, { n: '', p: D2, c: [250, 177] });

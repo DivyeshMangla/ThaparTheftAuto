@@ -106,7 +106,7 @@ export function buildCampus(D, sc, tex, X) {
     const S = STYLES[k], y0 = o.y0 || 0, par = o.par ?? 0.9, H = fl * S.fh + par, seed = ((b.i * 7.13) % 5) + 0.17, g = wallTo(k), E = edges(b.p), det = near(b.p) && !o.plain;
     for (const e of E) if (e.L > 0.05) {
       // Leave the full height of the Directorate atrium open behind the porch.
-      if (b.i === 200 && e === E.at(-2)) {
+      if (o.directorate && e === E.at(-2)) {
         quadWall(g, e.a, e.at(18), y0, H, e.n, 0, seed);
         quadWall(g, e.at(26.8), e.b, y0, H, e.n, 0, seed);
         continue;
@@ -132,7 +132,7 @@ export function buildCampus(D, sc, tex, X) {
         const r = rn(); if (r < 0.42) { cyl(x, y + 0.95, z, 0.62, 1.3, '#1c1d1f'); cyl(x, y + 1.68, z, 0.42, 0.22, '#1c1d1f'); box(x, y + 0.15, z, 1.5, 0.3, 1.5, '#a19b8e', long.ry); } else if (r < 0.6 && fl > 1) box(x, y + 1.25, z, 3.4, 2.5, 3, S.wall, long.ry); else for (let j = 0; j < 4; j++) box(x + j * 1.9 * Math.cos(long.ry), y + 0.75, z - j * 1.9 * Math.sin(long.ry), 1.8, 0.05, 1.5, '#1a2740', long.ry, { rx: 0.35 });
       }
     }
-    if (b.i === 200) {
+    if (o.directorate) {
       const front = E.at(-2);
       solid([...b.p.slice(0,-1), front.at(18), [234.8,325.45], [226,325.45], front.at(26.8), b.p.at(-1)], H);
     } else if (y0 === 0) solid(b.p, H); return { E, H, S };
@@ -148,7 +148,7 @@ export function buildCampus(D, sc, tex, X) {
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
     if (b.i === 19 || b.i === 67 || b.i === 34 || b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
-    B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
+    B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1, directorate: b.i === 200 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
 
   const stone = (t, x, z, th) => { const k = at([x, z], th); k.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); k.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); k.T(t, 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); k.S(0, 0, 3.6, 0.6, 2); };
