@@ -3,6 +3,11 @@
 // Runs in the browser and in Node (tools/bake.mjs), so both see identical vertices.
 import { ShapeUtils, Vector2 } from 'three';
 
+/* Browsers differ in the last digit of sines and distances, which can add or drop a sliver of wall. The saved light needs the same corners
+   everywhere, so those results are rounded to twelve decimals here. */
+const real = globalThis.Math, even = (f) => (...a) => real.round(f(...a) * 1e12) / 1e12;
+const Math = Object.defineProperties({}, Object.getOwnPropertyDescriptors(real)); Math.hypot = (...a) => real.sqrt(a.reduce((t, v) => t + v * v, 0)); for (const k of ['sin', 'cos', 'tan', 'acos', 'asin', 'atan', 'atan2']) Math[k] = even(real[k]);
+
 export const DECK = 9; // podium height: architects' elevation scaled by the plan (8.4 to 9.3), checked against a person in the road photo
 export const SEATS = 20, TUBE_Y = 7.1; // seat tiers in the big steps; height of the tube lights under the deck
 const T = 0.55; // deck thickness

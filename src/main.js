@@ -7,6 +7,7 @@ import { N8AOPostPass } from 'n8ao';
 import { build, SUN, DECK_POLY, VOIDS, TOWERS, STAIR, SOF, SEATS, DECK, deckY, inside, edgeDist } from './geometry.js';
 import { giMaterial } from './stone.js';
 import { U, lit, groundMat, skyDome, pieces, GI } from './shaders.js';
+import { stage } from './stage.js';
 import { buildCampus } from './campus.js';
 import { growTrees } from './trees.js';
 import { planPaths, plantPaths, buildPaths, besideTrack } from './paths.js';
@@ -20,12 +21,12 @@ document.body.prepend(R.domElement);
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.15, 4200), sunV = new T.Vector3(...SUN);
 sc.fog = new T.FogExp2(0xb4bdc6, 0.0006);
 
-const tl = new T.TextureLoader(), tex = (n, c) => tl.loadAsync('/tex/' + n + '.jpg').then((t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; });
+const tl = new T.TextureLoader(), tex = (n, c) => tl.loadAsync('/tex/light/' + n + '.jpg').then((t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; });
 const names = ['sandstone_cracks', 'concrete_wall_008', 'forrest_ground_01', 'asphalt_02', 'concrete_pavers_02'], X = {};
 const jobs = names.flatMap((n) => [tex(n + '_diff', 1).then((t) => (X[n] = t)), tex(n + '_nor').then((t) => (X[n + 'N'] = t))]);
 const gl = new GLTFLoader(), P = {};
 for (const n of ['shrub_a']) jobs.push(gl.loadAsync('/models/' + n + '.glb').then((g) => (P[n] = g.scene)));
-let sky; jobs.push(new HDRLoader().loadAsync('/tex/kloofendal_43d_clear_puresky.hdr').then((t) => (sky = t)));
+let sky; jobs.push(new HDRLoader().loadAsync('/tex/light/sky.hdr').then((t) => (sky = t)));
 let bake, meta, D; jobs.push(fetch('/bake.bin').then((r) => r.arrayBuffer()).then((b) => (bake = new Float32Array(b))), fetch('/bake.json').then((r) => r.json()).then((j) => (meta = j)), fetch('/campus.json').then((r) => r.json()).then((j) => (D = j)));
 await Promise.all(jobs); $('msg').textContent = 'Building the campus…'; await new Promise((r) => setTimeout(r, 30));
 
@@ -55,16 +56,16 @@ const W = build(), inst = {};
 for (const k in W.meshes) {
   if (/^(lawn|road|kerb)$/.test(k)) continue; // the campus ground replaces these
   const m = W.meshes[k], g = new T.BufferGeometry(), [o, n] = meta.off[k];
-  if (n !== m.pos.length / 3) throw Error('Light bake is out of date: run node tools/bake.mjs');
+  const N = m.pos.length / 3, fits = n === N; if (!fits) console.warn('Light bake is out of date for', k, '- using plain light. Run node tools/bake.mjs');
   for (const [a, b, c] of [['position', m.pos, 3], ['normal', m.nor, 3], ['tang', m.tan, 3], ['wuv', m.uv, 2]]) g.setAttribute(a, new T.Float32BufferAttribute(b, c));
-  g.setAttribute('gi', new T.BufferAttribute(bake.slice(o * 3, (o + n) * 3), 3)); g.setIndex(m.idx);
+  g.setAttribute('gi', new T.BufferAttribute(fits ? bake.slice(o * 3, (o + n) * 3) : new Float32Array(N * 3).fill(0.8), 3)); g.setIndex(m.idx);
   const me = new T.Mesh(g, MAT[k]); me.receiveShadow = true; me.castShadow = !['lawn', 'road', 'pavers', 'kerb', 'glass'].includes(k); me.name = k; sc.add(me);
 }
 const M4 = new T.Matrix4(), Qn = new T.Quaternion(), Eu = new T.Euler(0, 0, 0, 'YXZ'), C = new T.Color();
 const finMat = gi({ color: '#a05c4e', roughness: 0.75 }, { kind: 'fin', diff: S });
 for (const [k, mat] of [['fins', finMat], ['bars', MAT.steel], ['mull', MAT.steel], ['cap', MAT.steel]]) {
-  const L = W.inst[k], g = new T.BoxGeometry(1, 1, 1), [o, n] = meta.io[k]; if (n !== L.length) throw Error('Light bake is out of date: run node tools/bake.mjs');
-  g.setAttribute('gi', new T.InstancedBufferAttribute(bake.slice(o * 3, (o + n) * 3), 3)); g.setAttribute('tang', new T.Float32BufferAttribute(new Float32Array(72).map((_, i) => +(i % 3 === 0)), 3)); g.setAttribute('wuv', g.attributes.uv);
+  const L = W.inst[k], g = new T.BoxGeometry(1, 1, 1), [o, n] = meta.io[k]; const fits = n === L.length; if (!fits) console.warn('Light bake is out of date for', k, '- using plain light. Run node tools/bake.mjs');
+  g.setAttribute('gi', new T.InstancedBufferAttribute(fits ? bake.slice(o * 3, (o + n) * 3) : new Float32Array(L.length * 3).fill(0.8), 3)); g.setAttribute('tang', new T.Float32BufferAttribute(new Float32Array(72).map((_, i) => +(i % 3 === 0)), 3)); g.setAttribute('wuv', g.attributes.uv);
   const I = new T.InstancedMesh(g, mat, L.length);
   L.forEach((p, i) => { Eu.set(0, p.ry, p.rz || 0); I.setMatrixAt(i, M4.compose(new T.Vector3(...p.p), Qn.setFromEuler(Eu), new T.Vector3(...p.s))); const t = 0.78 + p.tone * 0.4; I.setColorAt(i, C.setRGB(t, t * (0.97 + 0.05 * p.tone), t)); });
   I.castShadow = I.receiveShadow = true; I.name = k; sc.add(I); inst[k] = I;
@@ -193,11 +194,46 @@ let farTrees; const V3 = new T.Vector3();
   camp.palms.forEach(([x, z, h], i) => { const s = 0.85 + rn() * 0.35; F.setMatrixAt(i, M4b.compose(new T.Vector3(x, h, z), Q0.setFromEuler(new T.Euler(0, rn() * 6, 0)), new T.Vector3(s, s, s))); K.setMatrixAt(i, M4b.compose(new T.Vector3(x, h / 2, z), Q0.identity(), new T.Vector3(1, h, 1))); });
   for (const m of [F, K]) { m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); sc.add(m); }
 }
-/* one shadow map for the whole campus, drawn once */
+/* one shadow map for the whole campus. The trees go in first; the rest follows while you play, nearest first, a few milliseconds a frame.
+   This also hands each far part of the campus to the graphics chip before you get there. */
+let bringIn, prepare, later = null;
 {
   const S0 = 4096, rt = new T.WebGLRenderTarget(S0, S0, { depthTexture: new T.DepthTexture(S0, S0, T.FloatType) }), c = new T.OrthographicCamera(-800, 800, 800, -800, 1, 2600), m = new T.Vector3(-255, 0, 55); c.position.copy(m).addScaledVector(sunV, 1300); c.lookAt(m); c.updateMatrixWorld();
-  farTrees.all(); const hide = sc.children.filter((o) => o.name === 'ground' || o.geometry?.type === 'SphereGeometry'); hide.forEach((o) => (o.visible = false)); U.tFar.value = X.asphalt_02;
-  R.setRenderTarget(rt); R.clear(); R.render(sc, c); R.setRenderTarget(null); hide.forEach((o) => (o.visible = true)); U.tFar.value = rt.depthTexture; U.mFar.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); window.__far = rt;
+  farTrees.all(); U.tFar.value = X.asphalt_02;
+  const draw = (set) => { const was = sc.children.map((o) => o.visible); for (const o of sc.children) if (!o.isLight) o.visible = o.visible && set.has(o); U.tFar.value = X.asphalt_02; R.autoClear = false; R.setRenderTarget(rt); R.render(sc, c); R.setRenderTarget(null); R.autoClear = true; U.tFar.value = rt.depthTexture; sc.children.forEach((o, i) => (o.visible = was[i])); };
+  // painted signs are left out: too small to show in the distant shadows, and loading all of them at once is slow
+  const casts = sc.children.filter((o) => !o.isLight && o.visible && o.name !== 'ground' && o.geometry?.type !== 'SphereGeometry' && !(o.material?.map?.isCanvasTexture && !o.isInstancedMesh)), early = new Set(casts.filter((o) => o.isInstancedMesh && !o.frustumCulled)), P0 = new T.Vector3();
+  // prepare every material at once in the background; the first draw would do it one by one and freeze the page
+  prepare = async (passes) => {
+    const all = q.get('prep') ? q.get('prep') === '1' : R.extensions.has('KHR_parallel_shader_compile'); // Firefox cannot do this in the background, so there the surfaces are finished in stages
+    if (!all) {
+      later = stage(R, sc, rt); R.setRenderTarget(rt); R.clear(); draw(early);
+      const t = performance.now(), all = later.share(cam); while (later.left && performance.now() - t < 5000 && later.share(cam) > all * 0.04) { later.next(cam); $('msg').textContent = 'Preparing materials… ' + Math.min(99, Math.round((performance.now() - t) / 50)) + '%'; await new Promise((r) => setTimeout(r)); }
+      return;
+    }
+    const shade = new T.Scene(), seen = new Set(), flip = { [T.FrontSide]: T.BackSide, [T.BackSide]: T.FrontSide, [T.DoubleSide]: T.DoubleSide };
+    sc.traverse((o) => { // the plain materials three.js uses to draw the near shadows
+      const a = o.material; if (!o.isMesh || !o.castShadow || Array.isArray(a)) return; const cut = a.alphaTest > 0, k = o.customDepthMaterial ? o.customDepthMaterial.uuid + o.isInstancedMesh : [a.side, cut && !!a.map && a.map.uuid, cut && !!a.alphaMap && a.alphaMap.uuid, o.isInstancedMesh, !!o.instanceColor].join(); if (seen.has(k)) return; seen.add(k);
+      const d = o.customDepthMaterial || new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: flip[a.side], map: a.map, alphaMap: a.alphaMap, alphaTest: a.alphaTest }); if (o.customDepthMaterial) d.side = flip[a.side];
+      const m = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, d, 1) : new T.Mesh(o.geometry, d); if (o.instanceColor) m.instanceColor = o.instanceColor; shade.add(m);
+    });
+    const found = (p) => { const out = new T.Scene(), done = new Set(), tri = new T.PlaneGeometry(), walk = (o, d) => { if (!o || typeof o !== 'object' || done.has(o) || d > 4 || o.isTexture || o.isWebGLRenderTarget || o.isWebGLRenderer || o.isScene || o.isCamera || ArrayBuffer.isView(o)) return; done.add(o); if (o.isMaterial) { out.add(new T.Mesh(tri, o)); return; } if (o.isMesh) return walk(o.material, d); for (const v of o instanceof Map || o instanceof Set ? o.values() : Object.values(o)) walk(v, d + 1); }; walk(p, 0); return out; };
+    const wait = []; R.setRenderTarget(rt); wait.push(R.compileAsync(sc, c)); const fog = sc.fog; sc.fog = null; wait.push(R.compileAsync(shade, c, sc)); sc.fog = fog; // shadows are drawn without haze
+const idle = /Kawase|Adaptive|^CopyMaterial/, warm = (L, to) => { const g = new T.Scene(), tri = new T.PlaneGeometry(); L.forEach((m) => g.add(new T.Mesh(tri, m))); R.setRenderTarget(to); wait.push(R.compileAsync(g, cam)); };
+    passes.forEach((p, i) => { const L = found(p).children.map((o) => o.material).filter((m) => !idle.test(m.name)), last = i === passes.length - 1 ? p.fullscreenMaterial : null; warm(L.filter((m) => m !== last), comp.inputBuffer); if (last) warm([last], null); }); R.setRenderTarget(null);
+    await Promise.all(wait); R.setRenderTarget(rt); R.clear(); draw(early);
+  };
+  U.mFar.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); window.__far = rt;
+  const todo = casts.filter((o) => !early.has(o)).map((o) => { const g = o.geometry; if (!o.isInstancedMesh && g && !g.boundingSphere) g.computeBoundingSphere(); const b = o.boundingSphere || g?.boundingSphere, at = b ? b.center.clone().applyMatrix4(o.matrixWorld) : new T.Vector3(); return { o, at, r: b ? b.radius : 0 }; });
+  bringIn = (ms) => { // returns true while there is more to bring in
+    if (!todo.length) return false; P0.set(x, 0, z); for (const q of todo) q.d = Math.max(0, q.at.distanceTo(P0) - q.r); todo.sort((a, b) => b.d - a.d);
+    const t = performance.now(); do draw(new Set([todo.pop().o])); while (todo.length && performance.now() - t < ms); return true;
+  };
+}
+/* the sharp surface pictures, one at a time, decoded off the main thread */
+async function sharpen() {
+  const swap = async (t, url) => { const b = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); await new Promise((r) => requestAnimationFrame(r)); t.dispose(); t.image = b; t.flipY = false; t.needsUpdate = true; await new Promise((r) => setTimeout(r, 120)); };
+  for (const n of ['sandstone_cracks', 'concrete_pavers_02', 'asphalt_02', 'forrest_ground_01', 'concrete_wall_008']) for (const [k, e] of [['', '_diff'], ['N', '_nor']]) try { await swap(X[n + k], '/tex/' + n + e + '.jpg'); } catch (e) { console.warn('kept the light picture of', n, e); }
 }
 
 /* people-height camera, floors and walls */
@@ -208,7 +244,7 @@ const VIEWS = {
 let yaw = 0, pitch = 0, x = 172, z = 41, y = 0, vy = 0, onDeck = true, anchor = null, plantKey = '', adapt = 1, snap = true;
 const look = (v) => { snap = true; fly = false; onDeck = !v.g; x = v.p[0]; z = v.p[2]; y = onDeck ? deckY(x) : 0; const e = y + 1.65; yaw = Math.atan2(-(v.l[0] - x), -(v.l[2] - z)); pitch = Math.atan2(v.l[1] - e, Math.hypot(v.l[0] - x, v.l[2] - z)); cam.fov = v.f; cam.updateProjectionMatrix(); $('ui').textContent = v.n; hold = 4; };
 const goTo = (p) => { const [a, l, h] = p.go; look({ n: p.n, p: [a[0], 0, a[1]], l: [l[0], h - (p.y || 0), l[1]], f: 62, g: 1 }); y = p.y || 0; };
-let hold = 0, wt = 0; const whereAmI = () => { if (fly || (wt += 1) % 20) return; if (hold > 0) { hold -= 0.33; return; } let b = 45, n = ''; for (const p of camp.places) if (p.n) { const d = p.p ? edgeDist(p.p, x, z) : Math.hypot(p.c[0] - x, p.c[1] - z); if (d < b) { b = d; n = p.n; } } $('ui').textContent = n; };
+let hold = 0, wt = 0, drawn = 0; const whereAmI = () => { if (fly || (wt += 1) % 20) return; if (hold > 0) { hold -= 0.33; return; } let b = 45, n = ''; for (const p of camp.places) if (p.n) { const d = p.p ? edgeDist(p.p, x, z) : Math.hypot(p.c[0] - x, p.c[1] - z); if (d < b) { b = d; n = p.n; } } $('ui').textContent = n; };
 const inStair = (x, z) => x > STAIR.x0 && x < STAIR.x1 + 0.4 && z > STAIR.z0 + 0.3 && z < 61.4 + (104.6 - x) * 0.3889;
 const stairY = (x, z) => { const side = z < STAIR.z0 + 1.9 || z > 59.5 + (104.6 - x) * 0.3889, n = side ? SEATS * 2 : SEATS; return DECK * Math.min(1, Math.max(0, (Math.floor(((x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * n) + 1) / n)); };
 const underStair = (x, y) => (DECK * (x - STAIR.x0)) / (STAIR.x1 - STAIR.x0) - SOF > y + 1.85; // room to stand below the steps
@@ -258,6 +294,7 @@ const ao = new N8AOPostPass(sc, cam, 4, 4); Object.assign(ao.configuration, { ao
 const EXPO = +(q.get('ev') || 0.3);
 R.toneMappingExposure = EXPO; comp.addPass(new EffectPass(cam, new BloomEffect({ intensity: 0.35, luminanceThreshold: 5, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.1 }), new BrightnessContrastEffect({ contrast: 0.15, brightness: 0.025 }), new SMAAEffect(), new VignetteEffect({ darkness: 0.35, offset: 0.3 })));
 const size = () => { comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+let sharpened = false, lastYaw = 0, lastPitch = 0, movedAt = 0, stagedAt = 0;
 function frame(dt) {
   const f = (K.KeyW || K.ArrowUp || 0) - (K.KeyS || K.ArrowDown || 0), s = (K.KeyD || K.ArrowRight || 0) - (K.KeyA || K.ArrowLeft || 0), sp = (K.ShiftLeft ? 9 : 3) * dt;
   if (fly) {
@@ -274,8 +311,15 @@ function frame(dt) {
   if (k !== anchor) { anchor = k; sun.target.position.set(ax, 0, az); sun.position.copy(sun.target.position).addScaledVector(sunV, 200); sun.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true; }
   const under = y < 1 && inside(DECK_POLY, x, z) && (!VOIDS.some((p) => inside(p, x, z)) || (inStair(x, z) && underStair(x, y))) ? 4.8 : 1; adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;
   comp.render(dt);
+  if (later && (!bringIn || drawn < 3)) { // each one is a short pause: back to back on the menu, soon when standing still, rarely when moving
+    const now = performance.now(), busy = f || s || Math.abs(yaw - lastYaw) + Math.abs(pitch - lastPitch) > 1e-4; lastYaw = yaw; lastPitch = pitch; if (busy) movedAt = now;
+    if (now - stagedAt > (!$('start').hidden ? 30 : now - movedAt > 400 ? 700 : 3000)) { let left; do left = later.next(cam); while (left && performance.now() - now < 40); if (!left) { later = null; R.shadowMap.needsUpdate = true; window.__full = now; } stagedAt = performance.now(); }
+  }
+  if (bringIn && ++drawn > 2 && !bringIn(5)) { bringIn = null; window.__ready = performance.now(); }
+  if (!bringIn && !later && !sharpened) { sharpened = true; sharpen().then(() => (window.__sharp = performance.now())); }
 }
-look(VIEWS[q.get('v')] || VIEWS[1]); $('msg').textContent = 'Click to walk'; for (const p of camp.places.filter((p) => p.key).sort((a, b) => a.n.localeCompare(b.n))) { const b = document.createElement('button'); b.textContent = p.n; b.onclick = () => { $('start').hidden = $('map').hidden = true; goTo(p); }; $('map').append(b); } if (q.get('v')) $('start').hidden = true;
+look(VIEWS[q.get('v')] || VIEWS[1]); cam.position.set(x, y + 1.65, z); cam.rotation.set(pitch, yaw, 0, 'YXZ'); $('msg').textContent = 'Preparing materials…'; await prepare(comp.passes);
+$('msg').textContent = 'Click to walk'; for (const p of camp.places.filter((p) => p.key).sort((a, b) => a.n.localeCompare(b.n))) { const b = document.createElement('button'); b.textContent = p.n; b.onclick = () => { $('start').hidden = $('map').hidden = true; goTo(p); }; $('map').append(b); } if (q.get('v')) $('start').hidden = true;
 let slow = 0, t0 = performance.now(), n = 0, tf = t0;
 const share = q.get('full') === null; let seen = performance.now(); addEventListener('focus', () => (seen = performance.now())); // a copy left open in the background draws 8 times a second, so it does not slow the one being played
 R.setAnimationLoop((t) => { if (document.hasFocus()) seen = t; else if (share && t - seen > 20000 && t - t0 < 120) { n = 0; tf = t; return; } frame(Math.min(0.05, (t - t0) / 1000)); t0 = t; if (++n % 30 === 0) { const ms = (t - tf) / 30, r = R.getPixelRatio(), top = Math.min(devicePixelRatio, +(q.get('dpr') || 1.25)); // drop resolution a little when the window is too big for the graphics chip

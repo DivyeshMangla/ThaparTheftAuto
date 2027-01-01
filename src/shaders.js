@@ -34,7 +34,7 @@ vec3 wPos(){return cameraPosition+transpose(mat3(viewMatrix))*(-vViewPosition);}
 vec3 toW(vec3 v){return transpose(mat3(viewMatrix))*v;}
 vec4 occ(vec3 w){vec2 q=(w.xz-uRect.xy)/uRect.zw;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));return mix(vec4(0.),texture2D(tOcc,vec2(q.x,1.-q.y)),e.x*e.y);}
 float farSh(vec3 n){vec4 c=mFar*vec4(wPos()+n*.5,1.);vec3 p=c.xyz*.5+.5;if(any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return 1.;
-float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1))-.5;s+=step(p.z-.0007,texture2D(tFar,p.xy+o/3600.).r);}s*=.25;
+vec2 o=vec2(-.5,.5)/3600.;float z=p.z-.0007,s=.25*dot(step(vec4(z),vec4(textureLod(tFar,p.xy+o.xx,0.).r,textureLod(tFar,p.xy+o.yx,0.).r,textureLod(tFar,p.xy+o.xy,0.).r,textureLod(tFar,p.xy+o.yy,0.).r)),vec4(1.));
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
 vec2 e=abs(vDirectionalShadowCoord[0].xy*2.-1.);s=mix(1.,s,smoothstep(.82,.97,max(e.x,e.y)));
 #endif
