@@ -4,6 +4,10 @@ The whole campus at real scale (1 unit = 1 metre), with the Learning Laboratory 
 
 Run `npm ci`, then `npm run dev`, and open http://localhost:5179.
 
+## Campus reviews
+
+See the [building review](CAMPUS_BUILDING_REVIEW.md) and [realism plan](CAMPUS_REALISM_PLAN.md). Keep selected screenshots in `reviews/` and put temporary captures in `.local-review/`. The browser checks also write ignored captures to the project root.
+
 ## Deploy to Vercel
 
 The Vite app now lives at the repository root. Import this repository into Vercel with the project root set to `./` (the default). Vercel uses `vercel.json` to run `npm ci`, build with `npm run build`, and publish `dist/`.

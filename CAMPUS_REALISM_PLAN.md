@@ -6,12 +6,12 @@ Keep Three.js, the metre scale, surveyed footprints where available, existing la
 
 ## 1. What is actually going wrong
 
-[Open the six paired captures](campus-loading-comparison.jpg). Left shows early views using forced staged preparation. Right shows the same destinations after full preparation and the sharp-texture signal. Both were captured from the current project in headless Chrome at 960 × 600. These are diagnostic captures of two existing rendering paths. They do **not** show proposed upgrades, measure normal loading times or establish hardware performance.
+[Open the six paired captures](reviews/campus-loading-comparison.jpg). Left shows early views using forced staged preparation. Right shows the same destinations after full preparation and the sharp-texture signal. Both were captured from the current project in headless Chrome at 960 × 600. These are diagnostic captures of two existing rendering paths. They do **not** show proposed upgrades, measure normal loading times or establish hardware performance.
 
 | Place | What survives full loading | First visible change to make |
 |---|---|---|
 | Cycle track | Bright uninterrupted red ribbon, crisp white lines, identical lamp bases, obvious tree-to-lawn seams | Break up the paving edges, add root beds and dust, vary paint coverage where tyres cross it |
-| G Block | Large empty foreground, cars with slab bodies and pale disc wheels, windows that read as dark holes | Replace the nearest vehicles, build the apron-to-entry transition and give one window bay real depth |
+| [G Block](reviews/G-Block-comparison.jpg) | Large empty foreground, cars with slab bodies and pale disc wheels, windows that read as dark holes | Replace the nearest vehicles, build the apron-to-entry transition and give one window bay real depth |
 | Kravings | Sign comes back, but steps read as black strips and the shop looks like a shallow set | Give the steps a lit front edge, model the door hardware and reveal a counter and seating behind angle-dependent glass |
 | Main Gate | Crossing paint and barrier colors dominate, small fittings disappear | Build the drainage edge, paint wear, guard booth glazing, hinges and barrier base |
 | Agira | Imposing architecture, very uniform red panels and stacks of near-spherical bushes | Show panel thickness, fasteners at eye level, shadows behind the screen and irregular clipped foliage |

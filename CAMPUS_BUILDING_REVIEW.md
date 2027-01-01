@@ -6,10 +6,10 @@ This is an incremental pass through the playable map. The old scores in docs/ref
 
 | Building | Implemented | Evidence and outstanding work |
 |---|---|---|
-| G Block | East arrival, windows, canopy, planting, interactive vestibule | July 2025 loc8tiet frontage. Interior arrangement inferred. Check remaining elevations. |
-| Kravings | [West entrance](campus-entrance.jpg), [dining hall](campus-hall.jpg), [counters](campus-shop.jpg), service yard | Local Kravings report, V24 1:10 and 2:30–3:15, V25 0:06, V26 7:50–8:05, SAT. First four signs and NIC supported. Last two are generic. Artwork, furniture spacing, side elevations and equipment positions estimated. No kitchen or staff rooms. |
-| TSLAS | [South front](campus-tslas.jpg), [solar roof and porch](campus-roof.jpg) | DJI 0183 at 0:03 and preview 0181. Panel count, canopy pitch and planting approximate. Check rear and east sides, drive curve and approach levels. No playable interior. |
-| Venture Lab | [Portal](campus-portal.jpg), [walkable atrium](campus-lab.jpg), suspended rooms, steel stair, galleries | Preview 0182 plus Venture Lab report contractor frames 29–31, 37–43 and 46–50. Room locations inferred. Stair, galleries, office fronts and meeting rooms are visual only. Verify level heights and circulation before opening upper floors. |
+| [G Block](reviews/G-Block-comparison.jpg) | East arrival, windows, canopy, planting, interactive vestibule | July 2025 loc8tiet frontage. Interior arrangement inferred. Check remaining elevations. |
+| Kravings | [West entrance](reviews/campus-entrance.jpg), [dining hall](reviews/campus-hall.jpg), [counters](reviews/campus-shop.jpg), service yard | Local Kravings report, V24 1:10 and 2:30–3:15, V25 0:06, V26 7:50–8:05, SAT. First four signs and NIC supported. Last two are generic. Artwork, furniture spacing, side elevations and equipment positions estimated. No kitchen or staff rooms. |
+| TSLAS | [South front](reviews/campus-tslas.jpg), [solar roof and porch](reviews/campus-roof.jpg) | DJI 0183 at 0:03 and preview 0181. Panel count, canopy pitch and planting approximate. Check rear and east sides, drive curve and approach levels. No playable interior. |
+| Venture Lab | [Portal](reviews/campus-portal.jpg), [walkable atrium](reviews/campus-lab.jpg), suspended rooms, steel stair, galleries | Preview 0182 plus Venture Lab report contractor frames 29–31, 37–43 and 46–50. Room locations inferred. Stair, galleries, office fronts and meeting rooms are visual only. Verify level heights and circulation before opening upper floors. |
 
 In the game press M and choose Kravings · Dining hall or Venture Lab · Atrium. For Kravings the main pedestrian route runs straight from the west steps to the east wall. At Venture Lab the centre opening leads between the tables. Check both directions with the effects switch on and off.
 
@@ -28,7 +28,7 @@ In the game press M and choose Kravings · Dining hall or Venture Lab · Atrium.
 
 ## Learning Laboratory walk-through
 
-[Review the four locations together](podium-review.jpg). The models use the existing project reference packs and the corrected section scale in the master report. The drone preview index above is for follow-up roof verification.
+[Review the four locations together](reviews/podium-review.jpg). The models use the existing project reference packs and the corrected section scale in the master report. The drone preview index above is for follow-up roof verification.
 
 | Map location | Implemented | Evidence and remaining work |
 |---|---|---|
@@ -39,10 +39,23 @@ In the game press M and choose Kravings · Dining hall or Venture Lab · Atrium.
 
 Run `node tools/check-podium.mjs` after geometry changes. It checks baked data counts and samples the interior height rules for doorways, stairs and aisles. It uses stub furnishings, so also test in-game with full collision geometry. Run `node tools/bake.mjs` when the static shell changes.
 
+## Central campus
+
+See the [eight game views](reviews/central-review.jpg). Press M to jump to the named public spaces.
+
+| Building | Implemented | Evidence and limits |
+|---|---|---|
+| Main Building | [Directorate reception](reviews/central-lobby.jpg), open entrance, desk, seating and lighting | Directorate tour. Desk angle, room depth and fittings estimated. Offices closed. |
+| Streat | [Terrace](reviews/central-streat.jpg), three paired entrances, door hardware, mullions and canopy lights | July 2025 photograph. Position and fixtures approximate. Exterior only. |
+| Main Gate | [Approach](reviews/central-gate.jpg), covered lane and marked supports | November 2024 aerial footprint. Post layout and lighting inferred. Old booths retained. |
+| Auditorium | [East entrance](reviews/central-entry.jpg), [raked seating and curved stage](reviews/central-hall.jpg) | Undated gallery and November 2024 convocation. Estimated seat count and side walls. Later stage refit unresolved. |
+| SBI Bank | [West elevation](reviews/central-bank.jpg), post office, ATM and branch signage | July 2025 frontage. Exterior only. |
+| Health Centre | [Approach](reviews/central-clinic.jpg), [waiting corridor](reviews/central-desk.jpg) and two consultation rooms | Health Centre tour. Room dimensions estimated. Dressing room, dispensing area and annex closed. |
+
 ## Remaining queue
 
 1. Follow up the podium with aerial roof comparisons and the remaining interiors listed above.
-2. Main Building, Streat, gates, auditorium, bank and health centre. Verify entry sides, signage, paths and shade.
+2. Confirm the current auditorium stage and use of the older gate booths. Check the remaining gates.
 3. B/C/D, E, F, H, TAN, Polytechnic, ELC and workshops. Check each wing separately against recent photographs. Record where a reference predates renovation.
 4. Agira, Amritam, Prithvi, Neeram, Tejas, Vyan, Vyom, Vahni, Vasudha, Ira, Ambaram, Viyat, Dhriti, Pavani, Ananta and Anantam. Check screens, courts, arrivals and walkable room transitions. Retest N and M on any shared lighting change.
 5. COS, OAT, Nirvana, FETE, sports areas, guest houses, housing, minor structures, perimeter and route seams.

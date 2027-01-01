@@ -18,14 +18,25 @@ export function buildCentral(api, K) {
     k.B(-10.5, 3.5, 8, 7.4, 0.5, 6.4, CR, pl); k.B(-10.5, 3.22, 8, 7, 0.06, 6, '#dcd6c4', pl); for (const u of [-13.8, -11.6, -9.4, -7.2]) for (const v of [5.4, 10.8]) { k.C(u, 1.8, v, 0.13, 3.2, W); k.S(u, v, 0.3, 0.3, 3); } for (let i = 0; i < 9; i++) { const u = -4.9 + i * 2.3; k.C(u, 1.8, 4.9, 0.13, 3.2, W); k.S(u, 4.9, 0.3, 0.3, 3); }
     { const s = (g, w, h) => { g.font = `800 ${h * 0.74}px "Segoe UI",system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = h * 0.09; g.strokeStyle = '#e9b23a'; g.strokeText('STREAT', w / 2, h * 0.54, w * 0.9); g.fillStyle = '#c0301f'; g.fillText('STREAT', w / 2, h * 0.54, w * 0.9); g.fillStyle = '#ffe9a8'; for (let x = w * 0.08; x < w * 0.93; x += h * 0.13) for (const y of [0.4, 0.66]) { g.beginPath(); g.arc(x, h * y, h * 0.018, 0, 7); g.fill(); } }; k.B(-4.8, 3.95, 5.35, 4.2, 1.05, 0.14, '#f5f4ee'); k.T('', -4.8, 3.95, 5.44, 4, 0.95, { draw: s, bg: '#f5f4ee', glow: 0.15 }); }
     // front: bays between white piers, three cream double doors in the middle, food posters beside them
-    const food = [['CHAAT', '#7b2a22', '#f0c46a'], ['BURGERS', '#332a26', '#e0a040'], ['ROLLS', '#70401c', '#f3e0b0'], ['SHAKES', '#33465a', '#f0d6da']], bay = 2.3; for (let i = 0; i < 9; i++) { const a = -6.9 + i * bay, u = a + bay / 2; k.B(a, 1.95, 0.08, 0.3, 3, 0.34, W, pl); k.B(u, 3.25, 0.08, bay, 0.4, 0.2, W, pl); if (i === 1 || i === 2 || i === 4 || i === 5) pane(k, a + 0.25, a + bay - 0.25, Y, 2.95, 0.06, 2, { f: '#e8deba', t: 0.12, bars: [2.5] }); else { const [t, b, f] = food[i % 4]; k.B(u, 1.75, 0.03, bay - 0.3, 2.6, 0.06, '#20282c', { k: 'g' }); k.T(['', t, ''], u, 1.8, 0.09, bay - 0.5, 2.2, { bg: b, fg: f, wt: 800, draw: (g, w, h) => { for (const [r, c] of [[0.3, f], [0.24, b], [0.17, '#c98a3c']]) { g.fillStyle = c; g.beginPath(); g.arc(w / 2, h * 0.76, w * r, 0, 7); g.fill(); } } }); } } k.B(13.8, 1.95, 0.08, 0.3, 3, 0.34, W, pl); k.B(-10.5, 1.9, 0.02, 6.8, 2.8, 0.08, '#2c3235', { k: 'g' });
+    const food = [['CHAAT', '#7b2a22', '#f0c46a'], ['BURGERS', '#332a26', '#e0a040'], ['ROLLS', '#70401c', '#f3e0b0'], ['SHAKES', '#33465a', '#f0d6da']], bay = 2.3; for (let i = 0; i < 9; i++) { const a = -6.9 + i * bay, u = a + bay / 2; k.B(a, 1.95, 0.08, 0.3, 3, 0.34, W, pl); k.B(u, 3.25, 0.08, bay, 0.4, 0.2, W, pl); if (i >= 2 && i <= 4) pane(k, a + 0.25, a + bay - 0.25, Y, 2.95, 0.06, 2, { f: '#e8deba', t: 0.12, bars: [2.5] }); else { const [t, b, f] = food[i % 4]; k.B(u, 1.75, 0.03, bay - 0.3, 2.6, 0.06, '#20282c', { k: 'g' }); k.T(['', t, ''], u, 1.8, 0.09, bay - 0.5, 2.2, { bg: b, fg: f, wt: 800, draw: (g, w, h) => { for (const [r, c] of [[0.3, f], [0.24, b], [0.17, '#c98a3c']]) { g.fillStyle = c; g.beginPath(); g.arc(w / 2, h * 0.76, w * r, 0, 7); g.fill(); } } }); } } k.B(13.8, 1.95, 0.08, 0.3, 3, 0.34, W, pl); k.B(-10.5, 1.9, 0.02, 6.8, 2.8, 0.08, '#2c3235', { k: 'g' });
+    for (let i=0;i<9;i++) {
+      const u=-5.75+i*bay;
+      k.B(u,3.13,2.4,1.18,.05,.17,'#fff1c9',{k:'e'});
+      if(i>=2 && i<=4) for(const s of [-1,1]){
+        k.C(u+s*.14,1.58,.24,.023,.58,'#c3b690');
+        for(const h of [1.33,1.83]) k.B(u+s*.14,h,.18,.04,.04,.14,'#786547');
+        k.B(u+s*.44,.66,.16,.76,.23,.03,'#a99e82');
+      }
+    }
+    for (let j=0;j<7;j++) k.B(-13.8+1.1*j,1.84,.11,.058,2.73,.1,W);
+    for (const y of [.54,2.47,3.18]) k.B(-10.5,y,.11,6.65,.07,.1,W);
     // grey stone plinth, three steps, chequered terrace, half-walls on the right
     const pv = { k: 'pv' }; k.B(0, Y / 2, 2.7, 28.2, Y, 5.6, '#8d908f', pv); k.B(-10.5, Y / 2, 8.3, 7.8, Y, 5.8, '#8d908f', pv); k.B(3.5, Y / 2, 10, 20.4, Y - 0.02, 9.2, '#b9ad92', pv); for (let i = 0; i < 20; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) k.B(-6.2 + i, Y + 0.005, 5.9 + j, 0.72, 0.012, 0.72, '#857b67', s1); for (let j = 0; j < 2; j++) { k.B(-10.5, 0.075 + j * 0.15, 12 - j * 0.35, 8, 0.15, 0.5, '#9fa1a0', pl); k.B(3.5, 0.075 + j * 0.15, 15.4 - j * 0.35, 20.4, 0.15, 0.5, '#9fa1a0', pl); }
     for (const [u0, u1, v0, v1, h] of [[-14.1, 0, 0, 5.5, Y], [0, 14.1, 0, 5.5, Y], [-14.4, -6.6, 5.5, 11.3, Y], [-14.4, -6.6, 11.3, 12.2, 0.2], [-6.6, 13.7, 5.4, 14.7, Y], [-6.6, 13.7, 14.7, 15.6, 0.2]]) put('floors', [{ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h }]);
     for (const a of [9.1, 11.4]) { k.B(a + 1.15, Y + 0.45, 4.9, 2.1, 0.9, 0.2, CR, pl); k.B(a + 1.15, Y + 0.93, 4.9, 2.1, 0.07, 0.28, R); k.S(a + 1.15, 4.9, 2.1, 0.3, 1.5); } for (const [u, v] of [[-2, 9], [3, 11], [8, 9]]) { k.C(u, Y + 0.72, v, 0.45, 0.05, '#e6e3da'); k.C(u, Y + 0.36, v, 0.05, 0.72, '#55585a'); for (const s of [-0.85, 0.85]) { k.B(u + s, Y + 0.45, v, 0.42, 0.05, 0.42, '#9a3226', s1); k.B(u + s * 1.22, Y + 0.72, v, 0.05, 0.5, 0.42, '#9a3226', s1); k.C(u + s, Y + 0.22, v, 0.03, 0.44, '#55585a', s1); } }
     k.B(-15.3, 0.55, 12.6, 0.7, 1.1, 0.7, '#1f4d43'); k.B(-15.3, 1.2, 12.6, 0.6, 0.2, 0.6, '#c9ccca'); // the green USE ME bin
     k.B(0, 0.014, 18.6, 30, 0.028, 6.2, '#a4917f', pv); put('keep', [[k.Q(-15, -24), k.Q(17, -24), k.Q(17, 22), k.Q(-15, 22)]]); put('noTrees', [[k.Q(-15, 0), k.Q(15, 0), k.Q(15, 24), k.Q(-15, 24)]]);
-    out.places.push({ n: 'Streat', c: k.Q(0, 8), go: [k.Q(-20, 21), k.Q(-1, 0), 2.6], key: 1 });
+    out.places.push({ n: 'Streat terrace', c:k.Q(1,12), go:[k.Q(1,12),k.Q(0,0),1.9], y:Y,key:1 },{ n: 'Streat', c: k.Q(0, 8), go: [k.Q(-20, 21), k.Q(-1, 0), 2.6], key: 1 });
   }
 
   /* ───────── Students Centre and activity hall 10-13, behind the COS terrace ───────── */

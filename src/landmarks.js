@@ -1,3 +1,4 @@
+import { directorate, bank, health, approach } from './centralDetails.js';
 // Five places built by hand from photos and satellite pictures: main building, main gate, G Block, library entrance, Kravings.
 // Sizes were worked out from the photos (known camera spot and lens) and checked against the satellite picture. Photos are never used as textures.
 import * as T from 'three';
@@ -91,7 +92,8 @@ export function buildLandmarks(api) {
   {
     const k = at([0, 0]), F = 337.8, CR = '#e6dbb4', RD = '#8f5247', DR = '#7d4037', WH = '#e8e6de', H = 9.4;
     // hall in red Agra stone, with three carved wave lines under the coping
-    k.B(230.4, 6.5, 331.5, 8.8, 13, 17, '#a06a5d', { k: 'ts' }); k.B(230.4, 13.1, 331.5, 9.1, 0.28, 17.3, DR);
+    for (const x of [225.94,234.86]) k.B(x, 6.5, 331.5, .1, 13, 17, '#a06a5d', { k: 'ts' });
+    k.B(230.4, 8.28, 339.91, 8.8, 9.44, .18, '#a06a5d', { k: 'ts' }); k.B(230.4, 13.1, 331.5, 9.1, 0.28, 17.3, DR);
     k.B(230.4, 11.72, 340.03, 8.8, 0.07, 0.1, DR); k.B(225.97, 11.72, 331.5, 0.1, 0.07, 17, DR);
     for (let j = 0; j < 3; j++) { for (let i = 0; i < 44; i++) { const u = 226.1 + i * 0.2, t = u * 2.05; k.B(u, 12.08 + j * 0.3 + Math.sin(t) * 0.1, 340.03, 0.215, 0.085, 0.1, '#8a4a3d', { rz: Math.atan(Math.cos(t) * 0.205) }); } for (let i = 0; i < 84; i++) { const v = 323.2 + i * 0.2, t = v * 2.05; k.B(225.97, 12.08 + j * 0.3 + Math.sin(t) * 0.1, v, 0.1, 0.085, 0.215, '#8a4a3d', { rx: -Math.atan(Math.cos(t) * 0.205) }); } }
     // one cream frame round three tall windows
@@ -128,7 +130,7 @@ export function buildLandmarks(api) {
     for (const u of pu) { K.slab(k, [[-0.34, 0], [0.34, 0], [0.5, y0 + 0.1], [-0.5, y0 + 0.1]], u, 344.6, 0.62, mats.pier()); K.slab(k, [[-3.7, y0 + 0.1], [2.8, y0 + 0.1], [0.4, y0 - 0.24], [-0.6, y0 - 0.24]], u, 344.6, 0.5, mats.soffit(), -HP); k.S(u, 344.6, 0.7, 0.7, 3.6); }
     const scale = (g, w, h, m) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; const s = 0.3 * m; for (let r = 0, y = s * 0.55; y < h - s * 0.3; y += s * 0.8, r++) for (let x = s * (r % 2 ? 0.5 : 1); x < w - s * 0.3; x += s) { g.beginPath(); g.arc(x, y, s * 0.37, Math.PI, 0); g.lineTo(x + s * 0.16, y + s * 0.3); g.lineTo(x - s * 0.16, y + s * 0.3); g.closePath(); g.fill(); } };
     for (const [a, b] of [[221.4, 226], [242, 245.9]]) { const u = (a + b) / 2, w = b - a; K.pierced(k, u, 1.95, 343.6, w, 3.2, scale, '#7d3a30'); k.B(u, 0.2, 343.6, w, 0.4, 0.3, '#7d3a30'); for (const q of [a, b]) k.B(q, 1.8, 343.6, 0.16, 3.6, 0.22, '#7d3a30'); k.S(u, 343.6, w, 0.4, 3.4); }
-    k.B(233.6, 0.15, 342.6, 14.6, 0.3, 5.2, '#8b8783'); k.B(233.6, 0.07, 345.5, 14.6, 0.14, 0.8, '#77736f'); k.B(230.9, 1.95, 340.12, 8.6, 3.3, 0.1, '#10161a', gl); k.B(237.6, 1.95, 340.55, 3.9, 3.3, 0.06, '#b99b84', { k: 'tb' }); for (const u of [226.6, 229, 231.4, 233.8]) k.B(u, 1.95, 340.22, 0.16, 3.3, 0.16, '#4b2a24');
+    k.B(233.6, 0.15, 342.6, 14.6, 0.3, 5.2, '#8b8783'); k.B(233.6, 0.07, 345.5, 14.6, 0.14, 0.8, '#77736f'); k.B(237.6, 1.95, 340.55, 3.9, 3.3, 0.06, '#b99b84', { k: 'tb' });
     { const W = ['THAPAR', 'INSTITUTE', 'OF', 'ENGINEERING', '&', 'TECHNOLOGY'], n = W.reduce((a, w) => a + w.length + 1, -1), pt = (x) => [x, 348 - 1.5 * Math.sin((Math.PI * (x - 222.2)) / 22.8)]; let c = 0; for (const w of W) { const a = pt(223.4 + (c / n) * 20.6), b = pt(223.4 + ((c + w.length) / n) * 20.6), q = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); K.words(q, w, 0, Math.hypot(b[0] - a[0], b[1] - a[1]), 3.99, 0.22, 0.5, { wt: 700 }); c += w.length + 1; } }
     for (const [u, v, s] of [[236.9, 344.9, 1], [237.7, 344.7, 1.15], [238.5, 344.9, 0.9], [239.3, 344.6, 1.2], [240.1, 344.9, 1], [222.2, 345.4, 1.1], [223.6, 345.6, 0.95], [225, 345.5, 1.1], [243, 345.5, 1], [244.6, 345.6, 1.1]]) K.pot(k, u, v, 0.02, s);
 
@@ -257,6 +259,10 @@ export function buildLandmarks(api) {
     k.B(2.75, Y + 0.95, 0.75, 0.78, 1.85, 0.05, '#e6e6e0', { ry: -0.35 }); k.T(['EAT', 'FRESH', 'SUBS'], 2.76, Y + 0.96, 0.8, 0.74, 1.78, { ry: -0.35, bg: '#1f7a3c', fg: '#f3d23a', wt: 800, sz: 0.5 }); k.B(3.55, Y + 0.75, 0.35, 0.5, 1.5, 0.04, '#dfe5ea'); floor(k, -4.45, 4.45, -2.4, 2.55, Y); floor(k, -4.45, 4.45, 2.55, 3.08, 0.3); floor(k, -4.5, 4.5, 3.08, 3.43, 0.15);
     out.places.push({ n: 'Kravings', c: k.Q(0, 9), go: [k.Q(-0.8, 12.5), k.Q(0, 0), 3.6], key: 1 }); out.kk = k;
   }
+  directorate(api, K);
+  bank(api, K);
+  health(api, K);
+  approach(api);
   buildTwins(api, K);
   buildCentral(api, K); buildAcademic(api, K); buildBlocks(api, K); buildHalls(api, K); buildCourts(api, K);
   buildOAT(api, K);

@@ -1,3 +1,4 @@
+import { auditorium } from './centralDetails.js';
 // E and F Blocks, the workshops, the ELC, Venture Lab, TSLAS and the auditorium.
 // Outlines from the map, heights and fronts from the photo reports in docs/references. South is +z.
 // Guessed: every side without a photo (workshop north-west, ELC north, TSLAS north and east, auditorium north, west and south).
@@ -288,14 +289,30 @@ export function buildAcademic(api, K) {
   {
     const W = '#b3a89c', RP = [[120.3, 380.4], [150, 380.6], [149.8, 410.3], [120.1, 410.1]], H = 8.6, S = sides(RP); out.roof(RP, 9.05, '#b5b2aa');
     S.forEach(({ k, L }, i) => {
-      const V = -2; k.B(L / 2, 8.85, -0.15, L, 0.36, 0.3, '#c9c2b6', pl); quad('#a39a8e', P3(k, 0, 8.68, 0), P3(k, L, 8.68, 0), P3(k, L - 1.5, 8.2, -1.5), P3(k, 1.5, 8.2, -1.5)); k.B(L / 2, 8.1, -1.6, L - 2.6, 0.22, 0.8, '#bdb4a7', pl); k.B(L / 2, H / 2 - 0.2, V - 0.15, L - 4, H - 0.4, 0.3, W, pl); for (const y of [2.6, 5.2]) k.B(L / 2, y, V + 0.01, L - 4, 0.03, 0.02, '#8f867b', s1); for (let u = 5; u < L - 3; u += 3.7) k.B(u, 4, V + 0.01, 0.03, 8, 0.02, '#8f867b', s1);
+      const V = -2; k.B(L / 2, 8.85, -0.15, L, 0.36, 0.3, '#c9c2b6', pl); quad('#a39a8e', P3(k, 0, 8.68, 0), P3(k, L, 8.68, 0), P3(k, L - 1.5, 8.2, -1.5), P3(k, 1.5, 8.2, -1.5)); k.B(L / 2, 8.1, -1.6, L - 2.6, 0.22, 0.8, '#bdb4a7', pl); const spans = i === 1 ? [[2,L-6.75],[L-3.85,L-2]] : [[2,L-2]];
+      for(const [a,b] of spans){
+        k.S((a+b)/2,V-.15,b-a,.3,H);
+        k.B((a+b)/2, H / 2 - 0.2, V - 0.15, b-a, H - 0.4, 0.3, W, pl);
+        for(const y of [2.6,5.2]) k.B((a+b)/2,y,V+.01,b-a,.03,.02,'#8f867b',s1);
+        for(let u=a+3;u<b;u+=3.7) k.B(u,4,V+.01,.03,8,.02,'#8f867b',s1);
+      }
+      if(i===1){
+        k.B(L-5.3,5.75,V-.15,2.9,4.9,.3,W,pl);
+        for(const s of [-1,1]){
+          k.B(L-5.3+s*1.24,1.94,V,.37,2.7,.048,'#446468',{k:'gl2'});
+          k.B(L-5.3+s*1.04,1.94,V,.065,2.72,.14,'#aeb0ae');
+          k.S(L-5.3+s*1.24,V,.4,.09,3);
+          k.B(L-5.3+s*1.44,1.94,V,.11,2.74,.33,'#aeb0ae');
+          k.B(L-5.3+s*.9,3.45,-.5,.62,.047,.37,'#fff1d7',{k:'e'});
+        }
+      }
       if (i === 1) { const N = (n) => L - n, MB = '#d2cec4'; pane(k, N(8.4), N(3.7), 4.3, 7.8, V + 0.05, 2, { f: MB, t: 0.09, c: '#4a4641', bars: [5.3, 6.3, 7.3] }); pane(k, N(12.5), N(8.9), 4.3, 7.8, V + 0.05, 2, { f: MB, t: 0.09, c: '#4a4641', bars: [5.3, 6.3, 7.3] }); pane(k, N(28), N(17.6), 0.3, 7.9, V + 0.05, 6, { f: MB, t: 0.1, c: '#4a4641', bars: [1.8, 3.3, 4.8, 6.3, 7.4] }); k.B(N(22.8), 4.1, V + 0.14, 0.25, 7.6, 0.16, MB); k.T('AUDITORIUM', N(15), 7.3, V + 0.1, 1.9, 0.48, { bg: '#5f92a8', fg: '#ffffff', wt: 700 });
-        const c = N(5.3); for (const s of [-1.7, 1.7]) { k.B(c + s, 2, 0.9, 0.5, 2.8, 0.5, W, pl); k.S(c + s, 0.9, 0.5, 0.5, 4); } k.B(c, 3.85, -0.3, 5, 0.25, 3.8, '#c9c2b6', pl); k.B(c, 3.58, -0.4, 4.4, 0.2, 3.3, W, pl); pane(k, c - 1.6, c + 1.6, 0.6, 3.3, V + 0.06, 4, { f: '#aeb0ae', t: 0.09, c: '#39413f', bars: [2.8] }); k.B(c, 0.3, -0.5, 5.4, 0.6, 3.4, '#8b9096', pl); for (let j = 0; j < 4; j++) k.B(c, 0.07 + j * 0.14, 2.8 - j * 0.45, 5.4, 0.14, 0.5, '#6f747a', pl); put('floors', [{ p: [k.Q(c - 2.6, -1.9), k.Q(c + 2.6, -1.9), k.Q(c + 2.6, 1.2), k.Q(c - 2.6, 1.2)], h: 0.6 }, { p: [k.Q(c - 2.6, 1.2), k.Q(c + 2.6, 1.2), k.Q(c + 2.6, 2.9), k.Q(c - 2.6, 2.9)], h: 0.3 }]); pane(k, N(11.3), N(8.8), 1, 2.6, V + 0.05, 2, { f: MB, c: '#4a4641' });
+        const c = N(5.3); for (const s of [-1.7, 1.7]) { k.B(c + s, 2, 0.9, 0.5, 2.8, 0.5, W, pl); k.S(c + s, 0.9, 0.5, 0.5, 4); } k.B(c, 3.85, -0.3, 5, 0.25, 3.8, '#c9c2b6', pl); k.B(c, 3.58, -0.4, 4.4, 0.2, 3.3, W, pl); k.B(c, 0.3, -0.5, 5.4, 0.6, 3.4, '#8b9096', pl); for (let j = 0; j < 4; j++) k.B(c, 0.07 + j * 0.14, 2.8 - j * 0.45, 5.4, 0.14, 0.5, '#6f747a', pl); put('floors', [{ p: [k.Q(c - 2.6, -1.9), k.Q(c + 2.6, -1.9), k.Q(c + 2.6, 1.2), k.Q(c - 2.6, 1.2)], h: 0.6 }, { p: [k.Q(c - 2.6, 1.2), k.Q(c + 2.6, 1.2), k.Q(c + 2.6, 2.9), k.Q(c - 2.6, 2.9)], h: 0.3 }]); pane(k, N(11.3), N(8.8), 1, 2.6, V + 0.05, 2, { f: MB, c: '#4a4641' });
         for (const [v, h] of [[-0.6, 1.5], [0.7, 0.8]]) { k.B(N(13), h / 2, v, 9.2, h, 1.2, W, pl); for (let u = 8.8; u < 17.4; u += 0.7) { const q = k.Q(N(u), v + 0.15); K.ball(q[0], h + 0.15, q[1], 0.55, 0.45); K.ball(q[0], h * 0.5, q[1] + 0.02, 0.45, 0.55); } k.S(N(13), v, 9.2, 1.2, 2); } k.B(c, 0.012, 13, 3.4, 0.024, 20, '#b5b0a4', { k: 'pv' }); put('keep', [[k.Q(c - 1.8, 2.8), k.Q(c + 1.8, 2.8), k.Q(c + 1.8, 23), k.Q(c - 1.8, 23)]]); for (const s of [-1, 1]) { const e = at(k.Q(c + s * 1.9, s > 0 ? 22 : 3.4), k.th + (s > 0 ? -HP : HP)); kerb(e, 0, 18.6, 0); for (let v = 5; v < 21; v += 3.2) { const q = k.Q(c + s * 2.7, v + 1); K.hedge(q[0], q[1], 1, 0.9, 3.1, -k.th); } } for (const u of [N(3), N(7.6), N(18)]) k.B(u, 9.2, -0.4, 0.35, 0.28, 0.25, '#232627', s1);
         for (const s of [-1.1, 1.1]) { k.B(N(21) + s, 1.1, 7, 0.07, 2.3, 0.07, '#17191a'); k.B(N(21) + s, 1.1, 8, 0.07, 2.3, 0.07, '#17191a', { rx: -0.35 }); } k.B(N(21), 2.2, 7.4, 2.4, 0.07, 0.07, '#17191a'); k.B(N(21), 0.6, 7.4, 1.5, 0.06, 0.5, '#2a2d2f');
       } else if (i === 0) { k.B(L * 0.8, 1.35, V + 0.04, 1.2, 2.5, 0.08, '#d0cabd'); pane(k, L * 0.55, L * 0.55 + 1, 5.6, 6.5, V + 0.04, 1, { f: '#d2cec4' }); } else for (const u of [7, 14.8, 22.6]) pane(k, u - 1.9, u + 1.9, 4.6, 7.4, V + 0.05, 3, { f: '#d2cec4', c: '#4a4641', bars: [5.6, 6.6] });
     });
-    solid([[122.3, 382.4], [148, 382.6], [147.8, 408.3], [122.1, 408.1]], 9); out.places.push({ n: 'Auditorium', c: [156, 388], go: [[171, 387], [148, 396], 5], key: 1 }, { n: '', p: RP, c: [135, 395] });
+    auditorium(api); out.places.push({ n: 'Auditorium', c: [156, 388], go: [[171, 387], [148, 396], 5], key: 1 }, { n: '', p: RP, c: [135, 395] });
   }
   for (const n in scr) scr[n].build('screen' + n); done('academic');
 }

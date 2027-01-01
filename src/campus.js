@@ -105,6 +105,12 @@ export function buildCampus(D, sc, tex, X) {
   function building(b, k, fl, o = {}) {
     const S = STYLES[k], y0 = o.y0 || 0, par = o.par ?? 0.9, H = fl * S.fh + par, seed = ((b.i * 7.13) % 5) + 0.17, g = wallTo(k), E = edges(b.p), det = near(b.p) && !o.plain;
     for (const e of E) if (e.L > 0.05) {
+      // Leave the full height of the Directorate atrium open behind the porch.
+      if (b.i === 200 && e === E.at(-2)) {
+        quadWall(g, e.a, e.at(18), y0, H, e.n, 0, seed);
+        quadWall(g, e.at(26.8), e.b, y0, H, e.n, 0, seed);
+        continue;
+      }
       const bare = plainWall[b.i]?.(e) && !o.plain; if (!bare || b.i !== 34) quadWall(g, e.a, e.b, y0, H, e.n, bare ? 0 : fl, seed); if (!det || e.L < 0.8 || (bare && b.i !== 39)) continue;
       const m = e.at(e.L / 2, -0.12), cw = new T.Color(S.wall).multiplyScalar(0.94).getStyle(); box(m[0], y0 + H - par / 2 + 0.04, m[1], e.L + 0.1, par + 0.08, 0.26, cw, e.ry); if (bare) continue;
       if (S.ledge) for (let f = 1; f <= fl; f++) { const q = e.at(e.L / 2, S.ledge / 2); box(q[0], y0 + f * S.fh - 0.08, q[1], e.L + S.ledge, 0.16, S.ledge, S.band || S.wall, e.ry); }
@@ -126,7 +132,10 @@ export function buildCampus(D, sc, tex, X) {
         const r = rn(); if (r < 0.42) { cyl(x, y + 0.95, z, 0.62, 1.3, '#1c1d1f'); cyl(x, y + 1.68, z, 0.42, 0.22, '#1c1d1f'); box(x, y + 0.15, z, 1.5, 0.3, 1.5, '#a19b8e', long.ry); } else if (r < 0.6 && fl > 1) box(x, y + 1.25, z, 3.4, 2.5, 3, S.wall, long.ry); else for (let j = 0; j < 4; j++) box(x + j * 1.9 * Math.cos(long.ry), y + 0.75, z - j * 1.9 * Math.sin(long.ry), 1.8, 0.05, 1.5, '#1a2740', long.ry, { rx: 0.35 });
       }
     }
-    if (y0 === 0) solid(b.p, H); return { E, H, S };
+    if (b.i === 200) {
+      const front = E.at(-2);
+      solid([...b.p.slice(0,-1), front.at(18), [234.8,325.45], [226,325.45], front.at(26.8), b.p.at(-1)], H);
+    } else if (y0 === 0) solid(b.p, H); return { E, H, S };
   }
   /* front wall of a building as seen from a direction */
   const front = (p, dir) => { const c = mid(p); return edges(p).filter((e) => e.n[0] * dir[0] + e.n[1] * dir[1] > 0.75 && e.L > 3).sort((a, b) => { const m = (e) => { const q = e.at(e.L / 2); return (q[0] - c[0]) * dir[0] + (q[1] - c[1]) * dir[1]; }; return m(b) + b.L * 0.4 - m(a) - a.L * 0.4; })[0]; };
@@ -137,19 +146,13 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
-    if (b.i === 34 || b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
+    if (b.i === 19 || b.i === 67 || b.i === 34 || b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
     B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
 
   const stone = (t, x, z, th) => { const k = at([x, z], th); k.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); k.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); k.T(t, 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); k.S(0, 0, 3.6, 0.6, 2); };
 
-  /* SBI: cream arcade with blue signs */
-  if (B[19]) {
-    const e = front(B[19].b.p, [0, -1]) || B[19].E[0], q = e.at(e.L / 2), k = at(q, Math.atan2(-e.d[1], -e.d[0])), sb = (g, w, h) => { g.fillStyle = '#29b0e6'; g.beginPath(); g.arc(h * 0.55, h * 0.5, h * 0.3, 0, 7); g.fill(); g.fillStyle = '#22408f'; g.beginPath(); g.arc(h * 0.55, h * 0.5, h * 0.1, 0, 7); g.fill(); g.fillRect(h * 0.51, h * 0.5, h * 0.08, h * 0.32); };
-    k.B(0, 3.3, 0.9, 7, 0.16, 1.8, '#d8c6a4'); k.T('SBI', 0, 4.05, 0.75, 6.4, 1.2, { bg: '#22408f', wt: 800, glow: 0.25, draw: sb }); k.B(0, 4.05, 0.35, 6.4, 1.2, 0.7, '#1b3372'); k.T('State Bank of India', -6.6, 3.2, 0.32, 4.4, 0.8, { bg: '#22408f', glow: 0.25, draw: sb }); k.T('ATM', 6.4, 3.2, 0.32, 3, 0.8, { bg: '#1f7fc4', glow: 0.25 });
-    k.B(0, 1.35, 0.1, 2.6, 2.7, 0.12, '#11171a', { k: 'g' }); for (const u of [-3.4, 3.4]) k.B(u, 1.65, 1.65, 0.4, 3.3, 0.4, '#d8c6a4'); out.places.push({ n: 'SBI Bank', c: k.Q(0, 8), go: [k.Q(0, 13), q, 3], key: 1 });
-  }
   /* G Block canteen: white brick arch, blue board */
   if (B[20]) {
     const e = front(B[20].b.p, [0, -1]) || B[20].E[0], q = e.at(e.L / 2), k = at(q, Math.atan2(-e.d[1], -e.d[0])), w = '#dcdcd6'; for (const s of [-1, 1]) k.B(s * 3.3, 2.7, 0.5, 1, 5.4, 1, w); for (let r = 0; r < 3; r++) for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, R = 3.7 - r * 0.42; k.B(Math.cos(a) * R, 5.4 + Math.sin(a) * R, 0.5 - r * 0.15, 0.66 - r * 0.07, 0.4, 1, w, { rz: a + Math.PI / 2 }); }
