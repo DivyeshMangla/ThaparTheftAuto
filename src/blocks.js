@@ -31,11 +31,32 @@ export function buildBlocks(api, K) {
       else if (i === 23) { // striped stone beside the door
         for (let j = 0; j < 18; j++) k.B(L / 2, (j + 0.5) * (H / 18), -0.13 + (j % 2) * 0.03, L, H / 18, 0.3, j % 2 ? '#8d9294' : '#2a2e31', { k: 'tm' }); slabs(k, 0, L, H); pane(k, L * 0.55, L * 0.55 + 0.9, 4.6, 5.5, 0.05, 1, { f: '#f4f4f0', t: 0.12 });
       } else if (i === 0) { // glass entrance, two floors
-        wall(k, 0, L, H - 0.6, H, CR, { v: -0.4 }); pane(k, 0.1, L - 0.1, 0.75, 3.5, -0.4, 6, { f: '#c9ced0', k: 'gl', c: '#9fb3bb', bars: [2.85] }); pane(k, 0.1, L - 0.1, 3.9, 6.8, -0.4, 6, { f: '#c9ced0', c: '#2c3d47', bars: [5.3] }); k.B(L / 2, 3.7, -0.3, L, 0.4, 0.5, '#d8d4c8', pl); k.B(L / 2, H + 0.25, 1.9, L + 7.5, 0.36, 5, '#e6e3d9', pl);
+        wall(k, 0, L, H - 0.6, H, CR, { v: -0.4 }); pane(k, 0.1, L - 0.1, 0.75, 3.5, -0.4, 6, { f: '#c9ced0', k: 'g', c: '#324349', bars: [2.85] }); pane(k, 0.1, L - 0.1, 3.9, 6.8, -0.4, 6, { f: '#c9ced0', c: '#2c3d47', bars: [5.3] }); k.B(L / 2, 3.7, -0.3, L, 0.4, 0.5, '#d8d4c8', pl); k.B(L / 2, H + 0.25, 1.9, L + 7.5, 0.36, 5, '#e6e3d9', pl);
         for (let j = 0; j < 5; j++) k.B(L / 2, 0.075 + j * 0.15, 2.9 - j * 0.35, L - 0.2, 0.15, 0.36, '#2c2e30', { k: 'tm' }); k.B(L / 2, 0.36, 0.5, L - 0.2, 0.72, 1.9, '#3a3c3e', { k: 'tm' }); k.B(L / 2, 0.5, 2.5, 1.1, 1, 1.9, '#b9b2a2', pl); const q = k.Q(L / 2, 2.5); K.hedge(...q, 0.9, 0.5, 1.7, -k.th, 0.95); for (const u of [0.6, L - 0.6]) for (const v of [0.2, 1]) K.pot(k, u, v, 0.72, 1, '#8c4a34'); K.words(k, 'THAPAR POLYTECHNIC COLLEGE', 0.3, L - 0.3, H - 0.3, -0.35, 0.42, { flat: 1, fg: '#3a1c1c', wt: 700 });
-        k.T('NOTICE', -1.2, 1.5, 0.35, 0.8, 1, { bg: '#e8e4d6', fg: '#333' });
+        const m=L/2;
+        for(const sign of [-1,1]){
+          const x=m+sign*(m-.15);
+          k.B(x,3.62,.25,.33,7.24,1.43,CR,pl);
+          k.S(x,.25,.33,1.43,7.24);
+          k.B(m+sign*.125,1.86,-.23,.045,.78,.055,'#b2b6b9',s1);
+          k.T('NOTICE',m+sign*L*.28,2.13,-.29,.41,.55,{bg:'#f6f4ed',fg:'#383633'});
+          k.B(m+sign*.56,1.01,2.49,.085,.1,2,'#4c4b49',{k:'tm'});
+        }
+        k.S(m,2.5,1.1,1.9,1.45);
+        for(let j=0;j<6;j++){
+          const b=3.075-j*.35,a=j===5?-.35:b-.35;
+          put('floors',[{p:[k.Q(.15,a),k.Q(L-.15,a),k.Q(L-.15,b),k.Q(.15,b)],h:.15*Math.min(j+1,5)}]);
+          if(j<5)k.B(m,.15*(j+1),b,L-.22,.018,.043,'#b4b3a9',s1);
+        }
+        for(const x of [m-2,m+2])k.B(x,H+.044,1.71,.83,.045,.32,'#ffefd2',{k:'e'});
       } else if (i === 2) { wall(k, 0, L, 0, H, BE); slabs(k, 0, L, H); for (let j = 0; j < 5; j++) k.B(L - 0.4, 0.75 + j * 1.45, 0.45, 0.3, 1.35, 1.3, '#767d80', pl); }
       else if (i === 6) { // black frame round dark blue glass, slot of small windows
+        for(const x of [.5,L-2.9]){
+          for(let h=1.1;h<H;h+=1.1)k.B(x,h,.755,.9,.024,.025,'#5e6264',s1);
+          k.B(x,.19,.39,.98,.38,.87,'#55575a',{k:'tm'});
+        }
+        for(let x=1;x<L-3.4;x+=1.3)k.B(x,H-.45,.756,.023,.88,.02,'#626566',s1);
+        out.places.push({n:'Polytechnic · South facade',c:k.Q(L/2,0),go:[k.Q(L/2,21),k.Q(L/2,0),6],key:1});
         wall(k, 0, L, 0, H, BK); pane(k, 1.1, L - 3.4, 0.5, H - 1, 0.05, 7, { f: '#55636b', c: '#1a2b3c', bars: [3.5, 7, 10.5] }); for (const u of [0.5, L - 2.9]) k.B(u, H / 2, 0.35, 0.9, H, 0.8, BK, pl); k.B((L - 2.4) / 2, H - 0.45, 0.35, L - 2.4, 0.9, 0.8, BK, pl); for (let j = 0; j < 9; j++) pane(k, L - 1.9, L - 0.9, 0.9 + j * 1.45, 1.8 + j * 1.45, 0.02, 1, { f: WF }); slabs(k, 0, L, H); for (let f = 0; f < 3; f++) K.acUnit(k, L - 0.35, 1.2 + f * F, 0.2);
       } else if (i === 3) { wall(k, 0, L, 0, H, BE); slabs(k, 0, L, H); for (let f = 0; f < 2; f++) w4(k, L * 0.45, f * F + 1, 1.8); K.acUnit(k, L * 0.8, 4.6, 0.2); }
       else if (i === 10) { wall(k, 0, L, 0, H, '#5b6464'); slabs(k, 0, L, H); for (let f = 0; f < 4; f++) pane(k, 0.8, L - 0.8, f * F + 0.2, f * F + 2.8, 0.02, 4, { f: '#3a4246', bars: [f * F + 2.1] }); }

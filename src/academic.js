@@ -159,22 +159,119 @@ export function buildAcademic(api, K) {
   /* ───────── workshops: one long red building with a passage through the middle ───────── */
   {
     const R = '#8a2724', CR = '#ddd0a8', Y = 3.8, PX = 66.1, k = at([166.5, 136.1]), L = 151.8, P = [[166.5, 105.9], [166.5, 136.1], [318.3, 136.5], [318.4, 106.5], [312.8, 106.5], [312.8, 118.3], [288.5, 118.3], [288.6, 106.4], [245.9, 106.2], [245.9, 122.4], [236.9, 122.4], [236.9, 126.7], [228.3, 126.7], [228.3, 121], [222.2, 121], [222.2, 106.1]];
-    const br = pl, frame = (u, y, w, h, n, glass = 1) => { const d = 0.5; k.B(u, y, 0.02, w - 0.2, h - 0.2, 0.06, glass ? DARK : '#cfc7ae', glass ? { k: 'g' } : pl); for (const s of [-1, 1]) { k.B(u + (s * w) / 2, y, d / 2, 0.14, h + 0.14, d, CR, pl); k.B(u, y + (s * h) / 2, d / 2, w, 0.14, d, CR, pl); } for (let i = 1; i < n; i++) k.B(u - w / 2 + (i * w) / n, y, d / 2, i % 2 ? 0.05 : 0.12, h, i % 2 ? 0.1 : d, i % 2 ? '#4a2f26' : CR, s1); };
+    const iron='#45403b', br = pl, frame = (u, y, w, h, n, glass = 1) => { const d = 0.5; k.B(u, y, 0.02, w - 0.2, h - 0.2, 0.06, glass ? DARK : '#cfc7ae', glass ? { k: 'g' } : pl); for (const s of [-1, 1]) { k.B(u + (s * w) / 2, y, d / 2, 0.14, h + 0.14, d, CR, pl); k.B(u, y + (s * h) / 2, d / 2, w, 0.14, d, CR, pl); } for (let i = 1; i < n; i++) k.B(u - w / 2 + (i * w) / n, y, d / 2, i % 2 ? 0.05 : 0.12, h, i % 2 ? 0.1 : d, i % 2 ? '#4a2f26' : CR, s1); };
     for (const [a, b] of [[0, PX - 2.6], [PX + 2.6, L]]) {
       k.B((a + b) / 2, Y / 2, -0.15, b - a, Y, 0.3, R, br); k.B((a + b) / 2, Y + 0.06, -0.1, b - a, 0.14, 0.5, CR, pl); const n = Math.round((b - a) / 7.2), w = (b - a) / n;
-      for (let i = 0; i < n; i++) { const u = a + (i + 0.5) * w; for (const s of [-1.35, 0, 1.35]) frame(u + s, 3, 0.65, 0.65, 1, rn() < 0.7); if (i % 4 === 3) { frame(u, 1.5, 4.5, 1.3, 1, 0); k.B(u + 1, 1.5, 0.1, 1.8, 1.1, 0.06, '#efefec'); } else frame(u, 1.5, 4.5, 1.3, 4); if (rn() < 0.6) K.acUnit(k, u + 2.7, 2.95, 0.3); k.C(u + w / 2, Y / 2, 0.12, 0.05, Y, '#7c2320', s1); }
+      for(let i=0;i<n;i++){
+        const u=a+(i+.5)*w, near=Math.abs(u-PX)<7, right=u>PX;
+        for(const dx of [-1.35,0,1.35])frame(u+dx,3,.65,.65,1,rn()<.7);
+        if(near){
+          // The labs and workshop have different reveals on either side of the portal.
+          frame(u,1.5,4.5,1.3,1);
+          const fins=right?[-1.34,-.53,.36,1.37]:[-1.25,-.35,1.22];
+          for(const dx of fins)k.B(u+dx,1.5,.38,.105,1.23,.75,CR,pl);
+          for(const h of [.85,2.15])k.B(u,h,.56,4.62,.12,.52,CR,pl);
+          for(const dx of [-2.25,2.25])k.B(u+dx,1.5,.62,.14,1.43,.4,CR,pl);
+          for(const h of [1.2,1.64])k.B(u,h,.098,4.4,.045,.059,'#867663',s1);
+          k.B(u,1.5,.085,.78,1.2,.048,'#ae9e79',pl);
+          k.B(u,.78,.74,4.6,.04,.08,'#846f55',s1);
+        }else if(i%4===3){
+          frame(u,1.5,4.5,1.3,1,0);
+          k.B(u+1,1.5,.1,1.8,1.1,.06,'#efefec');
+        }else frame(u,1.5,4.5,1.3,4);
+        if(rn()<.6||near){
+          const x=near?u+(right?-.8:.84):u+2.7;
+          K.acUnit(k,x,2.8,.72);
+          for(const dx of [-.31,.31]){
+            k.B(x+dx,2.42,.45,.049,.06,.94,iron,s1);
+            k.B(x+dx,2.27,.22,.047,.048,.55,iron,{rx:-.64,s:1});
+          }
+          for(let j=-3;j<=3;j++)k.B(x-.13+j*.055,2.8,.929,.012,.42,.018,'#9c9e9b',s1);
+          k.B(x+.45,2.7,.38,.034,.037,.79,'#b6aea0',s1);
+        }
+        const drain=u+w/2;
+        k.C(drain,Y/2,.12,.06,Y,'#70201c',s1);
+        for(const y of [.24,1.84,3.51])k.C(drain,y,.12,.078,.08,'#ac6457',s1);
+        k.C(drain,.14,.21,.062,.23,'#672321',{rx:HP,s:1});
+      }
     }
     for (let y = 0.1; y < Y; y += 0.1) for (const [a, b] of [[0, PX - 2.6], [PX + 2.6, L]]) k.B((a + b) / 2, y, 0.003, b - a, 0.012, 0.012, '#6f1f1c', s1); // brick courses under the paint
     { const n = at([236.9, 126.7], Math.PI); for (const u of [1.1, 7.4]) n.B(u, Y / 2, -0.15, 2.3, Y, 0.3, R, pl); n.B(4.3, 3.6, -0.15, 4.2, 0.5, 0.3, CR, pl); }
     for (const s of [-1, 1]) { k.B(PX + s * 2.05, 2.6, -0.6, 1.1, 5.2, 1.5, R, br); k.B(PX + s * 1.38, 1.65, 0.1, 0.24, 3.3, 0.4, CR, pl); k.B(PX + s * 1.42, 1.65, -7, 0.14, 3.3, 14, '#e5e1d2', pl); k.S(PX + s * 2.05, -6.7, 1.3, 14.4, 5); } k.B(PX, 4.35, -0.6, 5.2, 1.7, 1.5, R, br); k.B(PX, 3.4, 0.1, 3, 0.24, 0.4, CR, pl); k.B(PX, 5.27, -0.55, 5.4, 0.16, 1.8, CR, pl); k.B(PX, 3.4, -7, 2.9, 0.14, 14, '#e5e1d2', pl); k.B(PX, 0.02, -6.5, 2.8, 0.04, 15, '#9c9a94', pl); k.B(PX, 5.5, -0.3, 0.3, 0.3, 0.3, '#26292b', s1);
-    for (let i = 0; i < 5; i++) { const u = PX + (i - 2) * 0.88; k.B(u, 4.72, 0.2, 0.62, 0.62, 0.12, CR, pl); k.B(u, 4.72, 0.28, 0.4, 0.4, 0.1, '#eadfbb', pl); k.B(u, 4.72, 0.35, 0.18, 0.18, 0.08, '#f1e8c9', pl); } k.T('← MECHANICAL ENGINEERING LABS    CENTRAL WORKSHOP →', PX, 3.85, 0.3, 4.4, 0.34, { bg: '#1f3f9a', fg: '#ffffff', wt: 700 });
-    k.B(PX + 3.5, 0.45, 0.5, 1.3, 0.9, 0.8, '#1a1b1c', { k: 'tm' }); k.B(PX + 3.5, 1.4, 0.05, 1.3, 1, 0.1, '#d9d6cc', pl); k.B(PX + 3.5, 2.35, 0.6, 1.8, 0.1, 1.2, CR, pl); k.B(PX - 5, Y + 1, -3.4, 5, 2, 4, '#e0d9c0', pl); rail(k, PX - 9, PX - 7.4, Y, -1.4, '#a53a30'); k.B(PX + 9, Y + 0.6, -3, 4, 1.2, 3, R, br);
+    for (let i = 0; i < 5; i++) { const u = PX + (i - 2) * 0.88; k.B(u, 4.72, 0.2, 0.62, 0.62, 0.12, CR, pl); const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P3(k,u+x*.31,4.72+y*.31,.26));
+      for(let j=0;j<4;j++)quad(CR,corners[j],corners[(j+1)%4],P3(k,u,4.72,.55));
+    } k.T('← MECHANICAL ENGINEERING LABS    CENTRAL WORKSHOP →', PX, 3.85, 0.3, 4.4, 0.34, { bg: '#1f3f9a', fg: '#ffffff', wt: 700 });
+    // Twin drinking taps and stone trough in the July 2025 south entrance photograph.
+    const tap=PX+3.5, metal='#aaa9a1';
+    k.B(tap,.84,.49,1.35,.13,.83,DARK,{k:'tm'});
+    k.B(tap,.912,.48,1.17,.021,.61,'#14171a');
+    for(const d of [-1,1]){
+      k.B(tap+d*.59,.43,.47,.13,.86,.8,DARK,{k:'tm'});
+      k.B(tap+d*.84,2.12,.55,.047,.053,1.13,iron,{rx:-.36,s:1});
+      const x=tap+d*.3;
+      k.C(x,1.23,.26,.036,.37,metal,{rx:HP});
+      k.C(x,1.18,.433,.035,.146,metal);
+      k.C(x,1.284,.345,.025,.123,metal);
+      k.B(x,1.353,.344,.12,.028,.05,metal);
+      k.C(x,.93,.44,.062,.012,metal);
+    }
+    k.C(tap,.4,.41,.054,.8,'#847f79');
+    k.S(tap,.47,1.34,.86,1);
+    k.B(PX,5.5,-.14,.27,.17,.026,'#fff2db',{k:'e'});
+    for(let j=0;j<6;j++)for(const d of [-1,1])k.B(PX+1.55*d,.102,.62+j*.47,.16,.2,.46,j%2?DARK:CR);
+    for(const v of [-2,-6.6,-11]){
+      k.B(PX,3.31,v,1.04,.055,.25,'#fff1dd',{k:'e'});
+      k.B(PX,.05,v,2.63,.014,.032,'#716d68',s1);
+    }
+    out.places.push({n:'Workshops · Portal',c:k.Q(PX,1),go:[k.Q(PX+.35,9.6),k.Q(PX,0),2.58],key:1});
+    k.B(PX + 3.5, 1.4, 0.05, 1.3, 1, 0.1, '#d9d6cc', pl); k.B(PX + 3.5, 2.35, 0.6, 1.8, 0.1, 1.2, CR, pl); k.B(PX - 5, Y + 1, -3.4, 5, 2, 4, '#e0d9c0', pl); rail(k, PX - 9, PX - 7.4, Y, -1.4, '#a53a30'); k.B(PX + 9, Y + 0.6, -3, 4, 1.2, 3, R, br);
     k.B(L / 2, 0.015, 1.6, L, 0.03, 3.1, '#a9a29a', { k: 'pv' }); for (let u = 4; u < L; u += 9) if (Math.abs(u - PX) > 4) k.B(u, 0.035, 1.6, 0.5, 0.01, 3.4, '#a5483f', { ry: 0.5, s: 1 }); kerb(k, 0, PX - 2.4, 3.3); kerb(k, PX + 2.4, L, 3.3); k.B(PX - 4.4, 4.5, 2.8, 0.26, 9, 0.22, '#aeaaa0', pl); k.S(PX - 4.4, 2.8, 0.4, 0.4, 5); k.C(PX - 3.1, 0.5, 2, 0.32, 1, '#1f6b46');
+    // Power pole and the three lines visible over the portal.
+    const pole=PX-4.4;
+    k.B(pole,.76,2.8,.275,1.52,.243,'#d3cfc1',pl);
+    for(const end of [pole-25,pole+25]){
+      k.B(end,4.5,2.8,.22,9,.21,'#939086',pl);
+      k.S(end,2.8,.22,.21,9);
+      for(const h of [8.27,8.56,8.85]){
+        k.C(end,h,2.8,.142,.091,iron,s1);
+        if(end>pole)k.C(pole+.172,h,2.8,.075,.129,iron,s1);
+        for(let j=0;j<10;j++){
+          const x=j/10, a=h-2*x*(1-x),b=h-2*(x+.1)*(.9-x);
+          k.B(pole+(end-pole)*(x+.05),(a+b)/2,2.8,2.51,.019,.019,iron,{rz:Math.atan((b-a)/((end-pole)/10)),s:1});
+        }
+      }
+    }
+    k.C(PX-3.1,1.01,2,.35,.11,'#254e44');
+    k.B(PX-3.1,.86,2.31,.38,.163,.04,DARK);
+    k.T('USE ME',PX-3.1,.62,2.328,.34,.12,{wt:800});
+    k.S(PX-3.1,2,.64,.64,1.05);
     sides(P).forEach(({ k: q, L: l }, i) => { if (i === 1 || i === 11) return; const e = i === 2; q.B(l / 2, Y / 2, -0.15, l, Y, 0.3, e ? '#ebe8e0' : i === 0 || i > 8 ? R : '#ddd8cc', br); for (let u = 2.5; u < l - 1.5; u += 4.5) { pane(q, u - 0.9, u + 0.9, 1, 2.3, 0.03, 3, { f: '#d9d2bd' }); } if (e) for (const u of [4, 9]) { q.B(u, 2.4, 0.3, 1.3, 1.3, 0.6, '#ded9cd', pl); q.B(u, 2.4, 0.55, 1, 1, 0.14, DARK, { k: 'g' }); } });
     { // saw-tooth over the east half, flat roofs elsewhere
       const MG = '#a53a5c', x0 = 245.9, x1 = 318.3, r = at([0, 0]); for (const [z0, z1, a, b] of [[118.3, 131, x0, x1], [106.3, 118.3, x0, 288.6]]) { quad(MG, [a, 3.9, z1], [b, 3.9, z1], [b, 6.6, z0], [a, 6.6, z0]); for (let u = a + 0.5; u < b; u += 1) { const len = Math.hypot(z1 - z0, 2.7); r.B(u, 5.3, (z0 + z1) / 2, 0.06, 0.06, len, '#8f2f4d', { rx: Math.atan2(2.7, z1 - z0), s: 1 }); } const n = at([b, z0], Math.PI); pane(n, 0.3, b - a - 0.3, 4.1, 6.3, 0.02, Math.round((b - a) / 1.6), { f: '#4b4f50' }); n.B((b - a) / 2, 6.6, 0.1, b - a + 0.4, 0.12, 0.6, MG); for (const x of [a, b]) quad('#ebe8e0', [x, 3.8, z1], [x, 3.8, z0], [x, 6.6, z0]); for (let u = a + 8; u < b; u += 12) r.C(u, 6.1, z0 + 4, 0.35, 0.9, '#b9bcbd'); }
       out.roof(rect(x0, x1, 130.9, 136.4), Y, '#6a6660'); out.roof(rect(312.8, 318.4, 106.5, 118.4), Y, '#8b867c'); out.roof([[166.5, 105.9], [166.5, 136], [228.4, 136], [228.3, 121], [222.2, 121], [222.2, 106.1]], Y, '#8f8c85'); out.roof(rect(228.3, 246, 122.4, 136), Y, '#8f8c85'); r.B(196, Y + 0.1, 116, 24, 0.12, 14, '#dcdcd6');
     }
+    // Pale steel gate photographed across the service lane, behind the public footpath.
+    const gate=at([322.82,129.16]), steel='#77766d', green='#295544';
+    gate.B(0,.023,-1.4,8.92,.046,26.2,'#a7a097',{k:'pv'});
+    put('keep',[rect(318.35,327.32,114.65,140.86)]);
+    for(const u of [-4.37,-2.8,0,2.8,4.37]){
+      gate.B(u,1.23,0,.149,2.46,.19,steel);
+      gate.B(u,2.47,0,.18,.047,.219,'#9c9989');
+    }
+    for(const side of [-1,1]){
+      for(const [u,w] of [[1.4,2.65],[3.585,1.42]]){
+        gate.B(u*side,1.16,0,w,2.16,.083,'#bec1be',pl);
+        for(let i=0;i<=6;i++)gate.B(u*side,.08+.36*i,.032,w,.076,.115,steel);
+      }
+      gate.B(.21*side,1.24,.106,.032,.34,.065,DARK);
+      gate.B(side*2.51,1.97,-6,.15,3.94,.22,green);
+      gate.B(side*2.51,.29,-6,.43,.58,.54,'#888679',pl);
+      gate.S(side*2.51,-6,.43,.54,3.94);
+    }
+    gate.S(0,0,8.94,.2,2.44);
+    gate.B(0,3.96,-6,5.43,.22,.21,green);
+    gate.C(0,3.78,-6,.109,.19,steel);
+    out.places.push({n:'ELC · Service court',c:gate.Q(0,1),go:[gate.Q(-.6,14),gate.Q(.2,-1),3.64],key:1});
     box(166.5, 228.3, 106, 136, 5); box(237, 246, 122.4, 136.2, 5); box(245.9, 288.6, 106.3, 136.4, 6); box(288.5, 318.4, 118.3, 136.5, 6); box(312.8, 318.4, 106.5, 118.4, 4); put('keep', [rect(166, 319, 136, 139.6), rect(230.5, 234.7, 119, 138)]);
     out.places.push({ n: 'Workshops', c: [232, 141], go: [[233, 153], [232.3, 136], 3], key: 1 }, { n: '', p: P, c: [240, 125] });
   }
@@ -185,7 +282,57 @@ export function buildAcademic(api, K) {
     const screen = (k, a, b, y0, y1, v = 0.12) => { k.B((a + b) / 2, (y0 + y1) / 2, v - 0.1, b - a, y1 - y0, 0.04, '#2b2b2c'); scr.dark.add(k, a, b, y0, y1, v); const n = Math.max(1, Math.round((b - a) / 1.3)); for (let i = 0; i <= n; i++) k.B(a + ((b - a) * i) / n, (y0 + y1) / 2, v + 0.02, 0.05, y1 - y0, 0.05, '#3a3836', s1); for (let y = y0; y <= y1 + 0.01; y += (y1 - y0) / Math.max(1, Math.round((y1 - y0) / 2.05))) k.B((a + b) / 2, y, v + 0.02, b - a, 0.05, 0.05, '#3a3836', s1); }, frameTop = (k, L) => { k.B(L / 2, T - 0.3, -0.25, L, 0.6, 0.5, W, pl); for (const u of [0.25, L - 0.25]) k.B(u, (B + T) / 2, -0.25, 0.5, T - B, 0.5, W, pl); };
     S.forEach(({ k, L }, i) => {
       if (i === 0) { wall(k, 0, L, F, B, W); groove(k, L); frameTop(k, L); wall(k, 0, 0.5, 0, F, W); wall(k, L - 0.7, L, 0, F, W); pane(k, 0.5, L - 0.7, 0.1, 3.5, -0.1, 7, { f: '#cfd3d2', c: '#4f6a68' }); wall(k, 0, L, 3.5, F, W); screen(k, L - 1.3, L - 0.6, 4.4, 15.4, 0.1); }
-      else if (i === 1) { wall(k, 0, L, 0, B, W); screen(k, 0.1, L - 0.5, 4.4, B + 0.4); pane(k, 0.3, L - 0.3, 0.1, 3.4, 0.06, 3, { f: '#dfe3e2', c: '#6f8d8a' }); k.B(L / 2 - 0.1, 3.95, 0.4, L - 0.1, 0.9, 0.8, W, pl); k.T(['i-Qube', 'Experiential Learning Center'], L / 2, 3.98, 0.84, L - 0.5, 0.75, { bg: '#eef0ec', fg: '#2f6f4f', wt: 700 }); frameTop(k, L); }
+      else if(i===1){
+        // West-facing entry between the two screened faces. See E and f13–14.
+        const m=L/2, aluminum='#d2d6d5', basalt='#726e6a';
+        wall(k,0,L,0,B,W);
+        screen(k,.1,L-.5,4.4,B+.4);
+        frameTop(k,L);
+        pane(k,.24,L-.24,.12,3.47,.072,4,{f:aluminum,c:'#465d5e',bars:[2.51]});
+        k.B(m,3.96,.61,L,.9,1.27,W,pl);
+        k.T(['i-Qube','Experiential Learning Center'],m,3.96,1.254,L-.47,.72,{bg:'#eef0ec',fg:'#2f6f4f',wt:700});
+        k.C(m,3.499,.74,.124,.033,'#fff5e0',{k:'e'});
+        const path=(a,b,v0,v1)=>[k.Q(a,v0),k.Q(b,v0),k.Q(b,v1),k.Q(a,v1)];
+        put('keep',[path(0,L,0,10.6)]);
+        k.B(m,.059,5.12,L-.04,.118,10.32,'#a59e97',{k:'pv'});
+        put('floors',[{p:path(.05,L-.05,0,10.26),h:.118}]);
+        for(let j=0;j<11;j++)k.B(m,.121,.35+.94*j,2.51,.008,.021,basalt,s1);
+        for(const d of [-1,1]){
+          const x=m+d*(m-.435), handle=m+.107*d;
+          k.B(m+d*(m-.111),1.78,.54,.2,3.49,1.1,W,pl);
+          k.B(handle,1.34,.24,.035,.89,.039,'#afb6ba');
+          for(const y of [.94,1.74])k.B(handle,y,.182,.04,.04,.14,aluminum);
+          k.B(m+d*.46,.247,.166,.84,.17,.039,aluminum,s1);
+          k.B(m+d*1.253,.128,5.06,.094,.019,10.08,basalt);
+          k.B(x,.304,5.58,.77,.49,7.93,basalt,pl);
+          k.B(x,.55,5.58,.8,.06,7.99,'#aaa49d',{k:'tm'});
+          k.B(x,.586,5.58,.65,.031,7.84,'#48372d');
+          k.S(x,5.58,.8,7.98,.67);
+          K.pot(k,m+d*1.33,1.19,.118,1.14,'#a45136');
+          for(let j=0;j<6;j++){
+            const v=2.14+j*1.36, [a,b]=k.Q(x,v), h=1.06+.39*Math.sin(j*4+d);
+            k.C(x,.578+h/2,v,.046,h,'#644633');
+            K.ball(a,.61+h,b,.41,.55);
+            for(const side of [-1,1]){
+              const [u,w]=k.Q(x+.108*side,v+.23*side);
+              K.ball(u,.34+h,w,.32,.36);
+            }
+          }
+          for(let j=0;j<29;j++){
+            const v=1.81+j*.268;
+            // Small purple rosettes along the inner lip of each bed.
+            const u=x-.209*d+.037*Math.cos(j*7);
+            for(let leaf=0;leaf<11;leaf++){
+              const a=leaf*2.4+j, dx=Math.cos(a), dz=Math.sin(a);
+              const len=.076+leaf*.013, h=.89-leaf*.018+.035*Math.sin(leaf+j);
+              const edge=side=>P3(k,u+dx*len*.52+side*.041*dz,(.62+h)*.5,v+dz*len*.52-side*.041*dx);
+              quad(['#512b42','#72334f','#824962','#473747'][leaf%4],
+                P3(k,u,.597,v),edge(1),P3(k,u+len*dx,h,v+len*dz),edge(-1));
+            }
+          }
+        }
+        out.places.push({n:'ELC · Entrance',c:k.Q(m,1),go:[k.Q(m,9.95),k.Q(m,0),2.39],key:1});
+      }
       else if (i === 2) { wall(k, 0, L, 0, T, W); groove(k, L); screen(k, L - 3.2, L - 0.1, 0.4, B + 0.4); }
       else if (i === 3) { wall(k, 0, L, 0, T, W); groove(k, L); screen(k, 0.5, 1.2, 0.6, 15.6, 0.1); }
       else if (i === 5) { // west recess: five bays, terrace, tall frames
@@ -197,7 +344,11 @@ export function buildAcademic(api, K) {
       else { wall(k, 0, L, 0, i === 8 ? B : T, W); groove(k, L); if (i === 8) { frameTop(k, L); for (let f = 0; f < 3; f++) for (const u of [L * 0.3, L * 0.7]) pane(k, u - 1.3, u + 1.3, f * F + 1.2, f * F + 2.9, 0.02, 4, { f: '#d5d5d0' }); } }
     });
     out.roof(P, B, '#c5c3bb'); out.roof([[337.4, 130.5], [327.3, 130.4], [327.3, 126.5], [337.4, 126.5]], T, '#d5d4ce'); { const k = at([337.4, 126.5], -HP); k.B(-2, (B + T) / 2, 0, 4, T - B, 0.3, W, pl); const n = at([337.4, 126.5], Math.PI); n.B(5, (B + T) / 2, 0, 10, T - B, 0.3, W, pl); const a = at([334, 0]); for (let z = 106; z < 125; z += 1.8) { a.B(0, B + 0.55, z, 0.9, 0.95, 1.2, '#dddcd6'); a.C(-0.47, B + 0.6, z, 0.35, 0.03, '#3b3e41', { rz: HP, s: 1 }); } }
-    solid(P, 14); const c = at([334, 137]); c.B(1, 0.012, 2, 24, 0.024, 12, '#aaa8a2', { k: 'pv' }); put('keep', [rect(323, 347, 133, 145)]); for (const x of [338.3, 340, 341.7, 343.4]) K.ball(x, 0.9, 136.4, 0.55, 0.6); out.places.push({ n: 'ELC', c: [333, 138], go: [[312, 153], [336, 128], 8], key: 1 }, { n: '', p: P, c: [337, 114] });
+    solid(P, 14); const c = at([334, 137]); c.B(1, 0.012, 2, 24, 0.024, 12, '#aaa8a2', { k: 'pv' }); put('keep', [rect(323, 347, 133, 145)]); for(const x of [338.3,340,341.7,343.4]){
+      c.C(x-334,.287,-.6,.397,.53,'#985442');
+      K.ball(x,.9,136.4,.55,.6);
+    }
+    out.places.push({ n: 'ELC', c: [333, 138], go: [[312, 153], [336, 128], 8], key: 1 }, { n: '', p: P, c: [337, 114] });
   }
 
   /* ───────── Venture Lab: white portal to the south, metal roof climbing to a perforated box ───────── */

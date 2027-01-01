@@ -7,7 +7,9 @@ export function checkTour({camp,ground}) {
       .map(([x,d])=>[-22.5-x,182.5,-22.5-x,167+d]),
     [-343.1,-3,-343.1,9],[-343.1,9,-336.1,9],
     [-462,383,-461.6,371],[-153,80,-142,80],
-    [-386,10,-386.8,65],[-763,35,-763,-15]
+    [-386,10,-386.8,65],[-763,35,-763,-15],
+    [7.5,408,7.5,388],[-953,130,-929,130],[-953,139,-929,139],
+    [-31,-294,-31,-270],[390,14,382,-5]
   ];
   for(const [x,z,a,b] of routes){
     let last;
@@ -18,7 +20,7 @@ export function checkTour({camp,ground}) {
       last=h;
     }
   }
-  const spots=camp.places.filter(p=>p.go && /TAN ·|· Lobby|· Entrance|· Garden|· Gate|· West walk|· East walk|Granite terraces|Badminton|Tennis courts|Basketball|Volleyball|Football ground|Swimming pool|Athletics|Cricket ground|Concrete courts|COS arcade|OAT stage/.test(p.n));
+  const spots=camp.places.filter(p=>p.go && /FR-|Guest House|Gate$|· East facade|· South facade|TAN ·|· Lobby|· Entrance|· Garden|· Gate|· West walk|· East walk|Granite terraces|Badminton|Tennis courts|Basketball|Volleyball|Football ground|Swimming pool|Athletics|Cricket ground|Concrete courts|COS arcade|OAT stage/.test(p.n));
   for(const p of spots) if(ground(...p.go[0])===null) throw Error('Blocked destination '+p.n);
   if(spots.filter(p=>p.n.startsWith('TAN ·')).length!==7)throw Error('Missing TAN destinations');
   return {routes:routes.length,destinations:spots.length};

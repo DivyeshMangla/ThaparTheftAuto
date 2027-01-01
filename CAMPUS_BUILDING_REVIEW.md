@@ -78,11 +78,19 @@ The M menu contains the new views. The images below are captures of the playable
 
 In the loaded Vite page from the default starting position run `(await import('/tools/check-tour.mjs')).checkTour(window.__s)` to check ground routes and map destinations. Also run `node tools/check-hostels.mjs` after lift or stair changes.
 
+## Exterior review
+
+The current scope is the exterior and public approaches. Interior checks are deferred. Keep Nescafé out until the G Block outlet has its own photographs.
+
+- [ELC and workshops](reviews/workshop-elc.jpg) and [service court](reviews/service-court.jpg). The [reference report](docs/references/workshop-elc/REPORT.md) identifies the July 2025 south fronts, the drinking station, the pale gate and green gantry. The November 2024 entrance frames show the planted path before the sign was fitted. The model includes the later sign. Dimensions, planting density, power spans, lights and exact gate position are estimates. Use the Workshops · Portal, ELC · Entrance and ELC · Service court map entries to inspect them.
+- [Polytechnic, Tejas, Ambaram and Viyat](reviews/academic-check.jpg). The entrance stairs, south glazing, projecting colored bays and ground screens are in place. Remaining faces need separate comparisons.
+- [Guest House, housing and gate approaches](reviews/exterior-review.jpg). The courtyard and towers follow the aerial outlines. Gate fixtures and building finishes are approximate.
+
 ## Remaining queue
 
 1. Follow up the podium with aerial roof comparisons and the remaining interiors listed above.
 2. Confirm the current auditorium stage and use of the older gate booths. Check the remaining gates.
-3. Polytechnic, ELC and workshops. Follow up the TAN upper floors. Check each wing separately against recent photographs. Record where a reference predates renovation.
+3. Check the Polytechnic west side, workshop north and west walls, and ELC north side against new photos when available. Follow up the TAN upper floors. Record where a reference predates renovation.
 4. Verify hostel interiors, furniture layouts and upper floors against additional sources. Retest N and M on any shared lighting change.
 5. Guest houses, housing, minor structures, perimeter and route seams. Check the sports perimeter and COS shop interiors against further photographs.
 
