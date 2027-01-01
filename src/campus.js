@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANANTAM } from './anantam.js';
+import { BLOCKS } from './blocks.js';
 import { TWINS } from './agira.js';
 import { COURTS } from './courts.js';
 import { HALLS } from './halls.js';
@@ -134,7 +135,7 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
-    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
+    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
     B[b.i] = { ...building(b, k, f, k === 'krav' ? { par: 0.05 } : k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }

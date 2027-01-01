@@ -4,6 +4,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pieces } from './shaders.js';
 import { buildTwins } from './agira.js';
+import { buildBlocks } from './blocks.js';
 import { buildHalls } from './halls.js';
 import { buildCourts } from './courts.js';
 import { buildOAT } from './oat.js';
@@ -254,7 +255,7 @@ export function buildLandmarks(api) {
     out.places.push({ n: 'Kravings', c: k.Q(0, 9), go: [k.Q(-0.8, 12.5), k.Q(0, 0), 3.6], key: 1 }); out.kk = k;
   }
   buildTwins(api, K);
-  buildHalls(api, K); buildCourts(api, K);
+  buildBlocks(api, K); buildHalls(api, K); buildCourts(api, K);
   buildOAT(api, K);
   buildTAN(api, K);
   buildCOS(api, K);
