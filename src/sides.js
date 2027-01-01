@@ -16,6 +16,14 @@ export function kit(api, seed = 4211) {
   /* a gabled sheet roof over a rectangle of k: ridge along u */
   const gable = (k, u0, u1, v0, v1, y, rise, c, o = 0.5) => { const m = (v0 + v1) / 2; quad(c, P3(k, u0 - o, y + rise, m), P3(k, u1 + o, y + rise, m), P3(k, u1 + o, y, v1 + o), P3(k, u0 - o, y, v1 + o)); quad(c, P3(k, u0 - o, y + rise, m), P3(k, u1 + o, y + rise, m), P3(k, u1 + o, y, v0 - o), P3(k, u0 - o, y, v0 - o)); };
   const done = (name) => { for (const c in Q) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(Q[c], 3)); g.computeVertexNormals(); const m = new T.Mesh(g, pieces({ color: c, side: T.DoubleSide, roughness: 0.7 }, 'sheet')); m.castShadow = m.receiveShadow = true; m.name = name; sc.add(m); } };
+  /* a wall seen from outside between two points of k */
+  const seg = (k, u0, v0, u1, v1) => { const a = k.Q(u0, v0), b = k.Q(u1, v1); return { k: at(a, Math.atan2(b[1] - a[1], b[0] - a[0])), L: Math.hypot(u1 - u0, v1 - v0) }; };
+  /* pierced screens that share one repeating picture: add(k, u0, u1, y0, y1, v), then build() */
+  const jali = (size, draw, col, o = {}) => {
+    const P = [], U = [], c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d'), 128); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8;
+    return { add(k, u0, u1, y0, y1, v) { for (const d of o.flat ? [0] : [0, 0.08]) { const a = k.Q(u0, v - d), b = k.Q(u1, v - d), A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], C = [b[0], y1, b[1]], D = [a[0], y1, a[1]], w = (u1 - u0) / size, h = (y1 - y0) / size; P.push(...A, ...B, ...C, ...A, ...C, ...D); U.push(0, 0, w, 0, w, h, 0, 0, w, h, 0, h); } },
+      build(name) { if (!P.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); const m = new T.Mesh(g, pieces({ color: col, alphaMap: t, alphaTest: 0.5, side: T.DoubleSide }, 'prc')); m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: t, alphaTest: 0.5, side: T.DoubleSide }); m.castShadow = m.receiveShadow = true; m.name = name; sc.add(m); } };
+  };
   const box = (x0, x1, z0, z1, h) => api.solid(rect(x0, x1, z0, z1), h);
-  return { rn, put, sides, pane, wall, quad, P3, gable, done, box, rect };
+  return { rn, put, sides, pane, wall, quad, P3, gable, done, box, rect, seg, jali };
 }

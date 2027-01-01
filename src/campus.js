@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANANTAM } from './anantam.js';
+import { ACADEMIC } from './academic.js';
 import { BLOCKS } from './blocks.js';
 import { TWINS } from './agira.js';
 import { COURTS } from './courts.js';
@@ -135,7 +136,7 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
-    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
+    if (b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
     B[b.i] = { ...building(b, k, f, k === 'krav' ? { par: 0.05 } : k === 'main' ? { par: 1 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
@@ -153,51 +154,6 @@ export function buildCampus(D, sc, tex, X) {
     const e = front(B[20].b.p, [0, -1]) || B[20].E[0], q = e.at(e.L / 2), k = at(q, Math.atan2(-e.d[1], -e.d[0])), w = '#dcdcd6'; for (const s of [-1, 1]) k.B(s * 3.3, 2.7, 0.5, 1, 5.4, 1, w); for (let r = 0; r < 3; r++) for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, R = 3.7 - r * 0.42; k.B(Math.cos(a) * R, 5.4 + Math.sin(a) * R, 0.5 - r * 0.15, 0.66 - r * 0.07, 0.4, 1, w, { rz: a + Math.PI / 2 }); }
     k.B(0, 6.5, 0, 6, 2.4, 0.2, '#cfcfc9'); k.T(['GOURMET AFFAIRS', 'G BLOCK'], 0, 4.4, 1.05, 6.2, 1.9, { bg: '#1c2f7c', glow: 0.2 }); k.B(0, 1.5, 0.08, 3.4, 3, 0.1, '#11171a', { k: 'g' }); k.B(0, 3.25, 1, 5.8, 0.14, 1.6, w); out.places.push({ n: 'G Block Canteen', c: k.Q(0, 8), go: [k.Q(0, 13), q, 3], key: 1 });
   }
-  /* ELC: tall plain slabs either side of a dark glass slot */
-  if (B[54]) { const k = at(B[54].c, TURN); for (const [u, h, w] of [[-9, 22, 7], [5, 19, 6], [14, 14, 4]]) { k.B(u, h / 2, -6, w, h, 1, '#dfdfdb'); k.B(u, h / 2, 6, w, h, 1, '#dfdfdb'); k.B(u, h - 0.4, 0, w, 0.8, 12, '#dfdfdb'); } k.B(-2, 9, 0, 6, 18, 9, '#15191b', { k: 'g' }); }
-  /* Venture Lab: blue-gray cladding, light sloped roof and white-framed glazed entry */
-  if (B[70]) {
-    const { b, H } = B[70], e = front(b.p, [0, -1]) || B[70].E.reduce((a, q) => q.L > a.L ? q : a);
-    const k = at(e.at(e.L / 2), Math.atan2(-e.d[1], -e.d[0]));
-    const w = Math.max(8, Math.min(e.L - 1.2, 21)), h = H - 0.6;
-    // Tall glass entrance sits inside a simple white portal. No perforated screen is evidenced in the supplied view.
-    k.B(0, h / 2 + 0.18, 0.16, w - 1.35, h - 0.36, 0.12, '#16272e', { k: 'g' });
-    for (const u of [-w / 2, w / 2]) k.B(u, h / 2 + 0.18, 0.48, 0.72, h + 0.12, 0.78, '#f1f0eb');
-    k.B(0, h + 0.24, 0.48, w + 0.72, 0.72, 0.78, '#f1f0eb');
-    for (const u of [-w * 0.28, 0, w * 0.28]) k.B(u, h / 2 + 0.18, 0.27, 0.07, h - 0.36, 0.12, '#aab4b8');
-    k.B(-w * 0.29, 1.5, 0.35, 1.55, 3, 0.5, '#0e181d', { k: 'g' });
-    // The shallow sheet roof is a broad light plane over the dark blue-gray volume.
-    const depth = Math.max(16, Math.min(34, Math.max(...b.p.map((q) => q[1])) - Math.min(...b.p.map((q) => q[1]))));
-    k.B(0, H + 0.55, depth * 0.18, Math.max(w + 2, Math.min(32, e.L + 2)), 0.2, depth, '#d2d4d4', { rx: 0.09 });
-    // Low paved threshold ties the framed entrance to its approach.
-    k.B(0, 0.08, 3.1, w + 3, 0.16, 5.5, '#d6d1c7');
-    k.T('VENTURE LAB', w * 0.29, H - 1.1, 0.78, Math.min(5.2, w * 0.32), 0.52, { bg: '#34424a', fg: '#f2f2ef', wt: 700 });
-    const place = out.places.find((p) => p.n === 'Venture Lab');
-    if (place) { place.go = [k.Q(0, 15), k.Q(0, 0), 2.7]; place.key = 1; }
-  }
-  /* TSLAS: deep eaves and a shallow faceted glass entrance frontage */
-  if (B[77]) {
-    const p = B[77].b.p, c = B[77].c, H = B[77].H;
-    const roofP = p.map(([x, z]) => [c[0] + (x - c[0]) * 1.07, c[1] + (z - c[1]) * 1.09]);
-    roof(roofP, H + 0.35, '#8f3a24');
-    for (const edge of edges(roofP)) { const q = edge.at(edge.L / 2, -0.1); box(q[0], H + 0.05, q[1], edge.L, 0.6, 0.25, '#a8452b', edge.ry); }
-    const e = front(p, [0, -1]) || B[77].E.reduce((a, q) => q.L > a.L ? q : a), k = at(e.at(e.L / 2), Math.atan2(-e.d[1], -e.d[0]));
-    const w = Math.max(10, Math.min(e.L - 1.2, 28)), h = H - 1.05, panels = 5, pw = w / panels;
-    // Five shallow angled panes create the wide curved/faceted glass face shown in official TSLAS images.
-    for (let i = 0; i < panels; i++) {
-      const u = -w / 2 + (i + 0.5) * pw, bulge = 0.82 * (1 - Math.pow((u / (w / 2)), 2));
-      const angle = -0.2 * (u / (w / 2));
-      k.B(u, h / 2 + 0.35, 0.14 + bulge, pw + 0.05, h - 0.7, 0.12, '#18272c', { k: 'g', ry: angle });
-      k.B(u - pw / 2, h / 2 + 0.35, 0.23 + bulge, 0.1, h - 0.7, 0.18, '#6d2b1c', { ry: angle });
-    }
-    for (let floor = 1; floor < 3; floor++) k.B(0, floor * 3.9 + 0.35, 0.38, w + 0.12, 0.14, 0.24, '#a8452b');
-    k.B(-w * 0.34, 1.65, 0.55, 1.75, 3.3, 0.55, '#10191d', { k: 'g' });
-    k.T('tslas', w * 0.34, 2.5, 0.78, 3.2, 0.75, { bg: '#7d3025', fg: '#f5eee5', wt: 700 });
-    const place = out.places.find((q) => q.n === 'TSLAS');
-    if (place) { place.go = [k.Q(0, 16), k.Q(0, 0), 2.8]; place.key = 1; }
-  }
-  /* auditorium: thin wide roof */
-  if (B[7]) { const p = B[7].b.p, c = B[7].c, g = p.map(([x, z]) => [c[0] + (x - c[0]) * 1.08, c[1] + (z - c[1]) * 1.08]); roof(g, B[7].H + 0.3, '#a9a598'); for (const e of edges(g)) { const q = e.at(e.L / 2, -0.1); box(q[0], B[7].H + 0.02, q[1], e.L, 0.56, 0.25, '#8d8877', e.ry); } }
   function pool(p, y, c) { const g = new T.BufferGeometry(), v = p.map((q) => new T.Vector2(...q)), a = []; for (const t of T.ShapeUtils.triangulateShape(v, [])) { let [i, j, k] = t; if ((p[j][0] - p[i][0]) * (p[k][1] - p[i][1]) - (p[j][1] - p[i][1]) * (p[k][0] - p[i][0]) > 0) [j, k] = [k, j]; for (const q of [i, j, k]) a.push(p[q][0], y, p[q][1]); } g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, waterMat(c)); m.receiveShadow = true; sc.add(m); return m; }
 
   /* gates */
