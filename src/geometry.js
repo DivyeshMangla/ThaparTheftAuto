@@ -181,7 +181,15 @@ export function build() {
       if (k === 'diag') {
         jali(f, 0.6, L - 0.6, D + 3.3, split, (t) => t > 0.38 && t < 0.85); cut(0.6, L - 0.6, D + 3.3, split);
         glazing(f, 0.6, L - 0.6, D + 0.05, D + 3.2, 1.15, 0.45); cut(0.6, L - 0.6, D + 0.05, D + 3.2);
-        for (const [y0, y1] of [[0.08, 2.72], [2.88, 3.75], [3.91, 6.2], [6.36, D - 0.75]]) { glazing(f, 0.6, L - 0.6, y0, y1, 1.25, 0.5); cut(0.6, L - 0.6, y0, y1); } // four rows of deep red steel frames
+        for (const [y0, y1] of [[0.08, 2.72], [2.88, 3.75], [3.91, 6.2], [6.36, D - 0.75]]) {
+          // Keep the ground-level vestibule free of the continuous glass and mullion grid.
+          if (y0 < 1) {
+            const [u,r] = w.n === 'library' ? [50.6,4] : w.n === 'north' ? [L-17,3.4] : [L-14,4.2];
+            glazing(f, .6, u-r, y0, y1, 1.25, .5);
+            glazing(f, u+r, L-.6, y0, y1, 1.25, .5);
+          } else glazing(f, .6, L-.6, y0, y1, 1.25, .5);
+          cut(.6, L-.6, y0, y1);
+        }
       } else if (k === 'end') {
         const y0 = D + 6.2, y1 = top - 0.5, lib = w.n === 'library', cs = w.n === 'cs';
         jali(f, 0.35, L - 0.35, y0, y1, lib ? (t) => rnd() < 0.3 + 0.7 * t : (t) => (cs ? t < 0.22 : t > 0.7)); cut(0.35, L - 0.35, y0, y1);
@@ -198,6 +206,8 @@ export function build() {
         glazing(f, m0 - 2.7, m0 - 0.05, 0.05, 3.2, 0.3, 0.16); cut(m0 - 2.7, m0 - 0.05, 0.05, 3.2);
         for (let i = 0; i < 6; i++) { const b = m0 - 3.1 - i * 9.2, a = b - 8.5; if (a < 0.5) break; glazing(f, a, b, 0.05, 3.2, 1.06, 0.3); cut(a, b, 0.05, 3.2); }
       } else if (k === 'flat') {
+        cut(26.55,34.85,.03,5.9);
+        reveal('stone', f,26.55,34.85,.03,5.9,.32);
         const u0 = L * 0.62, u1 = L * 0.93;
         jali(f, u0, u1, split - 4.8, top - 1.2, () => true); cut(u0, u1, split - 4.8, top - 1.2);
         jali(f, L * 0.08, L * 0.46, split - 7.2, split, (t) => t > 0.3); cut(L * 0.08, L * 0.46, split - 7.2, split);

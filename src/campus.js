@@ -93,11 +93,11 @@ export function buildCampus(D, sc, tex, X) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, 0, (b[1] - a[1]) / L];
     for (const [q, u, v] of [[b, L, 0], [a, 0, 0], [a, 0, 1], [b, L, 0], [a, 0, 1], [b, L, 1]]) { g.pos.push(q[0], v ? y0 + H : y0, q[1]); g.nor.push(n[0], 0, n[1]); g.tan.push(...t); g.uv.push(u, v ? H : 0); g.wl.push(L, H, seed, fl); }
   };
-  const roof = (p, y, c, holes = []) => {
+  const roof = (p, y, c, holes = [], underside = false) => {
     const v = (q) => new T.Vector2(q[0], q[1]), all = p.concat(...holes), C = new T.Color(c);
     for (const t of T.ShapeUtils.triangulateShape(p.map(v), holes.map((h) => h.map(v)))) {
       let [a, b, d] = t.map((i) => all[i]); if ((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]) > 0) [b, d] = [d, b];
-      for (const q of [a, b, d]) { roofs.p.push(q[0], y, q[1]); roofs.c.push(C.r, C.g, C.b); }
+      for (const q of underside ? [a, d, b] : [a, b, d]) { roofs.p.push(q[0], y, q[1]); roofs.c.push(C.r, C.g, C.b); }
     }
   };
   const edges = (p) => p.map((a, i) => { const b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-3, d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { a, b, L, d, n: [d[1], -d[0]], ry: -Math.atan2(d[1], d[0]), at: (u, o = 0) => [a[0] + d[0] * u + d[1] * o, a[1] + d[1] * u - d[0] * o] }; });
@@ -182,7 +182,7 @@ export function buildCampus(D, sc, tex, X) {
   { const a = D.areas.find((q) => q.t === 'swimming_pool'); if (a) { pool(a.p, 0.12, '#1f7ea6'); for (const e of edges(a.p)) { const q = e.at(e.L / 2, 0.9); box(q[0], 0.09, q[1], e.L + 3.4, 0.18, 1.8, '#d9d5c8', e.ry); } solid(a.p, 1); } }
 
   /* under and around the library podium */
-  buildUndercroft({ at, out, pool, solid, rn });
+  buildUndercroft({ at, out, pool, solid, rn, roof });
   for (const [n, i, x, z] of [['Vasudha Hall', 46, -14, 0], ['Ananta Hall', 49, -10, 0], ['Ira Hall', 59, -8, 0]]) if (B[i]) { const p = B[i].b.p, xm = Math.min(...p.map((q) => q[0])); stone(n, xm + x + 6, B[i].c[1] + z, Math.PI * 1.5 + 0); }
 
   /* street lamps and benches come from the road list, in main.js, through these */

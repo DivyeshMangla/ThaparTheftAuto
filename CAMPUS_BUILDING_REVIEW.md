@@ -26,9 +26,22 @@ In the game press M and choose Kravings · Dining hall or Venture Lab · Atrium.
 | 0185, 0188 | Podium routes, cuts, parapets and stairs between blocks |
 | 0186–0187 | Identify the pale and red buildings by matching footprint, adjacent roofs and street alignment before changing any model |
 
+## Learning Laboratory walk-through
+
+[Review the four locations together](podium-review.jpg). The models use the existing project reference packs and the corrected section scale in the master report. The drone preview index above is for follow-up roof verification.
+
+| Map location | Implemented | Evidence and remaining work |
+|---|---|---|
+| Library doors, Library · Reading room, Library · Circulation | Two entrance frames, bag and book return areas, circulation desk, timber study pod, reading tables, shelves and six flights to the first landing | Library report, ground and first plans, panoramas L1–L3. Desk positions approximate. Upper galleries are scenery. West hall, enclosed offices and other floors remain unfinished. |
+| CSED, CSED side doors, CSED · Atrium | Two entrances, white seating, corridor fronts, glazed galleries, concrete stair and landing | CSED report, ground plan and C1–C3. The wings beyond the tower footprint, labs and upstairs rooms remain unfinished. |
+| LT Area, LT side doors, Lecture theatre A / B / C | Connected foyer and three raked seating banks, screens, lecterns, two stepped aisles per hall | Lecture theatres report, S1. Seat spacing, lighting and upholstery are estimates. Toilet and lift cores and upper theatres remain outside the playable model. |
+| Waterbody Cafe | Reflective two-tier cladding and a single serving hatch with equipment | Lecture theatres report S5, architects’ 2019 photo 4448-194. Position follows the plan. Hatch direction inferred. Current operation and signage unconfirmed. |
+
+Run `node tools/check-podium.mjs` after geometry changes. It checks baked data counts and samples the interior height rules for doorways, stairs and aisles. It uses stub furnishings, so also test in-game with full collision geometry. Run `node tools/bake.mjs` when the static shell changes.
+
 ## Remaining queue
 
-1. Library, CSED, lecture theatres, Waterbody Cafe and pool. Match the podium cuts and roof structure to the aerials, then verify the walking routes between them.
+1. Follow up the podium with aerial roof comparisons and the remaining interiors listed above.
 2. Main Building, Streat, gates, auditorium, bank and health centre. Verify entry sides, signage, paths and shade.
 3. B/C/D, E, F, H, TAN, Polytechnic, ELC and workshops. Check each wing separately against recent photographs. Record where a reference predates renovation.
 4. Agira, Amritam, Prithvi, Neeram, Tejas, Vyan, Vyom, Vahni, Vasudha, Ira, Ambaram, Viyat, Dhriti, Pavani, Ananta and Anantam. Check screens, courts, arrivals and walkable room transitions. Retest N and M on any shared lighting change.

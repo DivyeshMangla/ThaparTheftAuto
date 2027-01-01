@@ -1,3 +1,4 @@
+import { podiumRooms, kiosk, gate } from './podiumRooms.js';
 // Under and around the Learning Laboratory podium: pool and Waterbody Cafe, library and CSED doors, lecture pavilions, spiral stairs.
 // Positions are read off the architects' plan (0.21 m per picture dot); looks are from their photos and the official 360 tour.
 import { inside, edgeDist, DECK, DECK_POLY, VOIDS, TOWERS, POOL, PAV, HALL, KIOSK, SPIRALS, TUBES, TUBE_Y, CSED } from './geometry.js';
@@ -5,7 +6,7 @@ import { inside, edgeDist, DECK, DECK_POLY, VOIDS, TOWERS, POOL, PAV, HALL, KIOS
 const RED = '#7a2f26', CON = '#a9a498', PALE = '#d8d4ca', DARK = '#1b1c1f', STEEL = '#b9bcbc', WOOD = '#9a5a30', gl = { k: 'gr' }, clear = { k: 'gl' }, e1 = { k: 'e' }, e2 = { k: 'e2' }, s1 = { s: 1 };
 const open = (x, z, m = 0.4) => x > 1 && x < 131 && inside(DECK_POLY, x, z) && ![...VOIDS, ...TOWERS.map((t) => t.p)].some((p) => inside(p, x, z) || edgeDist(p, x, z) < m);
 
-export function buildUndercroft({ at, out, pool, solid, rn }) {
+export function buildUndercroft({ at, out, pool, solid, rn, roof }) {
   const k = at([0, 0]), place = (n, c, go) => out.places.push({ n, c, go, key: 1 }), hedge = (x, z, h) => (out.hedges ||= []).push([x, z, h]);
   const table = (x, z, a) => { // white table, oak legs, white shell chairs
     const q = at([x, z], a); q.B(0, 0.74, 0, 1.5, 0.04, 0.8, '#eceae4'); for (const i of [-1, 1]) for (const j of [-1, 1]) q.B(i * 0.64, 0.36, j * 0.32, 0.055, 0.72, 0.055, '#b98a55', { ...s1, rz: i * 0.08 });
@@ -29,19 +30,12 @@ export function buildUndercroft({ at, out, pool, solid, rn }) {
     k.B(x, 0.405, z, 0.7, 0.012, 0.7, '#8fa4a5', { ...s1, k: 'c' });
   }
 
-  /* ---------- Waterbody Cafe: a glass counter at the water's edge ---------- */
+  /* ---------- Waterbody Cafe: mirrored kiosk at the pool edge ---------- */
   {
-    const q = at(KIOSK.c, KIOSK.th), w = 13.8, d = 4.5, h = 3.1;
-    q.B(0, 0.28, 0, w + 0.2, 0.56, d + 0.2, '#8d8880', { k: 'gr' }); q.B(0, h + 0.62, 0, w + 0.5, 0.26, d + 0.7, '#2b2d30'); q.B(0, h + 0.47, 0, w, 0.06, d, '#e9e6de');
-    for (const s of [-1, 1]) { // glass towards the water, open counter towards the tables
-      for (let i = 0; i <= 9; i++) q.B(-w / 2 + (i * w) / 9, h / 2 + 0.5, (s * d) / 2, 0.07, h, 0.1, '#3a3d40'); if (s < 0) q.B(0, h / 2 + 0.5, (s * d) / 2, w, h, 0.04, '#a9bbc0', clear);
-      q.B((s * w) / 2, h / 2 + 0.5, 0, 0.05, h, d, '#a9bbc0', clear); q.B(0, 3.05, s * (d / 2 + 0.1), w, 0.62, 0.1, '#1f2326'); q.T('WATERBODY CAFE', 0, 3.05, s * (d / 2 + 0.16), 6.4, 0.6, { ry: s > 0 ? 0 : Math.PI, glow: 0.8 });
-    }
-    q.B(0, 0.85, d / 2 - 0.25, w - 0.6, 0.62, 0.55, '#e8e5de'); q.B(0, 1.19, d / 2 - 0.2, w - 0.4, 0.06, 0.75, '#c9c5bb', { k: 'gr' }); q.B(0, 1.75, -0.7, w - 2, 1.3, 0.06, WOOD); for (let i = 0; i < 5; i++) { q.B(-5 + i * 2.5, 2.55, -0.62, 2.2, 0.62, 0.05, ['#d8a13a', '#e7e2d6', '#a7432f', '#e7e2d6', '#3e6b52'][i], e2); q.C(-5 + i * 2.5, 2.7, 1.3, 0.13, 0.2, '#f1ede2', e1); }
-    for (let i = 0; i < 26; i++) q.B(-5.6 + i * 0.45, 1.35 + (i % 2) * 0.5, -0.5, 0.16, 0.24, 0.16, ['#c9402f', '#e0b43c', '#4a7a55', '#efeae0', '#7a4a2a'][i % 5], s1); q.B(-4.4, 1.42, d / 2 - 0.3, 0.9, 0.42, 0.5, '#3a3d40'); q.B(3.6, 1.4, d / 2 - 0.3, 1.5, 0.4, 0.5, '#a9bbc0', clear);
-    q.B(0, 0.14, d / 2 + 0.75, w, 0.28, 0.5, '#8d8880', { k: 'gr' }); q.S(0, 0.2, w + 0.2, d + 1.6, 3);
+    const q = at(KIOSK.c, KIOSK.th);
+    kiosk(q);
     for (const [u, v] of [[-5.4, 6.2], [-1.9, 6.4], [1.8, 6.1], [-7.4, 9], [-3.6, 9.3], [8.8, 3.2], [9.6, 6.2], [-9.6, 5.4]]) { const p = q.Q(u, v); if (open(p[0], p[1], 1)) table(p[0], p[1], KIOSK.th + (rn() - 0.5) * 0.5); }
-    place('Waterbody Cafe', q.Q(0, 5), [q.Q(1.2, 11.2), q.Q(-1, 0), 2]); place('Waterbody pool', [124, 66], [[129.4, 74.5], [108, 60], 1.4]);
+    place('Waterbody Cafe', q.Q(0, 5), [q.Q(7.6, -7.5), q.Q(3.5, -2.3), 2]); place('Waterbody pool', [124, 66], [[129.4, 74.5], [108, 60], 1.4]);
   }
   /* planting beds between the cafe and the library, from the plan */
   for (const [x, z, r] of [[109.4, 87.4, 2.2], [118, 90.6, 2.1]]) { for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, q = at([x + Math.cos(a) * r, z + Math.sin(a) * r], a + Math.PI / 2); q.B(0, 0.2, 0, r * 0.4, 0.4, 0.2, '#8d8880', { k: 'gr' }); } k.C(x, 0.3, z, r, 0.1, '#4a3a2c'); for (let i = 0; i < 6; i++) hedge(x + Math.cos(i * 1.05) * r * 0.6, z + Math.sin(i * 1.05) * r * 0.6, 0.62); solid(Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.628) * r, z + Math.sin(i * 0.628) * r]), 1); }
@@ -52,13 +46,10 @@ export function buildUndercroft({ at, out, pool, solid, rn }) {
     let u = 1; for (const [g0, g1] of [...gaps, [L - 1, L]]) { const n = g0 - u; if (n > 1) { q.B(u + n / 2, 0.08, o, n, 0.16, w, '#4b3d2e'); for (const v of [-1, 1]) q.B(u + n / 2, 0.11, o + (v * w) / 2, n, 0.22, 0.12, '#8d8880'); q.S(u + n / 2, o, n, w, 0.7); for (let i = 0.6; i < n - 0.3; i += 0.7) { const p = q.Q(u + i, o + (rn() - 0.5) * 0.5); hedge(p[0], p[1], 0.75 + rn() * 0.7); } } u = g1; }
     return q;
   };
-  /* a run of glass doors: pairs of leaves with tall handles; col = frame colour */
-  const doors = (q, u, v, n, w, h, col, s = 1) => { for (let i = 0; i < n; i++) { const x = u + (i - (n - 1) / 2) * w; for (const e of [-1, 1]) { q.B(x + (e * w) / 4, h / 2, v, w / 2 - 0.05, h, 0.05, '#10171a', gl); q.B(x + e * (w / 2 - 0.045), h / 2, v + s * 0.03, 0.09, h, 0.13, col); q.B(x + e * 0.045, h / 2, v + s * 0.03, 0.07, h, 0.12, col); q.C(x + e * 0.13, 1.15, v + s * 0.13, 0.018, 1.1, '#c9cccc', s1); } for (const y of [0.09, h - 0.05]) q.B(x, y, v + s * 0.03, w, y < 1 ? 0.18 : 0.1, 0.13, col); } };
-
   /* ---------- library: red steel doors in the long slanted wall ---------- */
   {
     const t = TOWERS[2].p, L = Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]), D = 50.6, q = strip(t[0], t[1], -1.75, [[D - 4.2, D + 4.2]]), V = -0.12;
-    doors(q, D, V, 3, 2.5, 2.62, RED, -1); q.B(D, 2.78, V - 0.1, 8.1, 0.22, 0.5, RED); for (const s of [-1, 1]) q.B(D + s * 4, 1.4, V - 0.1, 0.24, 2.8, 0.5, RED);
+    q.B(D, 2.78, V - 0.1, 8.1, 0.22, 0.5, RED); for (const s of [-1, 1]) q.B(D + s * 4, 1.4, V - 0.1, 0.24, 2.8, 0.5, RED);
     q.B(D, 0.05, V - 1.3, 7, 0.03, 1.8, '#3a3b3c'); for (const [u, w] of [[D + 0.55, 'ENTRY'], [D + 3.05, 'EXIT']]) q.T(w, u, 1.62, V - 0.07, 0.42, 0.42, { ry: Math.PI, sz: 0.3, draw: (g, W, H) => { g.fillStyle = '#c3211f'; g.beginPath(); [[0.3, 0.04], [0.86, 0.12], [0.98, 0.6], [0.56, 0.98], [0.04, 0.7]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a * W, b * H)); g.fill(); } });
     q.T('LIBRARY', D, 3.28, V - 0.45, 3.6, 0.62, { ry: Math.PI, glow: 0.5 }); { const p = at(q.Q(D - 3.1, V - 1.9), q.th + 0.35); for (const s of [-1, 1]) p.B(s * 0.28, 0.75, 0, 0.04, 1.55, 0.04, '#8a6a45', { ...s1, rz: s * 0.1 }); p.B(0, 1.1, -0.05, 0.62, 0.85, 0.03, '#efece2', { rx: 0.12 }); }
     /* bag racks beside the doors */
@@ -67,26 +58,16 @@ export function buildUndercroft({ at, out, pool, solid, rn }) {
     place('Library doors', q.Q(D, -5), [q.Q(D - 3, -13), q.Q(D + 0.8, 0), 1.9]); place('Library bag area', q.Q(D + 7, -5), [q.Q(D + 11.5, -8.6), q.Q(D + 4.5, -1), 1.3]); void L;
   }
 
-  /* a tall glass front: door leaves below, fixed panes above; col = frame colour */
-  const front = (q, w, h, n, V, pane, seeThrough) => {
-    if (seeThrough) { for (let i = 0; i < n * 2; i++) { const x = -w / 2 + ((i + 0.5) * w) / n / 2, e = i % 2 ? -1 : 1, lw = w / n / 2; for (const s of [-1, 1]) q.B(x + s * (lw / 2 - 0.045), 1.2, V, 0.08, 2.4, 0.08, STEEL); for (const y of [0.09, 2.38]) q.B(x, y, V, lw, y < 1 ? 0.16 : 0.1, 0.08, STEEL); for (const s of [-1, 1]) q.C(x + e * (lw / 2 - 0.13), 1.15, V + s * 0.1, 0.018, 0.9, '#d5d7d7', s1); } q.B(0, h / 2, V, w, h, 0.02, '#4d5a5c', clear); } else doors(q, 0, V, n, w / n, 2.6, STEEL);
-    const m = seeThrough ? 2.42 : 2.62; q.B(0, m + 0.12, V + 0.05, w, 0.24, 0.24, STEEL); if (pane) q.B(0, (m + h) / 2 + 0.12, V, w, h - m - 0.24, 0.05, '#10171a', gl); for (let i = 0; i <= n * 2; i++) q.B(-w / 2 + (i * w) / n / 2, (m + h) / 2 + 0.1, V + 0.04, 0.07, h - m - 0.2, 0.13, STEEL); q.B(0, h - 0.05, V + 0.05, w, 0.12, 0.2, STEEL);
-  };
-  /* ---------- CSED: silver glass doors in the red wall facing the pool, with the hall behind them (360 tour) ---------- */
+  podiumRooms({k,at,out,place,table,roof});
   {
-    const q = at(CSED.c, CSED.th), D = 9, u0 = -8, u1 = 5.5, H = 8, um = (u0 + u1) / 2, W = u1 - u0; front(q, CSED.w, CSED.h, 4, -0.25, false, true);
-    q.B(um, 0.05, -0.42 - D / 2, W, 0.06, D, '#a59f93', { k: 'pl' }); q.B(um, H, -0.42 - D / 2, W, 0.1, D, '#b7b2a6', { k: 'pl' }); q.B(um, H / 2, -0.42 - D, W, H, 0.12, '#c9c5b9', { k: 'pl' }); q.B(u1, H / 2, -0.42 - D / 2, 0.12, H, D, '#d9d6cc', { k: 'pl' });
-    for (let i = 0; i < 12; i++) { const v = -0.8 - i * 0.74; q.B(u0, H / 2, v, 0.08, H, 0.72, ['#8a4a2a', '#93502e', '#7f4426'][i % 3]); q.B(u0 + 0.1, H / 2, v + 0.37, 0.2, H, 0.07, '#6d3a21'); } q.B(u0 + 0.12, 3, -0.42 - D / 2, 0.3, 0.5, D, CON, { k: 'pl' }); for (const s of [-1, 1]) { const a = s < 0 ? u0 : CSED.w / 2, b = s < 0 ? -CSED.w / 2 : u1; q.B((a + b) / 2, H / 2, -0.5, b - a, H, 0.1, CON, { k: 'pl' }); }
-    { const n = 20; for (let i = 0; i < n; i++) q.B(-2.4 + i * 0.32, 0.14 + i * 0.165, -7.9, 0.34, 0.3, 1.8, '#c4c0b5', { k: 'pl' }); for (let i = 0; i <= n; i++) q.B(-2.4 + i * 0.32, 0.85 + i * 0.165, -6.98, 0.03, 0.95, 0.03, '#eceae4', s1); } // concrete stair
-    for (const [u, v] of [[-2.6, -3.2], [0.6, -4.6], [3.7, -2.9], [4.3, -5.4]]) { const p = q.Q(u, v); table(p[0], p[1], CSED.th + (rn() - 0.5) * 0.6); }
-    for (const v of [-2.6, -5.4]) q.B(um, H - 0.35, v, 5, 0.06, 0.1, '#fff6e6', e1); q.B(0, 0.05, 1.2, 5.4, 0.03, 1.7, '#3a3b3c');
+    const q = at(CSED.c, CSED.th);
     place('CSED', q.Q(0, 3), [q.Q(2.6, 10), q.Q(0.3, 0), 2.6]);
-    const a = TOWERS[0].p[4], n = at(a, Math.atan2(22.7, 57.6)); strip(a, TOWERS[0].p[3], 1.75, [[13, 21]]); doors(n, 17, 0.12, 3, 2.2, 2.62, RED); n.B(17, 2.78, 0.22, 7, 0.22, 0.5, RED); n.B(17, 0.05, 1.4, 6, 0.03, 1.8, '#3a3b3c'); place('CSED side doors', n.Q(17, 5), [n.Q(20, 6.2), n.Q(16.8, 0), 2]);
+    const a = TOWERS[0].p[4], n = at(a, Math.atan2(22.7, 57.6)); strip(a, TOWERS[0].p[3], 1.75, [[13, 21]]); gate(n,17,.12,6.8,RED); n.B(17, 2.78, 0.22, 7, 0.22, 0.5, RED); n.B(17, 0.05, 1.4, 6, 0.03, 1.8, '#3a3b3c'); place('CSED side doors', n.Q(17, 5), [n.Q(17, 3.2), n.Q(16.8, 0), 2]);
   }
   /* ---------- lecture theatre block: silver doors between the two big theatres, red doors on the slanted side ---------- */
   {
-    const q = at([30.7, 50.8], Math.PI), V = 0.14; front(q, 8.3, 5.9, 4, V, true, false); for (const s of [-1, 1]) q.B(s * 4.5, 2.95, V + 0.2, 0.7, 5.9, 0.7, CON, { k: 'pl' }); q.B(0, 0.05, 1.5, 7, 0.03, 1.9, '#3a3b3c'); place('LT Area', q.Q(0, 4), [q.Q(-3.4, 9.2), q.Q(0.5, 0), 3]);
-    const t = TOWERS[1].p, d = 14, r = strip(t[3], t[2], 1.75, [[d - 4.6, d + 4.6]]); doors(r, d, 0.12, 4, 2.1, 2.62, RED); r.B(d, 2.78, 0.22, 8.8, 0.22, 0.5, RED); r.B(d, 0.05, 1.4, 7, 0.03, 1.8, '#3a3b3c'); place('LT side doors', r.Q(d, 5), [r.Q(d + 6, 9), r.Q(d, 0), 2.4]);
+    const q = at([30.7, 50.8], Math.PI), V = 0.14; for (const s of [-1, 1]) q.B(s * 4.5, 2.95, V + 0.2, 0.7, 5.9, 0.7, CON, { k: 'pl' }); q.B(0, 0.05, 1.5, 7, 0.03, 1.9, '#3a3b3c'); place('LT Area', q.Q(0, 4), [q.Q(-3.4, 9.2), q.Q(0.5, 0), 3]);
+    const t = TOWERS[1].p, d = 14, r = strip(t[3], t[2], 1.75, [[d - 4.6, d + 4.6]]); gate(r,d,.12,8.4,RED); r.B(d, 2.78, 0.22, 8.8, 0.22, 0.5, RED); r.B(d, 0.05, 1.4, 7, 0.03, 1.8, '#3a3b3c'); place('LT side doors', r.Q(d, 5), [r.Q(d + 6, 9), r.Q(d, 0), 2.4]);
   }
   /* ---------- stone benches in the open space below the big steps ---------- */
   const bench = (x, z, a, L = 2.4) => { const q = at([x, z], a); q.B(0, 0.2, 0, L - 0.16, 0.4, 0.42, '#6b665c', { k: 'pl' }); q.B(0, 0.44, 0, L, 0.1, 0.52, '#7d776b', { k: 'gr' }); q.S(0, 0, L, 0.52, 0.8); };
