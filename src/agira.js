@@ -1,3 +1,4 @@
+import { foyer } from './residenceDetails.js';
 // Agira Hall (Hostel A), from a July 2025 photo with GPS, a resident's tour video, the satellite roof and photos of its twin buildings.
 // Sizes come from matching the photo to the map outline (about 5 px off in 1600). The west, north and outer east walls are partly guessed.
 import * as T from 'three';
@@ -121,6 +122,8 @@ function buildAgira(api, K, V) {
   for (let i = 0; i < 6; i++) k.B(0.5 + i * 2.7, 6.68, -9.75, 0.42, 0.9, 12.3, CR, bb); for (let i = 0; i < 6; i++) k.B(W / 2, 6.68, -4.1 - i * 2.3, W - 0.4, 0.9, 0.42, CR, bb);
   for (const s of [0, 1]) { const x = s ? W - 0.2 : 0.2, d = s ? -1 : 1; k.B(x, 3.7, -9.7, 0.1, 6.9, 12.3, CR, bb); for (const v of [-6.4, -11]) k.B(x + d * 0.35, 3.7, v, 0.6, 6.9, 0.9, CR, bb); k.B(x + d * 0.2, 4, -9.7, 0.4, 0.8, 12.2, CR, bb); k.B(x + d * 0.12, FL + 1.15, -8.7, 0.06, 2.3, 1.9, '#aebdc2', { k: 'gl' }); for (const v of [-9.65, -8.7, -7.75]) k.B(x + d * 0.14, FL + 1.15, v, 0.08, 2.3, 0.07, WHITE); k.B(x + d * 0.14, FL + 2.3, -8.7, 0.08, 0.08, 1.97, WHITE); }
   for (const v of [-6.4, -9.9, -13.2]) { k.B(W / 2, 5.75, v, 5.2, 0.07, 0.1, '#fff4df', { k: 'e' }); for (const s of [-2.4, 2.4]) k.B(W / 2 + s, 6.3, v, 0.015, 1.1, 0.015, '#8a8a86', s1); }
+  foyer(k,FL,V.name,V.scr||'#723635');
+  out.places.push({n:V.name+' · Lobby',c:[-461.38,376.52],go:[[-461.38,376.52],[-466,371],1.87],y:FL,key:1});
   const b0 = at([-470, 365.9]), RB = [[0.9, 6.85], [7.65, 13.6]];
   k.B(W / 2, 3.95, -15.85, W - 0.2, 0.9, 0.3, CR, pl); k.B(W / 2, (6.2 + HE) / 2, -15.8, W, HE - 6.2, 0.3, CREAM, pl); for (const [u, w] of [[0.45, 0.9], [W - 0.45, 0.9], [7.25, 0.8]]) k.B(u, HE / 2, -16.05, w, HE, 0.7, GREY, pl); k.B(W / 2, HE - 0.15, -16.05, W, 1.1, 0.7, GREY, pl);
   for (const [q, r] of RB) { const e = (r - q) / 6, op = q > 7; for (const [y0, y1, a0] of [[FL, 3.5, op ? q + 2 * e : q], [4.4, 6.2, q]]) { k.B((a0 + r) / 2, (y0 + y1) / 2, -15.9, r - a0, y1 - y0, 0.05, '#aebdc2', { k: 'gl' }); for (let i = 0; i <= 6; i++) if (q + i * e > a0 - 0.01 || i === 0) k.B(q + i * e, (y0 + y1) / 2, -15.85, 0.07, y1 - y0, 0.08, WHITE); for (const y of [y0, y1]) k.B((a0 + r) / 2, y, -15.85, r - a0, 0.07, 0.08, WHITE); } k.B((q + r) / 2, 2.75, -15.85, r - q, 0.07, 0.08, WHITE); louvre(k, q + 2.3, r - 2.3, 7.4, 11.8, -16); }

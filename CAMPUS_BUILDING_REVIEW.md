@@ -65,12 +65,25 @@ See the [eight game views](reviews/central-review.jpg). Press M to jump to the n
 
 To check routes, collision boundaries and stair heights in the loaded Vite game, run `(await import('/tools/check-blocks.mjs')).checkBlocks(window.__s)` in the browser console.
 
+## Park, events, residences, sports and TAN
+
+The M menu contains the new views. The images below are captures of the playable map.
+
+| Views | Changes | Evidence and limits |
+|---|---|---|
+| [Nirvana, FETE, OAT and COS](reviews/venues.jpg) | Granite terrace details, circular garden edging, east walk with flags and mesh, pink stage fins, red steps, inset lights and five shops between the fixed stair arches | Local park reconstruction, sports report July 2026, COS plans and 2023 stage view. Shop order and fixture positions estimated. Festival tents and stages are temporary and omitted. |
+| [Residence approaches and lobbies](reviews/residences.jpg) | Agira, Neeram, Vyom, Vahni, Dhriti and Pavani use the shared lobby. Amritam, Prithvi and Vyan have reception furniture and boards. Tejas, Ira, Ambaram and Viyat have new arrivals. Vasudha has garden shelters and signs at G and E. Ananta and Anantam have arrival, lift and stair details. | Hall reports, tours and 2024 aerials. Common furniture, forecourt positions and section heights are approximate. Tejas garden steps rise from the terrain. No additional bedrooms or upper floors opened in this pass. |
+| [Sports grounds](reviews/sport-review.jpg) | Indoor badminton hall, basketball, volleyball, four synthetic and four old concrete courts, pool, football, track and cricket. | Local sports report with 2024 aerial measurements and 2023 to 2026 photos. Props, field surfaces and the hall entrance use inferred dimensions. The swimming pool is a visual feature. |
+| [TAN ground floor](reviews/tan.jpg) | Walkable lobby, central corridor, two 91-seat rooms, two 120-seat rooms and two 72-seat tutorials. | Ground plan and 2013 room photos. Adapted to the existing shell. Row spacing, finishes and room names estimated. Upper auditorium, service rooms, lifts, stair access and other entrances still need work. |
+
+In the loaded Vite page from the default starting position run `(await import('/tools/check-tour.mjs')).checkTour(window.__s)` to check ground routes and map destinations. Also run `node tools/check-hostels.mjs` after lift or stair changes.
+
 ## Remaining queue
 
 1. Follow up the podium with aerial roof comparisons and the remaining interiors listed above.
 2. Confirm the current auditorium stage and use of the older gate booths. Check the remaining gates.
-3. TAN, Polytechnic, ELC and workshops. Check each wing separately against recent photographs. Record where a reference predates renovation.
-4. Agira, Amritam, Prithvi, Neeram, Tejas, Vyan, Vyom, Vahni, Vasudha, Ira, Ambaram, Viyat, Dhriti, Pavani, Ananta and Anantam. Check screens, courts, arrivals and walkable room transitions. Retest N and M on any shared lighting change.
-5. COS, OAT, Nirvana, FETE, sports areas, guest houses, housing, minor structures, perimeter and route seams.
+3. Polytechnic, ELC and workshops. Follow up the TAN upper floors. Check each wing separately against recent photographs. Record where a reference predates renovation.
+4. Verify hostel interiors, furniture layouts and upper floors against additional sources. Retest N and M on any shared lighting change.
+5. Guest houses, housing, minor structures, perimeter and route seams. Check the sports perimeter and COS shop interiors against further photographs.
 
 For every entry retain an approach shot, an oblique or roof view, reachable interior shots, evidence date and confidence, and a list of inaccessible areas. Check shadow stability, ground contact, stair heights, ramps, doorway width and collision from both directions. Leave vehicles out of the scope.

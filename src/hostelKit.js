@@ -290,6 +290,7 @@ function common(b,f,k,n,roof){
   if(!roof){
     for(let i=0;i<11;i++)for(let j=0;j<2;j++){
       const h=height*(j?22-i:i+1)/22;
+      box(x+(i+(j?.96:.04))*3.4/11,h+.002,z+.6+j*1.2,.032,.007,1.11,n?0x63564c:0x754c39);
       box(x+(i+.5)*3.4/11,h-.085,z+.6+j*1.2,3.4/11+.005,.17,1.2,0xbcb5aa);
     }
     box(x+4.075,height/2-.09,z+1.2,1.35,.18,2.4,0xc2b7aa);
@@ -320,6 +321,11 @@ function common(b,f,k,n,roof){
     lift(0,2.78,0,2,.16,2,steel);
     lift(0,2.67,0,.85,.06,.75,light,false,2);
     lift(0,1.45,-.91,1.74,2.48,.05,steel);
+    // Satin back panels and handrail, inset threshold and twin sill tracks.
+    for(const dx of [-.55,0,.55])lift(dx,1.44,-.873,.531,2.31,.019,n?0x8d9898:0x98938c);
+    lift(0,1.05,-.77,1.68,.057,.065,steel);
+    for(const s of [-1,1])lift(.71*s,1.05,-.824,.06,.063,.11,ink);
+    for(const dz of [.9,.978])lift(0,.008,dz,1.51,.014,.03,ink);
     lift(0,2.53,1.057,.39,.158,.04,ink);
     lift(0,2.53,1.081,.16,.039,.017,light,false,2);
     for(const s of [-1,1]){

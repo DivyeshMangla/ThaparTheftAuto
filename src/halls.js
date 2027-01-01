@@ -1,3 +1,4 @@
+import { reception, noticeboard } from './residenceDetails.js';
 import {garden} from './anantaGarden.js';
 // Vyan Hall (H), Ananta Hall (N) and H Block.
 // Outlines come from the map, roofs and wing positions from the November 2024 satellite picture, fronts from the hostel directory, loc8tiet and the 2023 tour.
@@ -62,6 +63,14 @@ export function buildHalls(api, K) {
       for (const s of [-1, 1]) { k.B(5.25 + s * 1.35, 1.2, -2.2, 0.05, 1.8, 0.85, '#aebdc2', { k: 'gl' }); k.B(5.25 + s * 1.35, 1.2, -1.8, 0.07, 1.8, 0.07, FR); }
       k.B(L / 2, 0.15, 0.6, L, 0.3, 15, '#6a6d6c', { k: 'tm' }); k.B(L / 2, 0.08, 5.4 + 2.9, L - 1, 0.16, 0.5, '#55595a', { k: 'tm' }); put('floors', [{ p: [k.Q(0.4, -8.8), k.Q(L - 0.4, -8.8), k.Q(L - 0.4, 8.1), k.Q(0.4, 8.1)], h: 0.3 }]);
       k.B(L / 2, 1.65, -8.8, L, 3, 0.1, '#e9e2cf'); for (const s of [0.1, L - 0.1]) k.B(s, 1.65, -5.4, 0.1, 3, 6.8, '#ece7da'); k.B(L / 2, 3, -5.4, L, 0.1, 7, '#f1efe8'); for (let i = 0; i < 6; i++) k.B(2 + (i % 3) * 3.3, 2.93, -4 - Math.floor(i / 3) * 3, 1.2, 0.05, 0.14, '#fff4df', { k: 'e' }); k.B(2.5, 0.85, -7.6, 3, 1.1, 0.8, '#7a4a30'); k.S(2.5, -7.6, 3, 0.8, 1); for (const u of [5.5, 8]) { k.B(u, 1.35, -8.7, 1, 2.1, 0.08, '#5a3222'); }
+      k.B(L/2,.14,-7.94,L,.3,1.75,'#6a6d6c',{k:'tm'});
+      noticeboard(k,2.4,2.18,-8.56,'#435e46');
+      reception(k,2.5,1.4,-7.6,'Vyan Hall','#853e34');
+      for(const u of [5.5,8]){
+        k.B(u,1.96,-8.64,.66,.58,.04,'#394448',gl);
+        k.C(u+.34,1.39,-8.58,.026,.31,'#c7b385');
+      }
+      out.places.push({n:'Vyan Hall · Lobby',c:k.Q(5.25,-3),go:[k.Q(5.25,-3),k.Q(3,-7.6),1.82],y:.3,key:1});
       for (const [u0, u1] of [[0, 4.2], [6.3, L]]) k.S((u0 + u1) / 2, -1.8, u1 - u0, 0.3, 3); k.S(0.1, -5, 0.3, 8, 3); k.S(L - 0.1, -5, 0.3, 8, 3); k.S(L / 2, -8.9, L, 0.3, 3);
       k.B(L / 2, 3.1, 4, L + 0.8, 0.14, 8.2, '#eceae3'); k.B(L / 2, 3.7, 8.1, L + 1.2, 1.4, 0.35, BRICK, pl); for (const s of [-0.5, L + 0.5]) k.B(s, 3.7, 4, 0.35, 1.4, 8.3, BRICK, pl); out.roof([k.Q(-0.5, 0), k.Q(L + 0.5, 0), k.Q(L + 0.5, 8), k.Q(-0.5, 8)], 4.3, '#bcb6a9');
       for (const u of [0.3, L - 0.3]) for (const v of [3.4, 7.7]) { k.B(u, 1.5, v, 0.5, 3, 0.5, WH, pl); k.S(u, v, 0.5, 0.5, 3); } for (const u of [3, 7.7]) for (const v of [1.5, 5.5]) k.B(u, 3, v, 0.35, 0.04, 0.35, '#fff4df', { k: 'e' });
@@ -93,6 +102,23 @@ export function buildHalls(api, K) {
       const k = at([-145.3, 80], HP); k.B(0, 0.015, 0, 18, 0.03, 8.4, '#a9665c', { k: 'ts' }); k.B(0, 0.025, 0, 1.5, 0.03, 8.4, '#c9cbc4', { k: 'tm' }); for (let i = 0; i < 8; i++) K.pot(k, (i < 4 ? -8.4 : 8.4) + rn() * 0.5, -3 + (i % 4) * 2, 0, 1.2, '#b0402c'); for (const u of [-11.5, -15, 11.5, 16]) { const q = k.Q(u, -2); K.ball(q[0], 0.7, q[1], 0.9, 0.8); }
       const w = at([-156.2, 64], HP), L = 62; w.B(L / 2, 0.95, 0, L, 1.9, 0.24, '#a3a29e', pl); w.S(L / 2, 0, L, 0.4, 2); for (let i = 0; i <= 15; i++) w.B((i * L) / 15, 1.1, 0, 0.42, 2.25, 0.42, '#aeada8', pl); for (const y of [2.1, 2.3, 2.5]) w.B(L / 2, y, 0, L, 0.02, 0.02, '#6f7274', s1); for (let i = 0; i < 9; i++) { const q = w.Q(3 + i * 7 + rn() * 2, -1); K.ball(q[0], 0.6, q[1], 0.8 + rn() * 0.4, 0.7); }
       for (const u of [30, 31.1, 32.2]) { w.B(u, 0.5, -1.1, 0.75, 1, 0.75, '#2358a8'); w.B(u, 1.03, -1.1, 0.82, 0.08, 0.82, '#2f6cc4'); }
+      for(const s of [-1,1]){
+        k.B(s*.9,.036,0,.076,.015,8.38,'#736662',{k:'gr'});
+        for(const a of [1.5,5.97]){
+          k.C(s*a,.398,3.83,.078,.79,'#343b3d');
+          k.C(s*a,.82,3.83,.076,.11,'#ffebc0',{k:'e'});
+          k.C(s*a,.889,3.83,.093,.033,'#333433');
+          k.S(s*a,3.83,.16,.16,.91);
+        }
+        for(let i=0;i<6;i++)k.B(s*4.5,.035,-3.94+i*1.53,7.18,.013,.024,'#814538');
+      }
+      for(const u of [30,31.1,32.2]){
+        w.B(u,.65,-1.49,.48,.28,.032,'#dce5e2');
+        w.B(u,1.117,-1.1,.32,.09,.088,'#20282b');
+        for(const s of [-1,1])w.C(u+s*.322,.113,-.8,.108,.069,'#242629',{rz:HP});
+        w.S(u,-1.1,.76,.76,1.1);
+      }
+      out.places.push({n:'Ananta · West walk',c:[-153,80],go:[[-153,80],[-140,80],1.79],key:1});
       const n = at([-146, 101.5], HP); n.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); n.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); n.T('Ananta Hall', 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); n.S(0, 0, 3.6, 0.6, 2); put('keep', [rect(-149.4, -141, 71, 89)]); }
     put('keep', [O]); out.places.push({ n: 'Ananta Hall (N)', c: [-146, 80], go: [[-153, 86], [-141, 79], 5], key: 1 }, { n: 'Ananta Hall courtyard', c: [-108, 79], go: [[-124.5, 80.5], [-96, 84], 8.3], key: 1 }, { n: '', p: O, c: [-108.6, 80] });
   }

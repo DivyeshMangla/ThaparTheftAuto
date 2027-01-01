@@ -1,3 +1,6 @@
+import { exteriorPass } from './exteriors.js';
+import { sports } from './sports.js';
+import { arrivals } from './residenceDetails.js';
 import { directorate, bank, health, approach } from './centralDetails.js';
 // Five places built by hand from photos and satellite pictures: main building, main gate, G Block, library entrance, Kravings.
 // Sizes were worked out from the photos (known camera spot and lens) and checked against the satellite picture. Photos are never used as textures.
@@ -263,9 +266,12 @@ export function buildLandmarks(api) {
   bank(api, K);
   health(api, K);
   approach(api);
+  exteriorPass(api,K);
+  arrivals(api,K);
   buildTwins(api, K);
   buildCentral(api, K); buildAcademic(api, K); buildBlocks(api, K); buildHalls(api, K); buildCourts(api, K);
   buildOAT(api, K);
+  sports(api,K);
   buildTAN(api, K);
   buildCOS(api, K);
   for (const h of out.lowHedges || []) K.hedge(...h); // Nirvana's round garden

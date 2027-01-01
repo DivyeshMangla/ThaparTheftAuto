@@ -39,6 +39,12 @@ export function buildOAT(api, K) {
   floor([w1, [-620.5, 31.2], [-619.5, 32.5], [-625.5, 28.5], [-625.5, 25.1]], TOP); floor([[-620.5, 31.2], P(84.6, 116), [-606.5, 45.5], [-619.5, 32.5]], TOP); floor([P(84.6, 116), arc[1], P(88.2, 104), [-601.6, 45.6], [-606.5, 45.5]], TOP); floor([arc[1], arc[2], P(88.2, 97), P(88.2, 104)], TOP); floor([arc[2], arc[3], [-576, 47.7], P(88.2, 97)], TOP); floor([arc[3], [-575.9, 44.2], [-576, 47.7]], TOP); floor([[-576, 44.2], [-571.4, 44.2], [-571.4, 47.7], [-576, 47.7]], TOP);
   rail(w0, w1, TOP); rail([-638, 0.8], w0, TOP); rail([-571.5, 47.6], P(88.2, 97), TOP); rail(P(88.2, 97), P(88.2, 104), TOP); rail(P(88.2, 104), [-601.6, 45.6], TOP);
 
+  // Round recessed fixtures on the paved walk, following the curved seating.
+  for(let i=0;i<9;i++){
+    const q=at(P(85.34,98+i*2.1));
+    q.C(0,TOP+.008,0,.145,.023,'#4a4641');
+    q.C(0,TOP+.023,0,.103,.015,'#fff1cd',{k:'e'});
+  }
   /* upper tier: two blocks of seven rows, with stepped side walls */
   for (const [a, b, n] of [[[-638, 0.8], [-625.9, 24.4], 6], [[-619.5, 32.5], [-606.5, 45.5], 7]]) {
     const { k, L } = line(a, b); for (let j = 0; j < n; j++) { const h = TOP + (j + 1) * RISE, v = (j + 0.5) * RUN; for (let u = 0; u < 6; u++) k.B(((u + 0.5) * L) / 6, h / 2, v, L / 6 + 0.01, h, RUN + 0.02, STONE, st); floor([k.Q(0.3, v - RUN / 2), k.Q(L - 0.3, v - RUN / 2), k.Q(L - 0.3, v + RUN / 2), k.Q(0.3, v + RUN / 2)], h); for (const u of [0.12, L - 0.12]) { k.B(u, (h + 0.75) / 2, v, 0.26, h + 0.75, RUN + 0.02, CREAM, pl); k.B(u, h + 0.79, v, 0.34, 0.09, RUN + 0.04, COPE); } }
@@ -54,9 +60,16 @@ export function buildOAT(api, K) {
   { floor([[-597, 4], P(R0, 90), P(R0, 100), P(R0, 110), P(R0, 120)], 0.25); floor([[-605, 2], P(R0, 119), P(R0, 130), P(R0, 144.8), [-619.6, -11.2], g.Q(-W, 0)], 0.25); floor([[-585, 8], P(R0, 101), P(R0, 90), [-575.9, 9], g.Q(W, 0)], 0.25); }
   for (let i = 0; i < N; i++) { const a = g.Q(front[i], fr(front[i])), b = g.Q(front[i + 1], fr(front[i + 1])), { k, L } = line(a, b); k.B(L / 2, 0.62, 0.03, L + 0.03, 0.75, 0.08, '#4b3a34'); k.B(L / 2, SH - 0.02, 0.02, L + 0.04, 0.09, 0.22, COPE); }
   g.B(-1, SH + 0.012, 8.5, 8, 0.024, 6, '#b98d78', st); // the reddish patch in the middle
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = SH - (i + 1) * 0.16, v = fr(17.5) + 0.2 + i * 0.42; g.B(s * 17.5, h / 2, v, 5, h, 0.44, i % 2 ? PALE : STONE, st); g.B(s * 17.5, h, v + 0.2, 5, 0.03, 0.06, COPE); floor([g.Q(s * 17.5 - 2.5, v - 0.42), g.Q(s * 17.5 + 2.5, v - 0.42), g.Q(s * 17.5 + 2.5, v + 0.22), g.Q(s * 17.5 - 2.5, v + 0.22)], h); }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = SH - (i + 1) * 0.16, v = fr(17.5) + 0.2 + i * 0.42; g.B(s * 17.5, h / 2, v, 5, h, 0.44, i % 2 ? "#a35041" : "#ae5a49", st); g.B(s * 17.5, h, v + 0.2, 5, 0.03, 0.06, COPE); floor([g.Q(s * 17.5 - 2.5, v - 0.42), g.Q(s * 17.5 + 2.5, v - 0.42), g.Q(s * 17.5 + 2.5, v + 0.22), g.Q(s * 17.5 - 2.5, v + 0.22)], h); }
   g.B(0, 3.05, -0.2, 2 * W, 6.1, 0.4, CREAM, pl); g.B(0, 6.16, -0.2, 2 * W + 0.1, 0.14, 0.52, COPE); g.S(0, -0.2, 2 * W, 0.4, 7);
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const u = s * (W + 1.6 + i * 1.95), v = 4 + i * 1.95; g.B(u, 2.75, v, 4, 5.5, 0.3, CREAM, pl); g.B(u, 5.55, v, 4.08, 0.12, 0.4, COPE); g.S(u, v, 4, 0.35, 6); }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const u = s * (W + 1.6 + i * 1.95), v = 4 + i * 1.95; g.B(u, 2.75, v, 4, 5.5, 0.3, i%2 ? '#d29b8d' : CREAM, pl);
+    g.B(u,SH+.146,v+.16,4,.29,.062,'#a1715f');
+    for(const y of [2.5,4.25])g.B(u,y,v+.154,4,.024,.015,'#a78673'); g.B(u, 5.55, v, 4.08, 0.12, 0.4, COPE); g.S(u, v, 4, 0.35, 6); }
+  for(let i=-5;i<=5;i++){
+    g.B(i*2.59,3.58,.006,.016,5.01,.015,'#b8a895',s1);
+    g.B(i*2.59,SH+.006,4.29,.012,.011,8.51,'#90877c',s1);
+  }
+  g.B(0,SH+.17,.046,2*W,.34,.106,'#985545',st);
   // the ends are closed on the outside, so from the ramps each looks like one stepped white block
   for (const s of [-1, 1]) for (const [a, b] of [[[s * W, -0.2], [s * 18.25, 4]], [[s * 18.25, 4], [s * 24.1, 9.85]]]) { const p = g.Q(...a), q = g.Q(...b), { k, L } = line(p, q); k.B(L / 2, 2.72, 0, L, 5.44, 0.3, CREAM, pl); k.B(L / 2, 5.5, 0, L + 0.05, 0.12, 0.4, COPE); k.S(L / 2, 0, L, 0.35, 6); }
   for (const u of [-9, -3, 4, 10]) { g.B(u, 3.9, 0.06, 0.26, 0.36, 0.14, '#2a2c2e', s1); g.B(u + 1.5, 2.4, 0.03, 0.14, 0.2, 0.05, '#3a3a38', s1); }

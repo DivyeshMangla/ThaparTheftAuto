@@ -174,6 +174,14 @@ let farTrees; const V3 = new T.Vector3();
   const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bp, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3));
   const lawn = new T.InstancedMesh(bg, pieces({ vertexColors: true, side: T.DoubleSide, roughness: 0.7 }, 'lawn', (s) => { s.uniforms.uTime = U.uTime; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'normal=normalize(vNormal);'); s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float uTime;\nvoid main() {').replace('#include <begin_vertex>', `vec3 transformed=position;{vec3 b=instanceMatrix[3].xyz;float k=smoothstep(17.,8.,distance(b,cameraPosition));transformed.y*=k;transformed.xz+=position.y*k*.5*vec2(sin(uTime*1.6+b.x*.6+b.z*.4),cos(uTime*1.3+b.z*.7));}`).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(normal*vec3(1.,1.,1.)+vec3(0.,.25,0.));'); }), 2600);
   lawn.receiveShadow = true; lawn.frustumCulled = false; lawn.count = 0; sc.add(lawn);
+  const sportsSurface = (x,z) => {
+    if(Math.abs(x+478.8)<5.1 && Math.abs(z+127)<13.6) return true;
+    if(x < -672 && x > -776 && z>-74 && z<110){
+      const r=Math.hypot(x+721.5,z-Math.max(-25,Math.min(60.5,z)));
+      return (r>35.2 && r<48.4) || (x<-757 && z>-55 && z<56);
+    }
+    return x> -457 && x< -255 && z>-73 && z<81 && camp.sportsPads.some(([a,b,w,d])=>Math.abs(x-a)<w && Math.abs(z-b)<d);
+  };
   const hs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const cell = new Map(); for (const [L, k] of [[tr, 't'], [sh, 's']]) for (const p of L) { const c = k + Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40); if (!cell.has(c)) cell.set(c, []); cell.get(c).push(p); }
   const around = (k, x, z, far) => { const L = [], n = Math.ceil(far / 40); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const p of cell.get(k + (Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const d = Math.hypot(p.x - x, p.z - z); if (d < far) L.push([d, p]); } return L.sort((a, b) => a[0] - b[0]); };
@@ -183,7 +191,7 @@ let farTrees; const V3 = new T.Vector3();
     const g = (l) => l.map((p) => p[1]), t = y > 45 ? [] : around('t', x, z, 55).slice(0, 26), near = new Set(g(t));
     byKind.forEach((b) => b.full(g(t).filter((p) => p.k === b.k))); const key = [...near].map((p) => p.x.toFixed(1)).join(); if (key !== lastFar) { lastFar = key; tf(near.size ? near : null); }
     const s = y > 30 ? [] : g(around('s', x, z, 55)); sl.forEach((f, i) => f(s.filter((_, j) => j % sl.length === i)));
-    const solidNear = camp.solids.filter((s) => Math.hypot(s.x - x, s.z - z) < s.r + 18); let c = 0; if (y < 14) for (let i = -28; i <= 28; i++) for (let j = -28; j <= 28; j++) { const a = Math.round(x / 0.62) + i, b = Math.round(z / 0.62) + j, u = hs(a, b), v = hs(b, a + 9), px = (a + u) * 0.62, pz = (b + v) * 0.62; if (c >= 2600 || Math.hypot(px - x, pz - z) > 17 || maps.at(px, pz) !== 0 || roadGap(px, pz) < 0.25 || (inside(DECK_POLY, px, pz) && deckY(px) > 0.3) || solidNear.some((s) => inside(s.p, px, pz))) continue; const s = 0.8 + hs(a + 3, b) * 0.5; lawn.setMatrixAt(c++, M4b.makeRotationY(u * 6.3).scale(V3.set(s, 0.7 + hs(a, b + 5) * 0.8, s)).setPosition(px, -0.02, pz)); }
+    const solidNear = camp.solids.filter((s) => Math.hypot(s.x - x, s.z - z) < s.r + 18); let c = 0; if (y < 14) for (let i = -28; i <= 28; i++) for (let j = -28; j <= 28; j++) { const a = Math.round(x / 0.62) + i, b = Math.round(z / 0.62) + j, u = hs(a, b), v = hs(b, a + 9), px = (a + u) * 0.62, pz = (b + v) * 0.62; if (c >= 2600 || Math.hypot(px - x, pz - z) > 17 || maps.at(px, pz) !== 0 || sportsSurface(px,pz) || roadGap(px, pz) < 0.25 || (inside(DECK_POLY, px, pz) && deckY(px) > 0.3) || solidNear.some((s) => inside(s.p, px, pz))) continue; const s = 0.8 + hs(a + 3, b) * 0.5; lawn.setMatrixAt(c++, M4b.makeRotationY(u * 6.3).scale(V3.set(s, 0.7 + hs(a, b + 5) * 0.8, s)).setPosition(px, -0.02, pz)); }
     lawn.count = c; lawn.instanceMatrix.needsUpdate = true;
   });
 }

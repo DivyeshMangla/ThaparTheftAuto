@@ -21,19 +21,30 @@ export function groundMaps(D, camp) {
   const tx = (c, srgb) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; t.premultiplyAlpha = false; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
   const [ca, ga] = mk(4096, RECT); ga.fillStyle = '#000'; ga.fillRect(RECT[0], RECT[1], RECT[2], RECT[3]); draw(ga);
   const px = ga.getImageData(0, 0, ca.width, ca.height).data, surf = new Uint8Array(ca.width * ca.height); for (let i = 0; i < surf.length; i++) surf[i] = px[i * 4] > 110 ? 1 : px[i * 4 + 1] > 110 ? 2 : px[i * 4 + 2] > 110 ? 3 : 0;
+  // Stop lawn clumps growing through the local sports surfaces and synthetic track.
   const at = (x, z) => { const i = Math.floor(((x - RECT[0]) / RECT[2]) * ca.width), j = Math.floor(((z - RECT[1]) / RECT[3]) * ca.height); return i < 0 || j < 0 || i >= ca.width || j >= ca.height ? 9 : surf[j * ca.width + i]; };
   /* courts, track and road paint */
-  const [cb, gb] = mk(4096, RECT), W = 'rgba(232,230,222,1)', box = (p) => { const c = [0, 1].map((k) => p.reduce((a, q) => a + q[k], 0) / p.length); let L = 0, d = [1, 0]; p.forEach((q, i) => { const s = p[(i + 1) % p.length], l = Math.hypot(s[0] - q[0], s[1] - q[1]); if (l > L) { L = l; d = [(s[0] - q[0]) / l, (s[1] - q[1]) / l]; } }); let a = 0, b = 0; p.forEach((q) => { a = Math.max(a, Math.abs((q[0] - c[0]) * d[0] + (q[1] - c[1]) * d[1])); b = Math.max(b, Math.abs((q[1] - c[1]) * d[0] - (q[0] - c[0]) * d[1])); }); return { c, d, a, b }; };
-  const local = (g, o, f) => { g.save(); g.transform(o.d[0], o.d[1], -o.d[1], o.d[0], o.c[0], o.c[1]); f(g); g.restore(); };
-  for (const a of D.areas) {
-    const o = box(a.p);
-    if (a.t === 'track') { line(gb, [...a.p, a.p[0]], 9, '#9a4433'); for (let i = -3; i <= 3; i += 1.5) { const c = o.c; line(gb, [...a.p, a.p[0]].map((q) => { const l = Math.hypot(q[0] - c[0], q[1] - c[1]); return [q[0] + ((q[0] - c[0]) / l) * i, q[1] + ((q[1] - c[1]) / l) * i]; }), 0.32, W); } }
-    if (a.s === 'tennis') { poly(gb, a.p, '#3f6b4c'); local(gb, o, (g) => { g.fillStyle = '#2f5f8a'; g.fillRect(-12, -5.6, 24, 11.2); g.strokeStyle = W; g.lineWidth = 0.34; g.strokeRect(-11.9, -5.5, 23.8, 11); g.strokeRect(-11.9, -4.1, 23.8, 8.2); g.strokeRect(-6.4, -4.1, 12.8, 8.2); }); }
-    if (a.s === 'basketball') { poly(gb, a.p, '#7a4a38'); local(gb, o, (g) => { g.strokeStyle = W; g.lineWidth = 0.34; g.strokeRect(-o.a + 1, -o.b + 1, o.a * 2 - 2, o.b * 2 - 2); g.beginPath(); g.arc(0, 0, 1.8, 0, 7); g.moveTo(0, -o.b + 1); g.lineTo(0, o.b - 1); g.stroke(); }); }
-    if (a.s === 'volleyball') { poly(gb, a.p, '#a98a62'); local(gb, o, (g) => { g.strokeStyle = W; g.lineWidth = 0.32; g.strokeRect(-9, -4.5, 18, 9); }); }
-    if (a.s === 'soccer') local(gb, o, (g) => { g.strokeStyle = W; g.lineWidth = 0.4; const A = o.a - 3, B = o.b - 3; g.strokeRect(-A, -B, A * 2, B * 2); g.beginPath(); g.moveTo(0, -B); g.lineTo(0, B); g.moveTo(9.15, 0); g.arc(0, 0, 9.15, 0, 7); g.stroke(); for (const s of [-1, 1]) g.strokeRect(s > 0 ? A - 16.5 : -A, -20, 16.5, 40); });
-    if (a.s === 'cricket') local(gb, o, (g) => { g.fillStyle = '#b39a6c'; g.fillRect(-11, -9, 22, 18); g.fillStyle = '#c9b48a'; g.fillRect(-10, -1.5, 20, 3); });
+  const [cb, gb] = mk(4096, RECT), W = "#e8e6de";
+  // Lane widths measured across the straight. Keep the turn centres fixed for all lanes.
+  function oval(r){
+    gb.beginPath();
+    gb.arc(-721.5,-25,r,Math.PI,2*Math.PI);
+    gb.arc(-721.5,60.5,r,0,Math.PI);
+    gb.closePath();
+    gb.stroke();
   }
+  gb.lineWidth=12;gb.strokeStyle='#beb6a5';oval(41.6);
+  gb.lineWidth=9.76;gb.strokeStyle='#a34d3c';oval(41.6);
+  gb.fillStyle='#a34d3c';gb.fillRect(-767.98,-54,9.76,29);
+  gb.fillRect(-774,-21,1.5,76);
+  gb.strokeStyle='#e0c7b5';gb.lineWidth=.18;
+  for(let i=0;i<=8;i++){
+    const r=36.72+i*1.22;
+    oval(r);
+    gb.beginPath();gb.moveTo(-721.5-r,-25);gb.lineTo(-721.5-r,-54);gb.stroke();
+  }
+  gb.fillStyle='#b59468';gb.fillRect(-483.3,-140,9,26);
+  gb.fillStyle='#c6ad82';gb.fillRect(-480.3,-138,3,22);
   for (const r of D.roads) if (/secondary|tertiary/.test(r.t)) { gb.setLineDash([3, 5]); line(gb, r.p, 0.3, W); gb.setLineDash([]); }
   /* shade: red near buildings, green under trees */
   const [co, go] = mk(1024, RECT); go.fillStyle = '#000'; go.fillRect(RECT[0], RECT[1], RECT[2], RECT[3]); go.globalCompositeOperation = 'lighter';

@@ -27,12 +27,25 @@ export function buildTAN(api, K) {
   /* recess between them, under a slotted slab */
   { const V = -7, e = at(k.Q(33, V), Math.PI * 1.5), w = at(k.Q(22, 0), Math.PI / 2); // e faces east, w faces west
     for (const [f, L] of [[e, 7], [w, 7]]) { f.B(L / 2, H / 2, -0.15, L, H, 0.3, WHITE, pl); bands(f, 0, L); f.S(L / 2, -0.15, L, 0.4, 4); } for (let f = 0; f < 3; f++) louvre(e, 4.9, f * FH + 2.2, 2.7, 1.6, !f);
-    const Y = 1.05, ST = '#232838'; wall(22, 33, 0, H + 0.3, V, 0.3); k.B(27.5, (Y + FH) / 2 + 0.2, V + 0.08, 11, FH - Y + 0.4, 0.16, ST, { k: 'tm' }); // dark stone round two white-framed double doors
-    for (const u of [25.9, 29.1]) pane(k, u - 1.05, u + 1.05, Y, Y + 2.45, V + 0.2, 2, { f: '#eceeed', t: 0.12, bars: [Y + 2] }); k.T('TAN', 27.5, Y + 2.35, V + 0.24, 0.75, 0.5, { bg: '#2b5fa8', fg: '#ffffff', wt: 800 });
+    const Y = 1.05, ST = '#232838'; wall(22,33,Y+2.45,H+.3,V,.3);
+    for(const [a,b] of [[22,24.85],[26.95,28.05],[30.15,33]]){
+      wall(a,b,0,Y+2.45,V+.15,.39,ST);
+      k.S((a+b)/2,V,b-a,.39,4);
+    }
+    for(const u of [25.9,29.1]){
+      for(const s of [-1,1]){
+        k.B(u+s*1.05,Y+1.23,V+.19,.103,2.46,.16,WHITE);
+        k.B(u+s*.997,Y+1.14,V-.44,.056,2.18,1.09,'#64828a',{k:'gl2'});
+        k.B(u+s*.997,Y+1.14,V-.969,.076,2.18,.069,WHITE);
+        k.C(u+s*.913,Y+1.09,V-.79,.022,.51,STEEL);
+      }
+      k.B(u,Y+2.42,V+.16,2.13,.11,.18,WHITE);
+    }
+    k.T('TAN', 27.5, Y + 2.35, V + 0.24, 0.75, 0.5, { bg: '#2b5fa8', fg: '#ffffff', wt: 800 });
     pane(k, 25, 30, FH + 0.9, FH + 3.3, V + 0.1, 3, { f: '#9a9fa3', t: 0.08, bars: [FH + 2.1] }); for (const s of [22.9, 31.9]) for (let i = 0; i < 3; i++) k.B(s, FH + 0.9 + i * 1.15, V + 0.05, 1.7, 0.36, 0.1, BAND); pane(k, 22.25, 23.35, Y + 0.3, 3 * FH, V + 0.3, 2, { f: '#b9bec0', bars: Array.from({ length: 8 }, (_, i) => Y + 1.5 + i * 1.2) });
-    wall(23.6, 33, 2 * FH - 0.1, H, V + 2.6, 2.6, WHITE); for (let i = 0; i < 5; i++) { const u = 25.1 + i * 1.6; slit(k, u, 2 * FH + 2.1, 1.7); for (const d of [-0.42, 0, 0.42]) k.B(u, 2 * FH + 2.1 + d, V + 2.68, 0.36, 0.05, 0.05, '#dfe2e2', s1); } k.S(27.5, V - 0.1, 11, 0.4, 4);
+    wall(23.6, 33, 2 * FH - 0.1, H, V + 2.6, 2.6, WHITE); for (let i = 0; i < 5; i++) { const u = 25.1 + i * 1.6; slit(k, u, 2 * FH + 2.1, 1.7); for (const d of [-0.42, 0, 0.42]) k.B(u, 2 * FH + 2.1 + d, V + 2.68, 0.36, 0.05, 0.05, '#dfe2e2', s1); }
     k.B(27.5, Y / 2, V + 1.9, 11, Y, 3.8, '#3a3d48', { k: 'tm' }); for (let i = 0; i < 7; i++) k.B(27, (0.15 * (i + 1)) / 2, -3.2 + (6 - i) * 0.34 + 0.15, 7.6, 0.15 * (i + 1), 0.36, '#474a55', { k: 'tm' }); k.B(27.5, 0.02, -1.5, 11, 0.04, 3.4, '#bdb8ac', { k: 'pv' });
-    const fl = (u0, u1, v0, v1, h) => (out.floors ||= []).push({ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h }); fl(22, 33, V, -3.2, Y); fl(23.2, 30.8, -3.2, -2.5, 0.9); fl(23.2, 30.8, -2.5, -1.8, 0.6); fl(23.2, 30.8, -1.8, -0.85, 0.3); // doors, then the seven steps
+    const fl = (u0, u1, v0, v1, h) => (out.floors ||= []).push({ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h }); fl(22, 33, V, -3.2, Y); for(let j=0;j<7;j++) fl(23.2,30.8,-3.23+j*.34,-2.88+j*.34,1.05-.15*j);
     k.B(31.9, 0.55, 0.2, 1.5, 0.12, 7, '#a9a69e', { rx: 0.15, k: 'pl' }); for (let j = 0; j < 7; j++) fl(31.1, 32.7, -3.2 + j, -2.2 + j, 1.05 - j * 0.15); for (const u of [31.1, 32.7]) { k.B(u, 1.5, 0.2, 0.05, 0.05, 7.1, STEEL, { rx: 0.15 }); for (let j = 0; j < 6; j++) k.B(u, 1.5 - j * 0.2, -2.8 + j * 1.25, 0.05, 1, 0.05, STEEL, s1); }
     const y = H + 0.3; k.B(39.3, y, -6, 13.2, 0.42, 15, WHITE, pl); k.B(27.2, y, -9.2, 11, 0.42, 8.6, WHITE, pl); k.B(27.2, y, 1, 11, 0.42, 1, WHITE, pl); for (let i = 0; i < 7; i++) k.B(22.1 + i * 1.72, y, -2.2, 0.72, 0.42, 5.6, WHITE, pl); }
 
@@ -48,12 +61,13 @@ export function buildTAN(api, K) {
     f.B(1, FH / 4, D, 2 * U - 3.2, FH / 2, 0.3, WHITE, pl); f.S(0.4, 0, 2 * U - 2, 2 * D, 2.5); f.B(-4.1, 1.15, D - 0.1, 1.6, 2.3, 0.1, '#20262a', pl); } // solid white wall up to the first half landing
 
   /* rooms behind, with plain banded walls: the two roofs and the big white sheet are from the satellite view */
-  out.building({ i: 3701, p: [[-67.5, 167.4], [-55.5, 167.4], [-55.5, 174.4], [-44.5, 174.4], [-44.5, 167.4], [-35.2, 167.4], [-35.2, 173.8], [-22.8, 173.8], [-22.8, 180], [-67.5, 180]], h: [] }, 'tan', 3, { plain: 1 });
-  out.building({ i: 3702, p: [[-65.9, 180.1], [-23, 180.1], [-23, 211.8], [-39.5, 211.8], [-40.6, 207.4], [-61, 210.6]], h: [] }, 'tan', 2, { plain: 1 });
+  out.building({ i: 3701, p: [[-67.5, 167.4], [-55.5, 167.4], [-55.5, 174.4], [-44.5, 174.4], [-44.5, 167.4], [-35.2, 167.4], [-35.2, 173.8], [-22.8, 173.8], [-22.8, 180], [-67.5, 180]], h: [] }, 'tan', 2, { plain: 1, y0: FH });
+  out.building({ i: 3702, p: [[-65.9, 180.1], [-23, 180.1], [-23, 211.8], [-39.5, 211.8], [-40.6, 207.4], [-61, 210.6]], h: [] }, 'tan', 1, { plain: 1, y0: FH });
   { const r = at([-52.9, 194.9], -0.15), A = 10.6, N = -10.9, S = 10.9, hi = 15.8, lo = 10.3, P = (u, y, v) => { const q = r.Q(u, v); return [q[0], y, q[1]]; }, y0 = 2 * FH + 0.9; quad('#e9eae8', P(-A, hi, N), P(A, hi, N), P(A, lo, S), P(-A, lo, S)); for (const u of [-A, A]) quad('#dcdcd8', P(u, y0, N), P(u, y0, S), P(u, lo, S), P(u, hi, N)); quad('#dcdcd8', P(-A, y0, S), P(A, y0, S), P(A, lo, S), P(-A, lo, S)); // one sheet falls from the lobby to the south
     const n = at(r.Q(A, N), r.th + Math.PI); n.B(A, (y0 + hi) / 2, -0.1, 2 * A, hi - y0, 0.2, WHITE, pl); pane(n, 0.8, 2 * A - 0.8, hi - 2.2, hi - 0.5, 0.05, 14, { f: '#dfe1e0' }); const t = Math.atan2(hi - lo, S - N), L = Math.hypot(hi - lo, S - N); for (let u = -A; u <= A + 0.01; u += 1.06) r.B(u, (hi + lo) / 2 + 0.06, 0, 0.07, 0.08, L, '#c6c8c6', { rx: t, s: 1 }); n.B(A, hi + 0.1, 0, 2 * A + 0.5, 0.2, 0.6, '#d4d5d2'); }
   for (let i = 0; i < 10; i++) box(-64.4 + i * 0.32, 2 * FH + 0.9, 184.5 + i * 2.6, 6.2 - i * 0.6, 0.3, 0.25, WHITE); box(-67.3, 2 * FH + 0.9, 196.5, 0.3, 0.35, 32, WHITE); for (const z of [182, 197, 212]) box(-67.3, FH + 0.4, z, 0.4, 2 * FH + 0.8, 0.4, WHITE);
 
+  groundFloor(api,k);
   /* forecourt: cream paving ruled with maroon, low planters and hedges */
   k.B(23, 0.012, 7.6, 58, 0.024, 13.6, '#cbc2ab', { k: 'pv' }); for (let i = 0; i < 20; i++) k.B(-5.5 + i * 3, 0.03, 7.6, 0.34, 0.016, 13.6, '#7d3f3c'); for (const v of [2.6, 5.6, 8.6, 11.6]) k.B(23, 0.032, v, 58, 0.016, 0.34, '#7d3f3c');
   for (const [a, b] of [[13, 21.6], [33.4, 44.6]]) { const L = b - a; k.B((a + b) / 2, 0.3, 2.9, L, 0.6, 0.2, '#c9c8c3', pl); k.B((a + b) / 2, 0.25, 1.9, L, 0.4, 1.8, '#4d4034'); const q = k.Q((a + b) / 2, 1.9); K.hedge(q[0], q[1], L - 0.3, 0.85, 1.5, 0, 0.35); k.S((a + b) / 2, 1.95, L, 2.1, 1.2); }
@@ -61,4 +75,123 @@ export function buildTAN(api, K) {
   (out.keep ||= []).push([[-74, 151.4], [-16, 151.4], [-16, 166.8], [-74, 166.8]]);
   out.places.push({ n: 'TAN Building', c: k.Q(22, 6), go: [k.Q(6.5, 17.5), k.Q(17.5, 0), 6.4], key: 1 });
   done('tan');
+}
+
+// TAN ground plan. Widths adjusted to fit the mapped shell. Furnishings
+// follow the straight-row lecture room photographs, including the tutorial rooms.
+function groundFloor({at,out},k){
+  const ashColor='#87817a';
+  const Y=1.05,stone='#beae97',timber='#a47249',desk='#68342b',metal='#423c39';
+  const pad=(f,x,z,w,d,h)=>{
+    out.floors.push({p:[f.Q(x-w/2,z-d/2),f.Q(x+w/2,z-d/2),f.Q(x+w/2,z+d/2),f.Q(x-w/2,z+d/2)],h});
+  };
+  const partition=(f,x,z,w,d,h=4.55,c=WHITE)=>{
+    f.B(x,h/2,z,w,h,d,c,{k:'pl'});
+    f.S(x,z,w,d,h);
+  };
+  const visit=(n,f,x,z,a,b)=>out.places.push({n:'TAN · '+n,c:f.Q(x,z),go:[f.Q(x,z),f.Q(a,b),Y+1.57],y:Y,key:1});
+  const floor=(f,x,z,w,d)=>{
+    f.B(x,Y/2,z,w,Y,d,stone,{k:'gr'});
+    pad(f,x,z,w,d,Y);
+  };
+  floor(k,27.5,-10,11,6.05);
+  k.B(27.5,7.7,-10,11,.22,6.1,WHITE);
+  for(const x of [23.4,27.5,31.6])for(const z of [-8.7,-11.6]){
+    k.C(x,7.56,z,.19,.067,'#ffefcd',{k:'e'});
+  }
+  for(const x of [22.37,32.63]){
+    k.B(x,5.08,-10,.46,1.28,6,'#707782');
+    for(let j=0;j<6;j++)k.B(x,3.33,-7.55-j,.31,4.51,.063,WHITE);
+  }
+  for(let i=0;i<3;i++)floor(k,7.6+i*14.2,-15.5,14.23,5.05);
+  k.B(21.8,4.51,-15.5,42.8,.19,5.05,WHITE);
+  for(let i=0;i<14;i++)k.B(1.9+i*3.05,4.39,-15.5,1.47,.057,.29,'#fff3cd',{k:'e'});
+  for(const x of [23.5,31.4]){
+    k.B(x,2.39,-12.67,.54,2.68,.51,'#dad0b9',{k:'tm'});
+    k.B(x,1.23,-12.67,.62,.36,.59,'#545355');
+    k.S(x,-12.67,.56,.52,4);
+  }
+  for(let j=0;j<11;j++) k.B(22.5+j,Y+.004,-10,.014,.009,6,'#877d72');
+  for(let j=0;j<6;j++) k.B(27.5,Y+.004,-7.5-j,11,.009,.014,'#877d72');
+  // North-east service rooms remain closed.
+  partition(k,6.55,-9.92,12.1,6.14);
+  partition(k,.64,-15.5,.24,5);partition(k,42.99,-15.5,.24,5);
+  for(const x of [3.1,7.2]){
+    k.B(x,2.23,-13.09,1.37,2.4,.15,desk);
+    k.B(x,2.72,-13.19,.43,.68,.07,'#39474a');
+  }
+  for(const x of [1.4,2.6]){
+    k.B(x,2.09,-17.53,1.11,2.08,.83,'#5b3940');
+    k.B(x,2.37,-17.09,.87,1.34,.056,'#28353b');
+    for(let j=0;j<4;j++)for(let a=0;a<4;a++)k.B(x-.318+a*.21,1.94+j*.3,-17.05,.149,.22,.055,['#aa643e','#bd8d36','#637c66'][a%3]);
+    k.S(x,-17.53,1.11,.84,3);
+  }
+  partition(k,17.36,-26.04,1.58,16.2);
+  const room=(name,x,z,angle,w,d,rows,cols,rise)=>{
+    const f=at(k.Q(x,z),k.th+angle),front=-d+.08;
+    // A broad centre aisle leads straight to the teaching wall.
+    for(const s of [-1,1]){
+      partition(f,s*(w/2-.081),-d/2,.16,d,4.52,timber);
+      for(let i=0;i<d-1;i++)f.B(s*(w/2-.17),2.45,-.75-i,.035,3.98,.044,'#755135');
+      f.B(s*(w/2-.2),1.09,-d/2,.065,.32,d,'#483830');
+      f.B(s*(w/2-.29),4.27,-d/2,.14,.055,d,'#fff4d6',{k:'e'});
+      const b=w/2-1.02;
+      partition(f,s*(1.02+b/2),-.083,b,.166,4.52,timber);
+      f.B(s*1.054,2.23,-.633,.094,2.36,1.1,desk);
+      f.S(s*1.054,-.633,.1,1.1,3.5);
+    }
+    partition(f,0,front,w,.16,4.52,timber);
+    f.B(0,3.92,-.08,2.07,1.13,.19,timber);
+    f.T(name.toUpperCase(),0,3.73,.025,1.93,.27,{bg:'#263443',fg:'#eeeadb'});
+    f.B(0,4.51,-d/2,w,.17,d,'#f2ebd8');
+    const pitch=(d-4.1)/rows;
+    const low=Y-rise*(rows-1);
+    floor(f,0,-.84,w,1.72);
+    for(let j=0;j<rows;j++){
+      const v=-1.7-(j+.5)*pitch,h=Y-j*rise;
+      f.B(0,h/2,v,w,h,pitch+.008,'#d6c8ad',{k:'gr'});
+      pad(f,0,v,w,pitch+.008,h);
+      for(const s of [-1,1]){
+        const n=s<0?Math.floor(cols/2):Math.ceil(cols/2);
+        const sw=Math.min(.65,(w/2-.97)/Math.ceil(cols/2)),width=n*sw,center=s*(.74+width/2);
+        f.B(center,h+.76,v-.27,width,.073,.34,desk);
+        f.B(center,h+.594,v-.39,width,.3,.054,desk);
+        f.S(center,v,width,pitch*.83,h+.94);
+        for(let i=0;i<n;i++){
+          const u=s*(.74+(i+.5)*sw);
+          f.B(u,h+.25,v+.06,.086,.48,.32,metal);
+          f.B(u,h+.448,v+.068,.435,.064,.356,'#cd9d65');
+          f.B(u,h+.726,v+.249,.444,.494,.055,'#d4ac76',{rx:.093});
+          for(let a=-1;a<=1;a++)f.C(u+a*.084,h+.84,v+.291,.019,.013,metal,{rx:Math.PI/2,s:1});
+        }
+      }
+    }
+    f.B(0,low/2,-d+1.2,w,low,2.42,'#dacbae',{k:'gr'});
+    pad(f,0,-d+1.2,w,2.42,low);
+    f.B(0,low+.008,-d+2.19,w,.016,.31,'#515868');
+    f.B(0,low+1.69,front+.13,5.9,1.78,.092,metal);
+    f.B(0,low+1.69,front+.191,5.76,1.65,.042,'#e6ebe1');
+    for(const x of [-2.76,-.08,2.76]) f.B(x,low+1.67,front+.228,.017,1.58,.025,'#a3a4a0');
+    for(const x of [-1.2,1.26]) f.B(x,low+.892,front+.267,.16,.033,.036,x>0?'#853636':'#253735');
+    for(const s of [-1,1]){
+      f.B(3.26*s,low+2.32,front+.189,.32,.53,.22,'#353637');
+      f.B(3.26*s,low+2.32,front+.315,.25,.45,.032,'#202224');
+    }
+    f.B(0,low+.84,front+.25,5.85,.045,.16,ashColor);
+    f.B(-2.31,low+.57,front+1.19,.81,1.14,.59,desk);
+    f.B(-2.31,low+1.18,front+1.19,.93,.084,.74,timber,{rx:.13});
+    f.S(-2.31,front+1.19,.92,.69,2);
+    for(const u of [-w*.31,0,w*.31])for(let a=0;a<5;a++)f.C(u,4.406,-1.15-a*(d-2.31)/4,.143,.043,'#fff3d6',{k:'e'});
+    visit(name,f,0,-1.21,0,-d);
+  };
+  room('91 East',17.3,-13,Math.PI,9.4,12.46,7,13,0);
+  room('91 West',39,-13,Math.PI,12,12.46,7,13,0);
+  for(const [x,n] of [[24.25,1],[36.45,2]])room('120 Hall '+n,x,-18,0,12.2,15.89,10,12,.066);
+  for(const [x,n] of [[4.51,1],[12.53,2]])room('Tutorial '+n,x,-18,0,8.02,12.2,9,8,0);
+  // Close the service strip up to the southern boundary.
+  partition(k,8.51,-32.11,16.02,3.8);
+  partition(k,18.65,-37.16,35.93,6.44);
+  partition(k,26.4,-41.71,19.82,2.67);
+  partition(k,44.06,-15.48,1.93,4.91);
+  visit('Lobby',k,26,-8.72,28,-15.55);
 }

@@ -1,3 +1,4 @@
+import {netting} from './outdoor.js';
 // Nirvana Park as rebuilt in 2025: its boundary fence, pond, island, terraces and paths; and the FETE ground's edges.
 // Layout traced from the satellite view (Nov 2024). Looks from the contractor's film (Oct 2025), drone clips and student videos.
 // Guessed: the hut's position, where the dark wavy fence starts and ends, and heights.
@@ -87,9 +88,56 @@ export function buildNirvana({ D, at, box, solid, out, edges, pool, sc, J, TURN 
   const g = at(J(770, 536), -0.13 + TURN); for (const s of [-1, 1]) { g.B(s * 3.2, 1.6, 0, 0.7, 3.2, 0.7, '#a85a3c'); g.B(s * 3.2, 3.3, 0, 0.9, 0.2, 0.9, '#c98e74'); g.S(s * 3.2, 0, 0.7, 0.7, 3); } g.B(0, 3.7, 0, 8, 0.8, 0.3, '#7a3a26'); g.T('NIRVANA CENTRAL PARK', 0, 3.7, -0.17, 7, 0.62, { ry: Math.PI });
   out.places.push({ n: 'Nirvana Park', c: [-203, 262], go: [[-201.5, 266], [-228, 256], 1.6], key: 1 }, { n: 'Nirvana boundary', c: [-362, 240], go: [[-365.6, 272], [-369.4, 240], 1.5], key: 1 }, { n: 'Nirvana round garden', c: [-326, 246], go: [[-316, 246], [-328, 229], 0.6], key: 1 });
 
+  // Jointed granite edges and recessed markers on the two lawn terraces.
+  for(const [x,z,start,end,r,n,d] of [[-268,217,1,1.5,9,5,2.6],[-98,263,1.12,1.88,7,3,2]]){
+    for(let i=0;i<n;i++){
+      const radius=r+i*d, count=Math.ceil(radius*(end-start)*Math.PI/2.2);
+      for(let j=0;j<count;j++){
+        const a=(start+(end-start)*j/count)*Math.PI;
+        const k=at([x+radius*Math.cos(a),z+radius*Math.sin(a)],a+Math.PI/2);
+        const h=.38*(i+1);
+        k.B(0,h+.002,0,.023,.008,.49,'#242629',s1);
+        if(j%4===2) {
+          k.B(0,h-.164,.255,.34,.131,.057,'#242629');
+          k.B(0,h-.18,.29,.272,.034,.019,'#ffe0a8',{k:'e'});
+        }
+      }
+    }
+  }
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24;
+    if(Math.abs(Math.sin(2*a+.6))<.17)continue;
+    for(const r of [11.61,13.6]){
+      const k=at([-326.5+r*Math.cos(a),230+r*Math.sin(a)],a+Math.PI/2);
+      k.B(0,.076,0,r*.131,.15,.125,i%3?'#b77e62':'#ac7057',pl);
+    }
+  }
+  out.places.push({n:'Nirvana · Granite terraces',c:[-265,215],go:[[-265,215],[-280,204],1.66],key:1});
   /* FETE ground: a low kerb between its two halves and along the road sides, and rows of trees */
   const F = D.areas.find((a) => a.n === 'Fete Area').p, kerb = (a, b, c) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])), n = c ? Math.round(L / 1.1) : Math.ceil(L / 8); for (let i = 0; i < n; i++) k.B(((i + 0.5) * L) / n, 0.08, 0, L / n - 0.01, c ? 0.24 : 0.18, 0.18, c ? (i % 2 ? '#1e1f21' : '#e2e0d8') : '#c8c1b0'); };
   kerb([-555, 4.4], [-455, 4.1]); kerb(F[8], F[9], 1); kerb(F[7], F[8], 1);
   for (let x = -556; x < -394; x += 9.5) if (!D.trees.some((_, i) => i % 2 === 0 && Math.hypot(D.trees[i] - x, D.trees[i + 1] - 120.5) < 5)) out.trees2.push([x + rn() * 2, 119.8 + rn() * 1.6, 1.5 + rn() * 0.7, 1.15]); for (let z = 12; z < 118; z += 8) if (!D.trees.some((_, i) => i % 2 === 0 && Math.hypot(D.trees[i] + 392, D.trees[i + 1] - z) < 5)) out.trees2.push([-392 + rn(), z + rn() * 2, 1.1 + rn() * 0.5, 1.2]);
+  // July 2026 east walk. Keep the two fields clear of temporary festival stalls.
+  const walk=at([-388.05,4],Math.atan2(123.24,-2.61)),mesh=netting(sc);
+  for(const [a,b] of [[1,27],[31,62],[67,101],[105,119]]) mesh.fence(walk,a,b,0,2.14);
+  mesh.finish();
+  for(let i=0;i<40;i++){
+    walk.B(1.51+i*3,.027,-4,2.99,.058,7.95,i%3?'#c4b7a0':'#bfb39d',{k:'pv'});
+    if(i%4===1){
+      const u=i*3+1.5,pt=walk.Q(u,-5.85);
+      walk.C(u,.17,-5.85,.94,.34,'#b3a99a');
+      walk.C(u,.35,-5.85,.77,.035,'#59473a');
+      walk.S(u,-5.85,1.5,1.5,3);
+      out.trees2.push([...pt,.82,.89]);
+    }
+  }
+  for(const u of [8,20,38,50,74,86,98,113]){
+    walk.C(u,2.05,0,.031,4.1,'#3f4842');
+    for(let j=0;j<14;j++){
+      const w=.56*Math.sqrt(1-(j/14)**2);
+      walk.B(u+w/2,1.87+j*.157,.08*Math.sin(.47*j),w,.161,.043,u%3?'#b83a2a':'#e9aa28');
+    }
+  }
+  out.places.push({n:'FETE · East walk',c:walk.Q(14,-2.6),go:[walk.Q(14,-2.6),walk.Q(39,-1.2),1.7],key:1});
   out.places.push({ n: 'FETE Area', c: [-475, 60], go: [[-408, 108], [-520, 30], 2.4], key: 1 });
 }

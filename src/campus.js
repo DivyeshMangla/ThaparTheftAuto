@@ -54,7 +54,7 @@ export const STYLES = { // sizes in metres
 const KNOWN = {
   0: ['tower', 9, 'Neeram Hall (D)'], 1: ['white', 4, 'Prithvi Hall (C)'], 2: ['vyom', 9, 'Vyom Hall (O)'], 3: ['white', 4, 'Amritam Hall (B)'], 4: ['tower', 9, 'Agira Hall (A)'], 5: ['tower', 9, 'Hostel tower'], 10: ['vyom', 9, 'Hostel tower'], 14: ['vyom', 9, 'Vahni Hall (Q)'],
   6: ['anantam', 8, 'Anantam Hall (M)'], 9: ['anantam', 8, 'Anantam Hall (M)'], 16: ['anantam', 1, 'Anantam podium'], 17: ['anantam', 8, 'Anantam Hall (M)'], 21: ['anantam', 8, 'Anantam Hall (M)'], 22: ['anantam', 8, 'Anantam Hall (M)'],
-  27: ['tejas', 7, 'Tejas Hall (J)'], 29: ['tejas', 7, 'Tejas Hall (J)'], 30: ['vyan', 4, 'Vyan Hall (H)'], 31: ['frf', 8, 'Faculty housing'], 35: ['frf', 6, 'Faculty housing'], 40: ['frf', 8, 'Faculty housing'], 48: ['frf', 8, 'Faculty housing'], 50: ['frf', 8, 'Faculty housing'], 51: ['frf', 8, 'Faculty housing'], 55: ['frf', 8, 'Faculty housing'], 56: ['frf', 8, 'Faculty housing'],
+  27: ['tejas', 7, 'Tejas Hall (J)'], 29: ['tejas', 7, 'Tejas Hall (J)'], 30: ['vyan', 4, 'Vyan Hall (H)'], 31: ['frf', 6, 'Faculty housing'], 35: ['frf', 6, 'Faculty housing'], 40: ['frf', 8, 'Faculty housing'], 48: ['frf', 8, 'Faculty housing'], 50: ['frf', 8, 'Faculty housing'], 51: ['frf', 8, 'Faculty housing'], 55: ['frf', 8, 'Faculty housing'], 56: ['frf', 8, 'Faculty housing'],
   7: ['aud', 1, 'Auditorium'], 8: ['home1', 2, 'Guest House'], 15: ['gur', 1, 'Gurudwara'], 18: ['shed', 1, 'Shop'], 19: ['bank', 1, 'SBI Bank'], 20: ['canteen', 1, 'G Block Canteen'], 25: ['gblock', 2, 'G Block'], 39: ['gblock', 3, 'G Block'], 36: ['cblock', 3, 'C Block'], 38: ['tan', 2, 'TAN annexe'], 37: ['tan', 4, 'TAN Building'],
   43: ['acad', 2, 'B, C and D Blocks'], 32: ['white', 3, 'E Block'], 33: ['white', 4, 'H Block'], 42: ['fblock', 3, 'F Block'], 34: ['krav', 1, 'Kravings'], 44: ['arch', 3, 'Vasudha Hall (G)'], 46: ['arch', 3, 'Vasudha Hall (G)'], 57: ['arch', 3, 'Vasudha Hall (E)'], 47: ['cos', 1, 'COS Complex'], 49: ['strip', 7, 'Ananta Hall (N)'], 59: ['white', 5, 'Ira Hall (I)'],
   52: ['mech', 1, 'Mechanical Workshop'], 201: ['mech', 1, 'Mechanical Workshop'], 53: ['shed', 1, 'OAT stage'], 54: ['elc', 4, 'ELC'], 61: ['home1', 1, 'Sports Office'], 67: ['health', 2, 'Health Centre'], 70: ['venture', 2, 'Venture Lab'], 77: ['tslas', 3, 'TSLAS'], 91: ['brick', 2, 'SAI Labs'], 100: ['home1', 3, 'Energy & Environment'], 107: ['frf', 4, ''], 111: ['frf', 4, ''], 81: ['home1', 2, ''], 82: ['home1', 2, ''],
@@ -111,7 +111,7 @@ export function buildCampus(D, sc, tex, X) {
         quadWall(g, e.at(26.8), e.b, y0, H, e.n, 0, seed);
         continue;
       }
-      const bare = plainWall[b.i]?.(e) && !o.plain; if (!bare || b.i !== 34) quadWall(g, e.a, e.b, y0, H, e.n, bare ? 0 : fl, seed); if (!det || e.L < 0.8 || (bare && b.i !== 39)) continue;
+      const bare = (b.i === 29 && [4,6,7,9,10,11,12,13,14,15,17,20,21].includes(E.indexOf(e))) || ([108,118].includes(b.i) && e.L >= 10) || plainWall[b.i]?.(e) && !o.plain; if (!bare || b.i !== 34) quadWall(g, e.a, e.b, y0, H, e.n, bare ? 0 : fl, seed); if (!det || e.L < 0.8 || (bare && b.i !== 39)) continue;
       const m = e.at(e.L / 2, -0.12), cw = new T.Color(S.wall).multiplyScalar(0.94).getStyle(); box(m[0], y0 + H - par / 2 + 0.04, m[1], e.L + 0.1, par + 0.08, 0.26, cw, e.ry); if (bare) continue;
       if (S.ledge) for (let f = 1; f <= fl; f++) { const q = e.at(e.L / 2, S.ledge / 2); box(q[0], y0 + f * S.fh - 0.08, q[1], e.L + S.ledge, 0.16, S.ledge, S.band || S.wall, e.ry); }
       if (e.L < 2.2) continue; const nb = Math.max(1, Math.round((e.L - 0.5) / S.bay)), bw = e.L / nb, ww = Math.min(S.ww, bw - 0.3);
@@ -146,6 +146,7 @@ export function buildCampus(D, sc, tex, X) {
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
+    if ([8,48,50,51,55,56,1175,1178].includes(b.i)) continue; // Hand-built Guest House, FR-D to G and gate approaches
     if (b.i === 19 || b.i === 67 || b.i === 34 || b.i === COS || b.i === TAN || b.i === GREEN_ROOMS || TWINS[b.i] || COURTS[b.i] || HALLS.includes(b.i) || BLOCKS.includes(b.i) || ACADEMIC.includes(b.i) || ANANTAM.includes(b.i) || b.i === 1174 || b.i === 1177) continue; // built by hand in agira.js, courts.js, halls.js and anantam.js; 1174 and 1177 are second copies of Neeram and Vyom
     if (!k || (b.i >= 1000 && inside(DECK_POLY, ...c))) continue;
     B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1, directorate: b.i === 200 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
@@ -160,18 +161,6 @@ export function buildCampus(D, sc, tex, X) {
   }
   function pool(p, y, c) { const g = new T.BufferGeometry(), v = p.map((q) => new T.Vector2(...q)), a = []; for (const t of T.ShapeUtils.triangulateShape(v, [])) { let [i, j, k] = t; if ((p[j][0] - p[i][0]) * (p[k][1] - p[i][1]) - (p[j][1] - p[i][1]) * (p[k][0] - p[i][0]) > 0) [j, k] = [k, j]; for (const q of [i, j, k]) a.push(p[q][0], y, p[q][1]); } g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, waterMat(c)); m.receiveShadow = true; sc.add(m); return m; }
 
-  /* gates */
-  const tiled = (k, u, y, v, w, h, c) => k.B(u, y + h / 2, v, w, h, w, c, { k: 'r' });
-  { // Bhadson Road gate beside TSLAS: guard room, iron leaves, black granite block
-    const k = at(J(1306, 311), 0.245 + TURN), W = '#d3cdc0', q9 = Math.PI / 2; k.B(-0.5, 1.45, 5.6, 3.4, 2.9, 2.8, W); k.B(-0.3, 3.05, 5.5, 4.8, 0.3, 4.6, '#b9b3a7'); k.B(1.22, 1.7, 5.6, 0.06, 1.2, 1.7, '#1c2529', { k: 'g' }); k.S(-0.5, 5.6, 3.4, 2.8, 3);
-    for (let i = 0; i < 24; i++) { k.B(0.4, 1.2, 4.05 - i * 0.145, 0.04, 2.2, 0.04, '#2a2c30', { s: 1 }); k.B(0.4 - i * 0.15, 1.2, -3.9, 0.04, 2.2, 0.04, '#2a2c30', { s: 1 }); } for (const y of [0.25, 1.2, 2.25]) { k.B(0.4, y, 2.35, 0.07, 0.07, 3.5, '#2a2c30'); k.B(-1.4, y, -3.9, 3.6, 0.07, 0.07, '#2a2c30'); }
-    k.B(0.4, 0.4, -5.9, 3.2, 0.8, 3.2, '#cbbfa6'); k.B(0.4, 2, -5.9, 1.9, 2.5, 1.9, '#17181b'); k.S(0.4, -5.9, 3.2, 3.2, 3); k.T(['THAPAR INSTITUTE', 'OF ENGINEERING', '& TECHNOLOGY'], 1.37, 2.3, -5.9, 1.7, 1, { ry: q9, fg: '#cfae62' }); k.T('TSLAS', 1.4, 2.75, -9, 1.6, 0.5, { ry: q9, bg: '#f3efe6', fg: '#b0452c' }); out.places.push({ n: 'Bhadson Road Gate', c: k.Q(2, 0), go: [k.Q(17, -5), k.Q(0, 0), 2], key: 1 });
-  }
-  { // western gate: red hut between two pairs of cream slatted gates
-    const k = at(J(287.6, 547), Math.PI + 0.02 + TURN), D1 = '#1d1e21'; k.B(0, 1.25, 0, 2.3, 2.5, 2.3, '#8f3a2c'); k.B(1.17, 1.6, 0, 0.06, 0.95, 1.1, '#1c2529', { k: 'g' }); tiled(k, 0, 2.5, 0, 3.5, 1.2, '#a5604a'); k.S(0, 0, 2.3, 2.3, 3);
-    for (const s of [-1, 1]) { for (const v of [2.45, 7.8]) k.B(0, 1.2, s * v, 0.28, 2.5, 0.28, D1); for (let i = 0; i < 9; i++) if (s > 0) k.B(0, 0.3 + i * 0.22, 5.1, 0.06, 0.15, 5.1, '#d9cfb4'); else { k.B(0, 0.3 + i * 0.22, -6.5, 0.06, 0.15, 2.5, '#d9cfb4'); k.B(-1.25, 0.3 + i * 0.22, -2.6, 2.5, 0.15, 0.06, '#d9cfb4'); } }
-    out.places.push({ n: 'Back Gate', c: k.Q(2, 0), go: [k.Q(16, 4), k.Q(0, 0), 2], key: 1 });
-  }
   /* boundary walls */
   const WL = { arch: [2.3, '#94452f', '#d9ccae'], brick: [2.4, '#8a4432', '#a9a08e'], iron: [0.6, '#d9d5ca', '#c6c1b4'], plaster: [2.5, '#c9bfa8', '#aba28d'], red: [1.7, '#a4503f', '#c08a78'] };
   for (const t in WL) for (const l of D.walls[t] || []) for (let i = 1; i < l.length; i++) {

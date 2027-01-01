@@ -1,3 +1,4 @@
+import { reception, noticeboard } from './residenceDetails.js';
 // The two older courtyard hostels: Amritam Hall (B) and Prithvi Hall (C).
 // Outlines and courtyards come from the map and satellite roof; fronts from July 2025 photos with GPS; courtyards from the
 // hostel directory's photos and residents' tour videos. A branch hides the middle of Prithvi's motto: 'Living' is a guess. The outer walls away from the entrance are partly guessed.
@@ -96,6 +97,12 @@ export function buildCourts(api, K) {
     for (const [p, q] of [[0.2, w0], [w1, W - 0.2]]) { k.B((p + q) / 2, 1.7, -h.d, q - p, 3.3, 0.16, '#efece4'); k.S((p + q) / 2, -h.d, q - p, 0.3, 4); } k.B(0.24, 1.7, (gz - h.d) / 2, 0.06, 3.3, h.d - h.in, '#efece4'); k.B(W - 0.24, 1.7, (gz - h.d) / 2, 0.06, 3.3, h.d - h.in, '#efece4');
     k.B(2.6, FLR + 0.55, -h.d + 2.6, 3, 1.1, 0.8, '#5a3a28'); k.S(2.6, -h.d + 2.6, 3, 0.8, 1); for (const v of [gz - 2.2, gz - 5]) { k.B(W - 1.1, FLR + 0.24, v, 0.9, 0.46, 2.2, '#7b2f2a'); k.B(W - 0.7, FLR + 0.62, v, 0.2, 0.5, 2.2, '#6b2723'); k.S(W - 1.1, v, 0.9, 2.2, 1); }
     k.B((w0 + w1) / 2, 3.2, -h.d, w1 - w0, 0.42, 0.16, '#efece4'); // over the way through
+    noticeboard(k,2.74,FLR+1.92,-h.d+.14,B?'#334b5c':'#235544');
+    for(let j=1;j<W;j++)k.B(j,FLR+.003,(gz-h.d)/2,.012,.006,h.d+gz,'#b5ad9e');
+    for(let j=1;j<h.d+gz;j++)k.B(cx,FLR+.003,gz-j,W-.4,.006,.012,'#b5ad9e');
+    for(const x of [1.02,4.51])K.pot(k,x,-h.d+1.31,FLR,1.17,B?'#85402f':'#315b55');
+    reception(k,2.6,FLR+1.1,-h.d+2.6,C.name,B?'#284357':'#34554a');
+    out.places.push({n:C.name+' · Lobby',c:k.Q(cx+.99,gz-1.53),go:[k.Q(cx+.99,gz-1.53),k.Q(3,-h.d+2),1.85],y:FLR,key:1});
     const len = -h.d - V, mv = (V - h.d) / 2; k.B((w0 + w1) / 2, FLR - 0.02, mv, w1 - w0, 0.04, len, '#dcd8cd'); k.B((w0 + w1) / 2, 3.05, mv, w1 - w0, 0.12, len, '#f1eee6'); k.B((x0 + x1) / 2, FLR - 0.02, V + 1.6, x1 - x0, 0.045, 3.2, '#dcd8cd'); k.B((x0 + x1) / 2, 3.06, V + 1.6, x1 - x0, 0.12, 3.2, '#f1eee6');
     for (const [u, s] of [[w0, -1], [w1, 1]]) { const l = len - 3.2, v = -h.d - l / 2; k.B(u + s * 0.08, 1.55, v, 0.16, 3, l, '#efece4'); k.S(u + s * 0.08, v, 0.2, l, 4); const e = s < 0 ? x0 : x1; k.B((u + e) / 2, 1.55, V + 3.28, Math.abs(e - u), 3, 0.16, '#efece4'); k.S((u + e) / 2, V + 3.28, Math.abs(e - u), 0.2, 4); for (let i = 0; i < Math.floor(l / 3.4); i++) k.B(u - s * 0.02, FLR + 1.05, -h.d - 1.8 - i * 3.4, 0.06, 2.1, 0.95, B ? '#c9a21f' : '#a2281f'); }
     k.B((x0 + x1) / 2, 1.55, V - 0.08, x1 - x0, 3, 0.16, '#efece4'); k.S((x0 + x1) / 2, V - 0.08, x1 - x0, 0.2, 4); for (let v = -h.d - 2; v > V; v -= 5) k.B((w0 + w1) / 2, 2.96, v, 1.2, 0.04, 0.18, '#fff4df', { k: 'e' });

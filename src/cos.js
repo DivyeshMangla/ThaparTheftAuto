@@ -5,14 +5,16 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const COS = 47;
-const C = [-528.1, -38.8], R = 139.3, STEP = 2.6, N = 17, A0 = 157.6, G = 0.45, F1 = 4.65, D2 = Math.PI / 180, STAIRS = [5, 10], OPEN = 14; // bays 14 to 16 have an open terrace upstairs
+const C = [-528.1, -38.8], R = 139.3, STEP = 2.6, N = 18, A0 = 157.6, G = 0.45, F1 = 4.65, D2 = Math.PI / 180, STAIRS = [5, 11], OPEN = 15; // bays 15 to 17 have an open terrace upstairs
 const BRICK = '#a0654e', CREAM = '#dccdb4', WHITE = '#e9e7e1', SOFFIT = '#d6c9b0', STEEL = '#6f3527', SHUT = '#8b8f8c';
-const SHOPS = [['Bombay Munchery', '#7a1f1a'], ['Wrapchik', '#c4571a'], ['Honey Cafe', '#2b2320'], ['Iqbal Juice Corner', '#2f6b33'], ['Laundry', '#24507c'], 0, ['Sips and Bites', '#5a2540'], ['Pizza Nation', '#a3241c'], ['Chai Nagri', '#3b2a20'], ["Kabir's Store", '#1f4f8a'], 0, ['Stationery Store', '#2c4a63'], ['Fashion Point', '#7b2d58'], ['Shadow', '#1d1d20'], null, ['Rudra Enterprise', '#8a3a1c'], null];
+const SHOPS = [['Bombay Munchery', '#7a1f1a'], ['Wrapchik', '#c4571a'], ['Honey Cafe', '#2b2320'], ['Iqbal Juice Corner', '#2f6b33'], ['Laundry', '#24507c'], 0, ['Sips and Bites', '#5a2540'], ['Pizza Nation', '#a3241c'], ['Chai Nagri', '#3b2a20'], ['Dessert Club', '#934766'], ["Kabir's Store", '#1f4f8a'], 0, ['Stationery Store', '#2c4a63'], ['Fashion Point', '#7b2d58'], ['Shadow', '#1d1d20'], null, ['Rudra Enterprise', '#8a3a1c'], null];
 
 export function buildCOS(api, K) {
-  const { at, out, mats } = api, bk = { k: 'bk' }, pl = { k: 'pl' }, s1 = { s: 1 }, gl = { k: 'g' }, half = Math.tan((STEP / 2) * D2);
+  const { at, out, mats } = api, bk = { k: 'bk' }, pl = { k: 'pl' }, s1 = { s: 1 }, gl = { k: 'g' };
   const P = (r, a) => [C[0] + Math.cos(a * D2) * r, C[1] + Math.sin(a * D2) * r], ring = (r0, r1, a0, a1, n = Math.ceil(Math.abs(a1 - a0) / 1.3)) => { const p = []; for (let i = 0; i <= n; i++) p.push(P(r1, a0 + ((a1 - a0) * i) / n)); for (let i = n; i >= 0; i--) p.push(P(r0, a0 + ((a1 - a0) * i) / n)); return p; };
-  const E0 = A0 + STEP / 2, E1 = A0 - (N - 0.5) * STEP; // the two ends of the arc
+  // Five frontages share the original four-bay arc between fixed OAT stairs.
+  const slot = i => i<=5 ? i : i>=11 ? i-1 : 5.5+(i-5.5)*.8;
+  const E0 = A0 + STEP / 2, E1 = A0 - (slot(N-1)+.5) * STEP; // the two ends of the arc
   const zone = { p: ring(124.2, 143, E1 - 0.6, E0 + 1.15), floors: [], solids: [] }; zone.x0 = Math.min(...zone.p.map((q) => q[0])); zone.x1 = Math.max(...zone.p.map((q) => q[0])); zone.z0 = Math.min(...zone.p.map((q) => q[1])); zone.z1 = Math.max(...zone.p.map((q) => q[1])); (out.zones ||= []).push(zone);
   const wallOff = (p, y0, y1) => { const x = p.reduce((s, q) => s + q[0], 0) / p.length, z = p.reduce((s, q) => s + q[1], 0) / p.length; zone.solids.push({ p, x, z, y0, y1, r: Math.max(...p.map((q) => Math.hypot(q[0] - x, q[1] - z))) + 0.6 }); }, floor = (p, h) => zone.floors.push({ p, h });
   const brick = mats.brick(BRICK), cream = mats.plaster(CREAM), white = mats.plaster(WHITE), parts = { brick: [], cream: [], white: [] };
@@ -24,7 +26,7 @@ export function buildCOS(api, K) {
   const terrace = (i) => i >= OPEN;
 
   for (let i = 0; i < N; i++) {
-    const a = A0 - i * STEP, k = at(P(R, a), (a - 90) * D2), W = 2 * R * half, w = (v) => 2 * (R + v) * half + 0.03, stair = STAIRS.includes(i), open = terrace(i), HO = 2.12; // HO: half the shop opening
+    const a = A0 - slot(i) * STEP, k = at(P(R, a), (a - 90) * D2), half=Math.tan(STEP*D2*(i>5&&i<11?.4:.5)), W = 2 * R * half, w = (v) => 2 * (R + v) * half + 0.03, stair = STAIRS.includes(i), open = terrace(i), HO = 2.12; // HO: half the shop opening
     const Z = (u0, u1, v0, v1) => [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)];
     /* raised arcade floor, two steps down to the square, pale edge */
     k.B(0, G / 2, -1.35, w(1.1), G, 5.1, '#b7a893', { k: 'pv' }); k.B(0, G - 0.03, 1.16, w(1.2), 0.1, 0.16, '#ddd6c8'); k.B(0, 0.15, 1.42, w(1.6), 0.3, 0.42, '#c9c0b0', pl); floor(Z(-w(1.2) / 2, w(1.2) / 2, -3.95, 1.24), G); floor(Z(-w(1.63) / 2, w(1.63) / 2, 1.2, 1.65), 0.25);
@@ -52,8 +54,31 @@ export function buildCOS(api, K) {
     const vb = -3.95, wb = w(vb); if (!stair) {
       const q = SHOPS[i]; k.B(0, 2.5, vb - 0.12, wb, 4.2, 0.2, CREAM, pl); k.B(0, 4.36, -9.6, wb, 0.5, 11.2, SOFFIT, pl); wallOff(Z(-wb / 2, wb / 2, vb - 11.2, vb), 0, F1 - 0.05);
       if (q) { k.B(0, 1.78, vb + 0.02, 4.1, 2.62, 0.1, '#1a2023', gl); for (const s of [-1, 1]) k.B(s * 2.12, 1.8, vb + 0.06, 0.14, 2.7, 0.18, '#3c3f41'); k.B(0, 3.72, vb + 0.16, 4.5, 0.95, 0.16, q[1]); k.T(q[0], 0, 3.72, vb + 0.25, 4.3, 0.85, { glow: 0.35 }); k.B(0, 3.18, vb + 0.24, 4.4, 0.22, 0.34, SHUT); } else for (let j = 0; j < 27; j++) k.B(0, 0.52 + j * 0.1, vb + 0.03 + (j % 2) * 0.012, 4.2, 0.105, 0.05, j % 2 ? '#80847f' : SHUT, s1);
-      if (i % 2 === 0) K.acUnit(k, 2.55, 3.95, vb + 0.2);
+      if(q){
+        const metal='#9c9b90';
+        for(const x of [-1.24,0,1.24]) k.B(x,1.8,vb+.109,.06,2.6,.07,metal);
+        for(const y of [.62,2.66]) k.B(0,y,vb+.116,4.1,.065,.076,metal);
+        for(const x of [-.13,.13]) k.C(x,1.56,vb+.2,.018,.54,'#c4bb99');
+        const food=/Munchery|Wrap|Honey|Juice|Bites|Pizza|Chai|Dessert/.test(q[0]);
+        if(food){
+          k.B(1.61,1.81,vb+.17,.78,1.26,.11,'#75492e');
+          k.T(['MENU','•  •  •'],1.61,2.18,vb+.24,.7,.32,{bg:'#273634',fg:'#f9d29a'});
+          k.B(1.61,1.57,vb+.232,.7,.87,.013,'#273634');
+          for(let j=0;j<7;j++){
+            k.B(1.48,1.89-j*.1,vb+.25,.29+j%3*.04,.022,.01,'#ded8c6');
+            k.B(1.85,1.89-j*.1,vb+.25,.1,.023,.01,'#f9d29a');
+          }
+        }
+        for(const x of [-1.5,1.5])k.B(x,3.2,vb+.36,.66,.043,.14,'#ffedc1',{k:'e'});
+      }
+      if (i % 2 === 0 && (i<=5||i>=11)) K.acUnit(k, 2.55, 3.95, vb + 0.2);
       if (q && i % 3 === 0) { k.B(-1.2, 0.95, vb + 0.75, 1.3, 1, 0.7, '#7d3a32', s1); k.B(-1.2, 1.48, vb + 0.75, 1.36, 0.06, 0.76, '#d5d3cc', s1); wallOff(Z(-1.9, -0.5, vb, vb + 1.15), 0, 2); }
+      if(q&&i%3===0){
+        for(let j=0;j<4;j++) {
+          k.C(-1.63+j*.24,1.642,vb+.75,.086,.262,j%2?'#d1b790':'#a99876');
+          k.C(-1.63+j*.24,1.78,vb+.75,.092,.03,'#e9e6d7');
+        }
+      }
       /* upstairs: activity rooms behind the street, or the open terrace */
       if (open) { k.B(0, F1 - 0.05, -9.4, wb, 0.12, 11, '#b0a797', pl); floor(Z(-wb / 2, wb / 2, -15.1, -3.9), F1); for (const u of [-W / 2 + 0.3]) k.B(u, 6.4, -4.2, 0.4, 3.6, 0.4, CREAM, pl); k.B(0, 8, -4.2, wb, 0.42, 0.42, CREAM, pl); k.B(0, F1 + 0.5, -14.95, w(-14.9), 1, 0.24, CREAM, pl); k.B(0, F1 + 1.04, -14.95, w(-14.9), 0.1, 0.34, '#a4604c'); wallOff(Z(-3, 3, -15.1, -14.8), F1, 7); }
       else {
@@ -91,7 +116,7 @@ export function buildCOS(api, K) {
   for (const [a, b] of [[P(124.3, 130.1), [-600.4, 49.4]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); for (const h of [0.35, 0.65, 1]) k.B(L / 2, F1 + h, 0, L, 0.05, 0.05, STEEL); for (let i = 0; i <= 4; i++) k.B((i * L) / 4, F1 + 0.5, 0, 0.06, 1, 0.06, STEEL); }
 
   /* square in front: paving, round planters between the ribs, benches, bins, bollards */
-  (out.keep ||= []).push(ring(124, 151, E1 - 2.5, E0 + 2.5)); for (let i = 0; i < N; i += 2) if (!STAIRS.includes(i)) { const a = A0 - i * STEP, k = at(P(R + 5.6, a), (a - 90) * D2); if (i % 4) { k.B(0, 0.45, 0, 2, 0.09, 0.5, '#7d5a42'); for (const s of [-0.8, 0.8]) { k.B(s, 0.22, 0, 0.09, 0.42, 0.44, '#3b3e40', s1); } k.B(0, 0.78, -0.26, 2, 0.34, 0.06, '#7d5a42', { rx: -0.15 }); } else { k.C(0, 0.3, 0, 0.85, 0.6, '#b9ad9a'); const q = k.Q(0, 0); K.ball(q[0], 0.95, q[1], 0.75, 0.62); } if (i % 6 === 0) { k.B(2.4, 0.5, -0.4, 0.5, 0.8, 0.42, '#23664a'); k.B(2.4, 0.95, -0.4, 0.54, 0.14, 0.46, '#1b5039'); } }
+  (out.keep ||= []).push(ring(124, 151, E1 - 2.5, E0 + 2.5)); for (let i = 0; i < N; i += 2) if (!STAIRS.includes(i)) { const a = A0 - slot(i) * STEP, k = at(P(R + 5.6, a), (a - 90) * D2); if (i % 4) { k.B(0, 0.45, 0, 2, 0.09, 0.5, '#7d5a42'); for (const s of [-0.8, 0.8]) { k.B(s, 0.22, 0, 0.09, 0.42, 0.44, '#3b3e40', s1); } k.B(0, 0.78, -0.26, 2, 0.34, 0.06, '#7d5a42', { rx: -0.15 }); } else { k.C(0, 0.3, 0, 0.85, 0.6, '#b9ad9a'); const q = k.Q(0, 0); K.ball(q[0], 0.95, q[1], 0.75, 0.62); } if (i % 6 === 0) { k.B(2.4, 0.5, -0.4, 0.5, 0.8, 0.42, '#23664a'); k.B(2.4, 0.95, -0.4, 0.54, 0.14, 0.46, '#1b5039'); } }
   for (let i = 0; i < 14; i++) { const q = P(150.4, A0 - 1 - i * 2.9); api.cyl(q[0], 0.42, q[1], 0.07, 0.84, '#c2451f', s1); api.cyl(q[0], 0.62, q[1], 0.073, 0.12, '#e9e7e1', s1); }
   const m = P(R, 134.2);
   out.places.push({ n: 'COS Complex', c: m, go: [P(R + 17, 139.5), P(R - 2, 131.8), 3.6], key: 1 }, { n: 'COS arcade', c: P(R - 2, 150), go: [P(R - 2.6, 152.6), P(R - 2.6, 143), 2.0], y: G, key: 1 }, { n: 'Cultural Street', c: P(R - 2, 126), go: [P(R - 2.3, 129.5), P(R - 2.5, 120), 6.1], y: F1, key: 1 });
