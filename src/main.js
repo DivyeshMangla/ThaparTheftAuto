@@ -8,6 +8,7 @@ import { build, SUN, DECK_POLY, VOIDS, TOWERS, STAIR, SOF, SEATS, DECK, deckY, i
 import { giMaterial } from './stone.js';
 import { U, lit, groundMat, skyDome, pieces, GI } from './shaders.js';
 import { stage } from './stage.js';
+import { createHostels } from './hostels.js';
 import { buildCampus } from './campus.js';
 import { growTrees } from './trees.js';
 import { planPaths, plantPaths, buildPaths, besideTrack } from './paths.js';
@@ -237,6 +238,7 @@ async function sharpen() {
 }
 
 /* people-height camera, floors and walls */
+const hostels = createHostels(sc,camp);
 const VIEWS = {
   1: { n: 'East ramp', p: [172, 0, 41.5], l: [70, 13, 47], f: 62 }, 2: { n: 'Library, long face', p: [119, 0, 58], l: [93, 18, 98], f: 60 }, 3: { n: 'Between the towers', p: [22.5, 0, 95.8], l: [75, 13, 70], f: 58 },
   4: { n: 'Under the podium', p: [74, 0, 82], l: [92, 3.4, 58], f: 66, g: 1 }, 5: { n: 'The big steps', p: [73, 0, 58], l: [100, 8.4, 56], f: 66, g: 1 }, 6: { n: 'West ramp', p: [-70, 0, 126], l: [40, 13.5, 85], f: 60 },
@@ -257,6 +259,7 @@ const level = (q, a, b) => {
   return q.solids.some((s) => s.y1 > h + 0.5 && s.y0 < h + 1.6 && Math.abs(s.x - a) < s.r && Math.abs(s.z - b) < s.r && (inside(s.p, a, b) || edgeDist(s.p, a, b) < 0.28)) ? null : h;
 };
 const ground = (nx, nz) => { // height you may stand at, or null
+  const roomHeight = hostels.ground(nx,nz,y); if (roomHeight !== undefined) return roomHeight;
   const zn = zoneAt(nx, nz); if (zn) return level(zn, nx, nz);
   if (nx < -1600 || nx > 1100 || nz < -1000 || nz > 1100) return null;
   for (const t of TOWERS) if (inside(t.p, nx, nz) || edgeDist(t.p, nx, nz) < 0.35) return null;
@@ -272,6 +275,7 @@ const ground = (nx, nz) => { // height you may stand at, or null
 let fly = false;
 const FLYTEXT = 'Flying: WASD move, Space up, C down, Shift fast, F land';
 const landY = () => { // where you would come down from here, or null over a roof
+  const roomHeight = hostels.ground(x,z,y); if (roomHeight !== undefined) return roomHeight;
   const zn = zoneAt(x, z); if (zn) return level(zn, x, z);
   if (TOWERS.some((t) => inside(t.p, x, z)) || (y < DECK - 1 || !inside(DECK_POLY, x, z) ? blocked(x, z) : false)) return null;
   if (inStair(x, z) && !underStair(x, y)) return stairY(x, z);
@@ -284,6 +288,11 @@ const toggleFly = () => {
   if (h === null || ground(x, z) === null) { y = old; $('ui').textContent = 'Can\'t land here. Move to open ground and press F'; return; }
   fly = false; $('ui').textContent = 'Walking. F to fly';
 };
+addEventListener('keydown', e => {
+  if (e.repeat || fly || !['KeyE','KeyR'].includes(e.code)) return;
+  const destination = hostels.use(e.code === 'KeyR');
+  if (destination) [x,z,y] = destination;
+});
 const K = {}; addEventListener('keydown', (e) => { K[e.code] = 1; if (e.code === 'Space') e.preventDefault(); if (e.code === 'KeyF' && !e.repeat) toggleFly(); if (e.code === 'KeyM' && !e.repeat) { $('map').hidden = !$('map').hidden; if (!$('map').hidden) document.exitPointerLock?.(); } const v = VIEWS[e.key]; if (v) look(v); }); addEventListener('keyup', (e) => (K[e.code] = 0)); addEventListener('blur', () => Object.keys(K).forEach((k) => (K[k] = 0)));
 $('start').onclick = () => { $('start').hidden = true; R.domElement.requestPointerLock?.()?.catch?.(() => {}); }; R.domElement.onclick = () => R.domElement.requestPointerLock?.()?.catch?.(() => {});
 addEventListener('mousemove', (e) => { if (!document.pointerLockElement) return; yaw -= e.movementX * 0.0021; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0021)); });
@@ -307,6 +316,7 @@ function frame(dt) {
   cam.position.set(x, y + 1.65, z); cam.rotation.set(pitch, yaw, 0, 'YXZ');
   const ax = Math.round((x - Math.sin(yaw) * 55) / 8) * 8, az = Math.round((z - Math.cos(yaw) * 55) / 8) * 8, k = ax + ',' + az;
   const pk = Math.round(x / 5) + ',' + Math.round(z / 5) + (y > 45 ? 'h' : y > 30 ? 'm' : y > 14 ? 'l' : ''); if (pk !== plantKey) { plantKey = pk; sets.forEach((f) => f(x, z, y)); for (const s of camp.small) s.visible = Math.hypot(s.userData.c.x - x, y, s.userData.c.z - z) < 90 + s.userData.r; R.shadowMap.needsUpdate = true; }
+  if (hostels.update(x,y,z,dt,fly,yaw)) R.shadowMap.needsUpdate = true;
   U.uTime.value += dt; whereAmI();
   if (k !== anchor) { anchor = k; sun.target.position.set(ax, 0, az); sun.position.copy(sun.target.position).addScaledVector(sunV, 200); sun.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true; }
   const under = y < 1 && inside(DECK_POLY, x, z) && (!VOIDS.some((p) => inside(p, x, z)) || (inStair(x, z) && underStair(x, y))) ? 4.8 : 1; adapt += (under - adapt) * (snap ? 1 : Math.min(1, dt * 1.6)); snap = false; R.toneMappingExposure = EXPO * adapt;

@@ -6,12 +6,8 @@ import { inside, edgeDist } from './geometry.js';
 import { pieces } from './shaders.js';
 const FH = 3.28, DK = 6.56, SO = 11.95, SL = 13.1, TOP = 31.4, RED = '#8f302a', RED2 = '#7a2823', CON = '#a09a90', CON2 = '#8b867d', PAV = '#a3a19b', FR = '#d9d9d4', IRON = '#5b1f1c';
 /* corners: A, B on the straight side (narrow end first), C, D round the cut corner, E back at the narrow end */
-const TW = {
-  N: [[-817.7, 185.9], [-767.2, 184.9], [-766.5, 159.4], [-774.8, 153.1], [-817.2, 167.6]], C: [[-849.3, 201.8], [-799.4, 204.7], [-800.5, 227.4], [-809.3, 235.3], [-850.5, 221.3]],
-  E: [[-766.3, 201.9], [-766.8, 253.5], [-741.4, 253.7], [-734.2, 243], [-747.5, 203.1]], S: [[-764.3, 284], [-819.7, 282.9], [-818.2, 256.4], [-808.7, 249.8], [-768.2, 263.8]],
-  W: [[-887.9, 203.1], [-886.5, 153.1], [-860.9, 152.7], [-853.7, 162.1], [-869.1, 203]], SW: [[-854.2, 248.2], [-905.9, 248.4], [-906.1, 274.5], [-893.3, 281.4], [-854.8, 267]],
-};
-const BLOCK = { N: 'A', E: 'B' };
+import { towers as TW } from './hostelPlan.js';
+import {tableSetting,weights} from './hostelAmenities.js';
 /* a point of the architects' plan (pixels) in campus metres */
 const P = (x, y) => { const s = 0.17332, c = 0.99998, n = 0.005864, dx = x - 53, dy = y - 64; return [-917.4 + s * (c * dx - n * dy), 153.3 + s * (n * dx + c * dy)]; };
 const poly = (...q) => q.map((v) => P(...v)), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], mid = (p) => p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]);
@@ -28,8 +24,6 @@ export function buildAnantam(api, K) {
   const face = (a, b, ref) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); let n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; if ((ref[0] - a[0]) * n[0] + (ref[1] - a[1]) * n[1] > 0) n = [-n[0], -n[1]]; const rev = (b[0] - a[0]) * n[1] - (b[1] - a[1]) * n[0] < 0; return { k: at(rev ? b : a, Math.atan2(-n[0], n[1])), L, r: (s, t) => (rev ? [L - t, L - s] : [s, t]) }; };
   /* red skin: pressed metal sheet with tall uneven slots, and fins standing off it */
   const skin = (k, u0, u1, y0, y1, step = 1.28, odd = 0) => { quad('slot', k, u0, u1, y0, y1, 0, 1.6); const n = Math.max(1, Math.round((u1 - u0) / step)); for (let i = 0; i <= n; i++) { const o = rn() * 0.35, u = u0 + (i * (u1 - u0)) / n, d = (i + odd) % 3 === 0 ? 0.42 : 0.26; k.B(u, (y0 + y1 + o) / 2, d / 2, 0.075, y1 - y0 + o, d, i % 2 ? RED : RED2); } for (const y of [y0 + 0.05, y1 - 0.05]) k.B((u0 + u1) / 2, y, 0.02, u1 - u0, 0.1, 0.1, RED2); };
-  /* rooms behind it: doors and windows, one slab a floor */
-  const rooms = (k, u0, u1, y0, y1, v = -1.35) => { quad('room', k, u0, u1, y0, y1, v, 3.4, FH); for (let y = Math.ceil((y0 - 0.1) / FH) * FH; y < y1; y += FH) k.B((u0 + u1) / 2, y - 0.12, v / 2, u1 - u0, 0.24, -v - 0.1, CON); };
   const bars = (k, u0, u1, y0, h = 1.1, v = 0, col = IRON) => { quad('rail', k, u0, u1, y0, y0 + h, v, 1.6, h * 1.0001); k.B((u0 + u1) / 2, y0 + h, v, u1 - u0, 0.07, 0.1, col); };
   const flat = (p, y, mat, holes = [], up = 1, m = 1) => { const s = new T.Shape(p.map((q) => new T.Vector2(q[0], -q[1]))); for (const h of holes) s.holes.push(new T.Path(h.map((q) => new T.Vector2(q[0], -q[1])))); const g = new T.ShapeGeometry(s); g.rotateX(-Math.PI / 2); if (up < 0) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.computeVertexNormals(); } g.translate(0, y, 0); const uv = g.attributes.uv, po = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, po.getX(i) / m, po.getZ(i) / m); return K.put(g, mat, 'anantam_flat'); };
   const tex = (w, h, draw, col = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (col) t.colorSpace = T.SRGBColorSpace; return t; };
@@ -38,34 +32,55 @@ export function buildAnantam(api, K) {
   const conM = () => pieces({ map: concrete, roughness: 0.88, side: T.DoubleSide }, 'ancon'), con = (k, u0, u1, y0, y1, v = 0) => quad('con', k, u0, u1, y0, y1, v, 4.8);
 
   /* ---- towers ---- */
-  const cores = [], under = [];
+  const cores = [], links = [];
   for (const [id, p] of Object.entries(TW)) {
     const [A, B, C, D, E] = p, ref = mid(p), L = Math.hypot(B[0] - A[0], B[1] - A[1]), U = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], s = Math.sign(U[0] * (ref[1] - A[1]) - U[1] * (ref[0] - A[0])), V = [-U[1] * s, U[0] * s], at2 = (u, w) => [A[0] + U[0] * u + V[0] * w, A[1] + U[1] * u + V[1] * w];
-    const uc = L * 0.585, un = L * 0.735, nd = 13, du = (q) => (q[0] - A[0]) * U[0] + (q[1] - A[1]) * U[1], dw = (q) => (q[0] - A[0]) * V[0] + (q[1] - A[1]) * V[1], tE = (uc - du(E)) / (du(D) - du(E)), G = mix(E, D, tE), wc = dw(G);
-    const w1 = wc * 0.36, w2 = w1 + 6.4, rd = 5.6, core = [A, at2(uc, 0), at2(uc, w1), at2(uc - rd, w1), at2(uc - rd, w2), at2(uc, w2), G, E]; cores.push([A, at2(uc, 0), G, E]); solid(core, 0, TOP); under.push([at2(uc, 0), B, C, D, G]);
+    const uc = L * 0.585, un = L * 0.735, nd = 13, du = (q) => (q[0] - A[0]) * U[0] + (q[1] - A[1]) * U[1], dw = (q) => (q[0] - A[0]) * V[0] + (q[1] - A[1]) * V[1];
+    const G = mix(E, D, (uc - du(E)) / (du(D) - du(E))); cores.push([A, at2(uc, 0), G, E]);
     const run = (a, b, f) => { const q = face(a, b, ref); f(q.k, q.L, q.r); };
     /* straight side, with the framed opening in front of the gap */
-    run(A, B, (k, l, r) => { let [a, b] = r(0, uc); skin(k, a, b, 0.25, SL); skin(k, a, b, SL, TOP, 1.28, 1); rooms(k, a, b, 0, TOP - 1.2); [a, b] = r(uc, un); skin(k, a, b, SL, 16.8); skin(k, a, b, 29.6, TOP); for (const u of [a, b]) k.B(u, 23.2, -0.3, 0.14, 12.8, 0.8, RED2); for (const y of [16.8, 29.6]) k.B((a + b) / 2, y, -0.3, b - a, 0.14, 0.8, RED2); [a, b] = r(un, l); skin(k, a, b, SL, TOP); rooms(k, a, b, SL, TOP - 1.2); [a, b] = r(uc, l); k.B((a + b) / 2, (SO + SL) / 2, -0.25, b - a, SL - SO, 0.7, '#b9b4aa', pl); });
-    for (const [a, b] of [[B, C], [C, D]]) run(a, b, (k, l) => { skin(k, 0, l, SL, TOP); rooms(k, 0, l, SL, TOP - 1.2); k.B(l / 2, (SO + SL) / 2, -0.25, l + 0.1, SL - SO, 0.7, '#b9b4aa', pl); });
-    run(D, G, (k, l) => { skin(k, 0, l, SL, TOP); rooms(k, 0, l, SL, TOP - 1.2); k.B(l / 2, (SO + SL) / 2, -0.25, l, SL - SO, 0.7, '#b9b4aa', pl); });
-    for (const [a, b] of [[G, E], [E, A]]) run(a, b, (k, l) => { skin(k, 0, l, 0.25, SL, 1.28, 1); skin(k, 0, l, SL, TOP); rooms(k, 0, l, 0, TOP - 1.2); });
+    run(A, B, (k, l, r) => { let [a, b] = r(0, uc); skin(k, a, b, 0.25, SL); skin(k, a, b, SL, TOP, 1.28, 1); [a, b] = r(uc, un); skin(k, a, b, SL, 16.8); skin(k, a, b, 29.6, TOP); for (const u of [a, b]) k.B(u, 23.2, -0.3, 0.14, 12.8, 0.8, RED2); for (const y of [16.8, 29.6]) k.B((a + b) / 2, y, -0.3, b - a, 0.14, 0.8, RED2); [a, b] = r(un, l); skin(k, a, b, SL, TOP); [a, b] = r(uc, l); k.B((a + b) / 2, (SO + SL) / 2, -0.25, b - a, SL - SO, 0.7, '#b9b4aa', pl); });
+    for (const [a, b] of [[B, C], [C, D]]) run(a, b, (k, l) => { skin(k, 0, l, SL, TOP); k.B(l / 2, (SO + SL) / 2, -0.25, l + 0.1, SL - SO, 0.7, '#b9b4aa', pl); });
+    run(D, G, (k, l) => { skin(k, 0, l, SL, TOP); k.B(l / 2, (SO + SL) / 2, -0.25, l, SL - SO, 0.7, '#b9b4aa', pl); });
+    for (const [a, b] of [[G, E], [E, A]]) run(a, b, (k, l) => { skin(k, 0, l, 0.25, SL, 1.28, 1); skin(k, 0, l, SL, TOP); });
     /* gap walls: bare concrete with a grid of windows */
     const gap = (a, b, f) => { const q = face(a, b, f); con(q.k, 0, q.L, SO, TOP - 0.8); const n = Math.max(1, Math.round(q.L / 3.2)), w = q.L / n; for (let y = SL + 0.1; y < TOP - 3; y += FH) for (let i = 0; i < n; i++) { const u = (i + 0.5) * w; q.k.B(u, y + 1.45, 0.03, w * 0.62, 2, 0.06, '#1d2529', { k: 'g' }); q.k.B(u - w * 0.36, y + 1.45, 0.12, 0.14, 2.4, 0.3, CON); q.k.B(u, y + 2.62, 0.14, w, 0.14, 0.34, CON); if (rn() < 0.35) K.acUnit(q.k, u + w * 0.1, y + 0.1, 0.24); } };
     gap(at2(uc, 0), at2(uc, nd), at2(uc - 5, 5)); gap(at2(uc, nd), at2(un, nd), at2((uc + un) / 2, nd + 5)); gap(at2(un, 0), at2(un, nd), at2(un + 5, 5));
     /* under the hanging end */
-    flat([at2(uc, 0), B, C, D, G], SO, conM(), [], -1, 4.8); flat([at2(uc, nd), at2(uc, 0.4), A, E, D, C, B, at2(un, 0.4), at2(un, nd)], TOP - 1.2, pieces({ color: '#a9a499', roughness: 0.95, side: T.DoubleSide }), [], 1);
+    flat([at2(uc, 0), B, C, D, G], SO, conM(), [], -1, 4.8);
     for (let i = 0; i < 5; i++) { const w = 2 + i * 5.9; if (w > dw(D) - 2.2) break; const c = at2(L * 0.8, w), q = at(c, Math.atan2(U[1], U[0])); q.B(0, SO / 2, 0, 5, SO, 0.75, CON, pl); solid([q.Q(-2.5, -0.4), q.Q(2.5, -0.4), q.Q(2.5, 0.4), q.Q(-2.5, 0.4)], 0, SO); if (i % 2) { q.B(0, 0.22, 1.7, 4.4, 0.44, 1.1, CON2, pl); K.hedge(...q.Q(0, 1.7), 4, 0.5, 0.8, -q.th, 0.42); solid([q.Q(-2.2, 1.1), q.Q(2.2, 1.1), q.Q(2.2, 2.3), q.Q(-2.2, 2.3)], 0, 0.9); } }
-    { /* open stair in zigzag flights */ const q = at(at2(L * 0.89, 5), Math.atan2(U[1], U[0])); for (let f = 0; f < 4; f++) { const y = f * 2.95, d = f % 2 ? 1 : -1; for (let j = 0; j < 12; j++) q.B(d * (-1.75 + j * 0.3), y + (j + 0.5) * 0.246, f % 2 ? 0.75 : -0.75, 0.32, 0.26, 1.4, CON2); q.B(d * 2.3, y + 2.85, 0, 1.2, 0.2, 3, CON); q.B(0, y + 2.1, f % 2 ? 1.47 : -1.47, 4.7, 0.5, 0.09, CON, { rz: d * 0.69 }); } q.B(-2.9, SO / 2, 0, 0.3, SO, 3, CON, pl); solid([q.Q(-3, -1.6), q.Q(3, -1.6), q.Q(3, 1.6), q.Q(-3, 1.6)], 0, SO); }
-    /* inner end of the narrow part: door, white bars, lift lobby */
-    { const q = face(at2(uc, 0), G, at2(uc - 5, 5)), k = q.k, R = q.r, [a, b] = R(w1, w2), m = (a + b) / 2, ry = 0; void ry; for (const [c, d] of [[0, a], [b, q.L]]) con(k, c, d, 0, SO); con(k, a, b, 3.1, SO);
-      for (let u = a - 0.6; u < b + 0.6; u += 0.24) k.B(u, 7.5, 0.2, 0.07, 8.8, 0.22, FR); k.B(m, 3.1, 0.15, b - a + 1.2, 0.16, 0.36, FR); for (const u of [a, b]) k.B(u, 1.55, 0.05, 0.1, 3.1, 0.16, '#3b3e41');
-      k.B(m, 0.02, -rd / 2, b - a, 0.05, rd, '#d9d0bd'); k.B(m, 3.12, -rd / 2, b - a, 0.1, rd, '#e9e4d8'); for (const u of [a + 0.03, b - 0.03]) k.B(u, 1.55, -rd / 2, 0.06, 3.1, rd, '#c9ab82'); k.B(m, 1.55, -rd + 0.05, b - a, 3.1, 0.06, '#c9ab82'); for (let y = 0.12; y < 3.05; y += 0.12) k.B(m, y, -rd + 0.1, b - a, 0.018, 0.02, '#7d6547', s1);
-      for (const o of [-1.5, 1.5]) { k.B(m + o, 1.12, -rd + 0.13, 1.3, 2.24, 0.06, '#5f6366'); k.B(m + o, 1.08, -rd + 0.17, 1.1, 2.16, 0.05, '#a9adb0', { k: 'gr' }); k.B(m + o, 1.08, -rd + 0.2, 0.015, 2.16, 0.02, '#3a3c3e', s1); } k.B(m, 1.25, -rd + 0.14, 0.26, 0.5, 0.05, '#a87b45'); k.B(m, 1.36, -rd + 0.17, 0.12, 0.12, 0.02, '#ff5a3a', { k: 'e', s: 1 }); for (const o of [-1.4, 1.4]) k.B(m + o, 3.05, -rd / 2, 0.5, 0.04, 0.5, '#fff0d2', { k: 'e' });
-      const g = b + 2.6 < q.L ? b + 2.2 : a - 2.2; if (BLOCK[id]) { k.T('', g, 2.3, 0.05, 0.8, 0.95, { draw: (c, w, h) => { c.fillStyle = '#d0335a'; c.beginPath(); [[0.5, 0], [1, 0.2], [0.94, 0.72], [0.52, 1], [0.08, 0.76], [0, 0.24]].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `700 ${h * 0.17}px "Segoe UI",sans-serif`; c.fillText('BLOCK', w / 2, h * 0.4); c.font = `800 ${h * 0.36}px "Segoe UI",sans-serif`; c.fillText(BLOCK[id], w / 2, h * 0.76); } }); k.B(g + (g > m ? 1.6 : -1.6), 1.9, 0.04, 1.3, 1.1, 0.06, '#7d1f33'); }
-      /* sky walk door on the deck, and a column of windows */
-      const [e0, e1] = R(wc * 0.74, wc * 0.94); for (let f = 0; f < 3; f++) { const y = 0.4 + f * FH; k.B((e0 + e1) / 2, y + 1.35, 0.04, e1 - e0, 2.5, 0.06, '#27323a', { k: 'g' }); for (let i = 0; i <= 3; i++) k.B(e0 + ((e1 - e0) * i) / 3, y + 1.35, 0.12, 0.16, 2.7, 0.24, CON); k.B((e0 + e1) / 2, y + 2.75, 0.14, e1 - e0 + 0.2, 0.2, 0.3, CON); } }
-    /* roof: red plant room, tanks, machines */
-    { const q = at(at2(L * 0.24, dw(E) * 0.45), Math.atan2(U[1], U[0])); q.B(0, TOP + 0.5, 0, 14, 3.4, 5, RED2); for (let i = 0; i < 9; i++) q.B(-8 + i * 2, TOP - 0.6, 6 * s + (i % 2), 1.1, 1.1, 0.9, '#d3d1ca'); for (let i = 0; i < 4; i++) { const c = at2(L * 0.86, 5 + i * 4.2); box(c[0], TOP - 0.3, c[1], 1.9, 1.8, 1.9, '#d9d8d2', 0, { k: 'c' }); } }
+    // External switchback under the overhang. Match both flights to the actual deck height.
+    const patch = (a,b,c,d) => [at2(a,c),at2(b,c),at2(b,d),at2(a,d)];
+    const span = (a,b,c,d,y,h,color) => {
+      const [x,z]=at2((a+b)/2,(c+d)/2);
+      box(x,y-h/2,z,b-a,h,d-c,color,-Math.atan2(U[1],U[0]));
+    };
+    const start=uc+3.6, stop=start+4.2;
+    for(let j=0;j<2;j++) {
+      const v=4.2+j*1.5;
+      for(let step=0;step<16;step++){
+        const a=start+(j?15-step:step)*4.2/16, b=a+4.2/16, y=(j*16+step+1)*DK/32;
+        span(a,b,v,v+1.5,y,.18,CON2);
+        floor(patch(a-.005,b+.005,v,v+1.5),y);
+        const edge=j?v+1.5:v;
+        span(a,b,edge-.05,edge+.05,y+1,.98,CON);
+      }
+    }
+    for(const v of [4.2,5.7,7.2])solid(patch(start,stop,v-.04,v+.04),0,DK+1);
+    span(stop,stop+1.55,4.2,7.2,DK/2,.2,CON);
+    floor(patch(stop,stop+1.55,4.2,7.2),DK/2);
+    span(stop+1.5,stop+1.6,4.2,7.2,DK/2+1,1,CON);
+    solid(patch(stop+1.5,stop+1.6,4.2,7.2),0,DK);
+    const link=patch(uc+.45,start,-3.5,11.5);
+    links.push(link);
+    span(uc+.45,start,-3.5,11.5,DK,.24,CON);
+    span(uc-.05,uc+.45,8.3,11.5,DK,.24,CON);
+    floor(link,DK);floor(patch(uc-.1,uc+.5,8.3,11.5),DK);
+    for(const [u,a,b] of [[uc+.45,.5,8.3],[start,.5,5.7],[start,7.2,11.5]]){
+      span(u-.05,u+.05,a,b,DK+1.05,1.05,RED);
+      solid(patch(u-.05,u+.05,a,b),DK,DK+1);
+    }
+    { const q = at(at2(L * 0.24, dw(E) * 0.45), Math.atan2(U[1], U[0]));  for (let i = 0; i < 9; i++) q.B(-8 + i * 2, TOP - 0.6, 6 * s + (i % 2), 1.1, 1.1, 0.9, '#d3d1ca'); for (let i = 0; i < 4; i++) { const c = at2(L * 0.86, 5 + i * 4.2); box(c[0], TOP - 0.3, c[1], 1.9, 1.8, 1.9, '#d9d8d2', 0, { k: 'c' }); } }
   }
 
   /* ---- garden deck on columns ---- */
@@ -74,7 +89,13 @@ export function buildAnantam(api, K) {
   const red = tex(1024, 1024, (g, w, h) => { g.fillStyle = '#a5574c'; g.fillRect(0, 0, w, h); for (let r = 0; r < 32; r++) for (let c = -1; c < 6; c++) { const x = c * 170.7 + ((r * 67) % 170), v = rn(); g.fillStyle = `rgba(${v < 0.5 ? '70,30,28' : '225,150,135'},${rn() * 0.22})`; g.fillRect(x, r * 32, 169, 31); } stain(g, w, h, 90, 0.3); g.strokeStyle = 'rgba(45,22,20,.6)'; g.lineWidth = 1.6; for (let r = 0; r < 32; r++) { g.beginPath(); g.moveTo(0, r * 32); g.lineTo(w, r * 32); g.stroke(); for (let c = 0; c < 6; c++) { const x = c * 170.7 + ((r * 67) % 170); g.beginPath(); g.moveTo(x, r * 32); g.lineTo(x, r * 32 + 32); g.stroke(); } } });
   const cut = cores.map((c) => { const m = mid(c); return c.map((q) => [m[0] + (q[0] - m[0]) * 0.985, m[1] + (q[1] - m[1]) * 0.985]); });
   const inD = (x, z) => inside(deck, x, z) && !H.some((h) => inside(h, x, z)) && !cores.some((c) => inside(c, x, z));
-  flat(deck, DK, pieces({ map: red, roughness: 0.85 }, 'andeck'), H, 1, 5.12); flat(deck, DK - 0.55, conM(), H, -1, 4.8); floor(deck, DK, [...H, ...cut]);
+  const stairHoles = Object.values(TW).map(([a,b,,,e]) => {
+    const L = Math.hypot(b[0]-a[0],b[1]-a[1]), c=(b[0]-a[0])/L, s=(b[1]-a[1])/L;
+    const sign = Math.sign((e[1]-a[1])*c-(e[0]-a[0])*s);
+    return [[9,8.55],[13.75,8.55],[13.75,10.95],[9,10.95]].map(([u,v])=>[a[0]+u*c-v*s*sign,a[1]+u*s+v*c*sign]);
+  });
+  const holes = [...H,...stairHoles];
+  flat(deck, DK, pieces({ map: red, roughness: 0.85 }, 'andeck'), holes, 1, 5.12); flat(deck, DK - 0.55, conM(), holes, -1, 4.8); floor(deck, DK, [...H, ...cut]);
   const along = (p, ref, f) => p.forEach((a, i) => { const b = p[(i + 1) % p.length], q = face(a, b, ref || a); f(q, a, b); });
   /* edges: concrete beam, red kerb, bar railing; no railing where a tower stands */
   for (const h of H) h.forEach((a, i) => { const b = h[(i + 1) % h.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); k.B(L / 2, DK - 0.55, 0, L + 0.3, 1.1, 0.36, CON, pl); const n = Math.max(1, Math.round(L / 3)); let st = null; for (let j = 0; j <= n; j++) { const u = ((j + 0.5) * L) / n, m = k.Q(Math.min(u, L), 0), free = j < n && !cores.some((c) => inside(c, ...m) || edgeDist(c, ...m) < 1.2) && (inD(...k.Q(u, 0.8)) || inD(...k.Q(u, -0.8))); if (free && st === null) st = (j * L) / n; if (!free && st !== null) { const e = (j * L) / n; bars(k, st, e, DK, 1.1); k.B((st + e) / 2, DK + 0.06, 0, e - st, 0.16, 0.34, RED2); st = null; } } });
@@ -99,11 +120,16 @@ export function buildAnantam(api, K) {
   for (const [x, z, h] of [[-799, 238, 5.6], [-796, 241, 4.6], [-811, 243, 5], [-845, 259, 5.4], [-771, 197, 5.2]]) out.palms.push([x, z, h]);
 
   /* ---- glass rooms under the deck ---- */
+  const prop=(x,y,z,w,h,d,col,shape)=>box(x,y,z,shape===4?h:w,shape===4?w:h,d,'#'+col.toString(16).padStart(6,'0'),0,
+    shape===4?{k:'c',rz:Math.PI/2,s:1}:shape===1?{k:'c',s:1}:s1);
+  weights(prop,-745.5,265.8);
+  post(-745.5,265.8,2.8,.6,0,1.1);
+  for(const dx of [-1.4,0,1.4])post(-745.5+dx,263.8,.35,1.53,0,.61);
   const HR = DK - 0.6, hall = (r, fl, gapSide, g0, g1) => { const [x0, x1, z0, z1] = r, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; box(cx, 0.02, cz, w, 0.05, d, fl); box(cx, HR - 0.05, cz, w, 0.1, d, '#dcd9d0');
     for (const [a, b, id] of [[[x0, z1], [x1, z1], 's'], [[x0, z0], [x1, z0], 'n'], [[x0, z0], [x0, z1], 'w'], [[x1, z0], [x1, z1], 'e']]) { const { k, L } = face(a, b, [cx, cz]), n = Math.round(L / 1.6), door = id === gapSide; for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n, q = k.Q(u, 0), t = id === 's' || id === 'n' ? q[0] : q[1], op = door && t > g0 && t < g1; if (!op) k.B(u, 1.3, 0, L / n, 2.6, 0.03, '#a9b9be', { k: 'gl' }); k.B(u, 4.2, 0, L / n, 3.2, 0.04, i % 5 === 2 ? '#7f8f94' : '#b9c3c2', { k: 'gl2' }); if (!op) solid([k.Q(u - L / n / 2, -0.08), k.Q(u + L / n / 2, -0.08), k.Q(u + L / n / 2, 0.08), k.Q(u - L / n / 2, 0.08)], 0, HR); k.B((i * L) / n, HR / 2, 0.02, 0.07, HR, 0.14, FR); } for (const y of [0.05, 2.62, 4.2, HR - 0.1]) if (!(door && y < 0.1)) k.B(L / 2, y, 0.02, L, 0.08, 0.12, FR); } };
   { const [x0, x1, z0, z1] = MESS; hall(MESS, '#d8d0bf', 'w', 184, 188);
     for (let x = x0 + 5; x < x1 - 2; x += 8.4) for (const z of [170, 178.5, 187]) if (!(x > -756 && z < 175)) col(x, z, HR, 0.42);
-    const tab = (x, z, y = 0) => { box(x, y + 0.74, z, 3.2, 0.05, 0.8, '#efeeea'); for (const s of [-1.5, 1.5]) box(x + s, y + 0.37, z, 0.05, 0.72, 0.7, '#e4e3df'); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const cx = x - 1.2 + i * 0.8; box(cx, y + 0.45, z + s * 0.68, 0.42, 0.05, 0.42, '#f1efe9', 0, s1); box(cx, y + 0.68, z + s * 0.88, 0.42, 0.42, 0.05, '#f1efe9', 0, s1); box(cx, y + 0.22, z + s * 0.68, 0.3, 0.42, 0.3, '#6e6a62', 0, { s: 1, k: 'c' }); } post(x, z, 3.2, 1.9, y, y + 1); };
+    const tab = (x, z, y = 0) => { tableSetting(prop,x,y+.765,z,3.2,Math.floor(Math.abs(x+z))); box(x, y + 0.74, z, 3.2, 0.05, 0.8, '#efeeea'); for (const s of [-1.5, 1.5]) box(x + s, y + 0.37, z, 0.05, 0.72, 0.7, '#e4e3df'); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const cx = x - 1.2 + i * 0.8; box(cx, y + 0.45, z + s * 0.68, 0.42, 0.05, 0.42, '#f1efe9', 0, s1); box(cx, y + 0.68, z + s * 0.88, 0.42, 0.42, 0.05, '#f1efe9', 0, s1); box(cx, y + 0.22, z + s * 0.68, 0.3, 0.42, 0.3, '#6e6a62', 0, { s: 1, k: 'c' }); } post(x, z, 3.2, 1.9, y, y + 1); };
     for (const x of [-762, -757.5, -753]) for (const z of [181, 190.5]) tab(x, z); for (const z of [181, 184.5, 190.5]) tab(-745, z); tab(-762, 174); tab(-762, 169);
     /* serving counter and its sign */
     const c = at([-747, z0 + 0.4]); c.B(0, 1.5, 0, 17, 3, 0.2, '#efece5'); c.B(0, 0.5, 2.6, 15, 1, 0.8, '#f0eee8'); c.B(0, 1.03, 2.6, 15.2, 0.06, 0.95, '#cfd2d2', gr); c.S(0, 1.4, 16, 3.4, 3); post(-747, z0 + 1.8, 16, 3.4, 0, 3); for (let i = 0; i < 7; i++) c.B(-6 + i * 2, 1.15, 2.6, 1.2, 0.18, 0.55, '#b9bdbe', gr); c.B(0, 2.72, 2.2, 14, 0.66, 0.12, '#3b2a20'); c.T('HOME FAVOURITES', 0, 2.72, 2.27, 5.4, 0.56, { fg: '#f2b51d', wt: 800, sz: 0.8 }); 
@@ -136,6 +162,5 @@ export function buildAnantam(api, K) {
   /* textures, then one mesh per material */
   const slot = tex(512, 512, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; const R = 8; for (let r = 0; r < R; r++) { const n = 14, y0 = (r * h) / R + 9, y1 = ((r + 1) * h) / R - 9, c = w / n, J = Array.from({ length: n }, () => [(rn() - 0.5) * 13, (rn() - 0.5) * 13]); for (let i = 0; i < n; i++) { const a = J[i], b = J[(i + 1) % n]; g.beginPath(); g.moveTo(i * c + 7 + a[0], y0); g.lineTo((i + 1) * c - 7 + b[0], y0); g.lineTo((i + 1) * c - 7 + b[1], y1); g.lineTo(i * c + 7 + a[1], y1); g.fill(); } } }, 0);
   const barsT = tex(256, 16, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let i = 0; i < 10; i++) g.fillRect(i * 25.6 + 6, 0, 9, h); }, 0);
-  const room = tex(512, 512, (g, w, h) => { g.fillStyle = '#8d877e'; g.fillRect(0, 0, w, h); stain(g, w, h, 20, 0.2); g.fillStyle = '#20272b'; g.fillRect(150, 90, 330, 400); g.fillStyle = '#6b6558'; g.fillRect(156, 96, 80, 388); g.fillStyle = '#c9b98d'; g.fillRect(400, 96, 74, 388); g.fillStyle = '#2f3336'; for (const x of [150, 310, 474]) g.fillRect(x, 90, 8, 400); g.fillRect(150, 90, 330, 8); g.fillStyle = '#b5afa5'; g.fillRect(0, 0, w, 46); });
-  for (const n in Q) { const S = Q[n], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(S.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(S.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(S.u, 2)); g.setIndex(S.i); const al = n === 'slot' ? slot : n === 'rail' ? barsT : null, m = al ? pieces({ color: n === 'slot' ? RED : IRON, alphaMap: al, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.65 }, 'an' + n) : n === 'con' ? conM() : pieces({ map: room, roughness: 0.6, side: T.DoubleSide }, 'anroom'), o = K.put(g, m, 'anantam_' + n); if (al) o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: al, alphaTest: 0.45, side: T.DoubleSide }); }
+  for (const n in Q) { const S = Q[n], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(S.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(S.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(S.u, 2)); g.setIndex(S.i); const al = n === 'slot' ? slot : n === 'rail' ? barsT : null, m = al ? pieces({ color: n === 'slot' ? RED : IRON, alphaMap: al, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.65 }, 'an' + n) : n === 'con' ? conM() : conM(), o = K.put(g, m, 'anantam_' + n); if (al) o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: al, alphaTest: 0.45, side: T.DoubleSide }); }
 }

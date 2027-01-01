@@ -15,6 +15,8 @@ Research notes and source-preparation files remain in `docs/`, `data/`, `assets-
 | WASD, Shift, mouse | Walk, run, look |
 | F | Fly (Space up, C down, Shift fast) and land |
 | M | List of places to jump to |
+| E | Open or close the door you face, or go up one level inside a hostel lift |
+| R | Go down one level inside a hostel lift |
 | G | Clouds, reflections, dust and leaves on or off |
 | 1 to 6 | Library viewpoints |
 
@@ -26,6 +28,11 @@ Research notes and source-preparation files remain in `docs/`, `data/`, `assets-
 | `src/agira.js` | The tower design shared by Agira (A), Neeram (D), Dhriti (PG 1) and Pavani (PG 2) |
 | `src/courts.js` | The older courtyard hostels: Amritam (B) and Prithvi (C) |
 | `src/anantam.js` | Anantam Hall (M) |
+| `src/hostelPlan.js` | N and M tower footprints, room types, paired baths and level assignments |
+| `src/hostelKit.js` | Hostel furnishings, walls, collision and stair heights |
+| `src/hostels.js` | Instanced interiors, room labels, doors, lift controls and map destinations |
+| `src/hostelRooms.js` | Close-up room meshes, fabric folds, study furniture, bathroom fixtures and local surface shading |
+| `src/hostelAmenities.js` | Dining place settings, weight racks and gym benches shared by the two residences |
 | `src/nirvana.js` | Nirvana Park with its boundary fence, and the edges of the FETE ground |
 | `src/oat.js` | Open Air Theatre: stage, stepped seating, walkway and both ramps |
 | `src/tan.js` | TAN Building |
@@ -41,6 +48,14 @@ Research notes and source-preparation files remain in `docs/`, `data/`, `assets-
 | `src/main.js` | Trees, lawn, town, walking, flying, camera |
 | `tools/bake.mjs` | Bounced light for the library. Run `node tools/bake.mjs` after changing `geometry.js` |
 | `tools/plants.mjs`, `tools/fetch.py` | Prepare and download the scans |
+
+### Exploring the residences
+
+Press **M** and choose an Ananta or Anantam entry marked Inside, Single or Twin. Face a door at close range to see its label and control hint. The two lift cars on a floor transfer you one level per keypress, including roof access. Doors keep their state until reload.
+
+The [N directory](https://campusconnect.thapar.edu/hostels/hostel/directory/ananta-hall) lists 379 bedrooms and the [M directory](https://campusconnect.thapar.edu/hostels/hostel/directory/anantam-hall) lists 1,263. The game uses these room-type totals. Floor assignments, room numbers, shared bathroom connections, service areas and stair routes are game reconstructions. M retains all six modelled towers with compass labels regardless of construction phase. The 985 residential bathroom units assume one per private room or per pair sharing.
+
+Run `node tools/check-hostels.mjs` to check the inventory, room corners, door collision, stair heights and walking paths from the lift on each floor with doors open. This checks the generated plan. It cannot establish correspondence with as-built floor plans.
 
 **Guessed, not measured:** that the block beside the pool is the Waterbody Cafe, and its counter and signs; which rooms are the activity spaces; where the library's bag racks stand; the size, number and position of the benches under the library steps; which kind of tree stands where; the order of some COS shops and its rear walls; the south, east and west walls of the TAN Building and everything inside it; the exact line of the OAT's patterned ramp; the back and outer walls, lobbies and courtyard planting of the hostels; all of Pavani Hall's look (no photo found, so it copies Dhriti's); the Punjabi and Hindi on Dhriti's and Pavani's stones; the word hidden by a branch in Prithvi's motto; Anantam's deck west of the centre tower and the back of its western towers; at Nirvana, the exact fence line, where the dark fence starts and ends, the hut's position and all heights; the shapes of the bare patches on the FETE ground; the footpath along the north-south cycle track (the map shows none there), the 5.5 m width of the avenues, and the spacing of the avenue trees; the positions of Activity Space 1 and 2, the lecture hall foyer, the CSED door and the library bag racks; many facades and floor counts; tree species; every house outside the campus wall. For the five rebuilt places: the library door position, the exact spot and angle of the main gate, small signs and posters at Kravings, everything seen through its windows, and any side no photo shows.
 

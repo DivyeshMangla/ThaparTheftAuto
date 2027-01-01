@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { pieces } from './shaders.js';
 import { buildTwins } from './agira.js';
 import { buildAcademic } from './academic.js';
+import { buildCentral } from './central.js';
 import { buildBlocks } from './blocks.js';
 import { buildHalls } from './halls.js';
 import { buildCourts } from './courts.js';
@@ -101,44 +102,45 @@ export function buildLandmarks(api) {
     k.B(237.55, 7.2, 332.2, 4.1, 14.4, 16.4, '#bd9f88', { k: 'tb' }); k.B(240.3, 7.2, 331.9, 1.4, 14.4, 15.8, '#151d22', gl); for (let i = 0; i < 11; i++) k.B(240.3, 1.2 + i * 1.25, 339.86, 1.4, 0.06, 0.07, '#34393b'); k.B(240.3, 10.6, 339.83, 1.34, 1.15, 0.03, '#d3cfae');
     k.B(241.45, 7.2, 332.35, 0.9, 14.4, 16.9, RD, { k: 'tb' }); k.B(238.7, 14.62, 332.35, 6.4, 0.46, 16.9, RD); k.S(238.7, 333, 6.4, 15, 13);
     // left wing: windows set back behind white fins with red edges
-    const wing = (a, b, f) => { const w = b - a, m = (a + b) / 2; k.B(m, 8.36, F + 0.36, w, 2.08, 0.74, CR, { k: 'pl' }); k.B(m, 9.44, F + 0.36, w + 0.1, 0.13, 0.86, DR); f(m, w); };
-    wing(206.1, 226, (m, w) => {
+    const wing = (a, b, f, k) => { const w = b - a, m = (a + b) / 2; k.B(m, 8.36, F + 0.36, w, 2.08, 0.74, CR, { k: 'pl' }); k.B(m, 9.44, F + 0.36, w + 0.1, 0.13, 0.86, DR); f(m, w, k); };
+    wing(206.1, 226, (m, w, k) => {
       k.B(m, 4.4, F + 0.36, w, 1.66, 0.74, CR, { k: 'pl' }); k.B(m, 0.72, F + 0.36, w, 1.44, 0.74, CR, { k: 'pl' }); for (const y of [5.27, 7.29, 1.48, 3.54]) k.B(m, y, F + 0.42, w, 0.09, 0.8, DR);
       for (const [y, h] of [[6.28, 1.95], [2.51, 2.0]]) { k.B(m, y, F + 0.05, w, h, 0.06, '#d8d6cc'); const n = Math.round(w / 1.3); for (let i = 0; i <= n; i++) { const u = m - w / 2 + (i * w) / n; k.B(u, y, F + 0.4, 0.13, h, 0.7, WH); k.B(u, y, F + 0.77, 0.09, h, 0.05, DR); if (i < n) { k.B(u + w / n * 0.56, y - 0.06, F + 0.1, 0.78, h - 0.3, 0.05, '#171e21', gl); k.B(u + (w / n) * 0.56, y + 0.35, F + 0.14, 0.78, 0.05, 0.04, '#e4e2da', { s: 1 }); k.B(u + (w / n) * 0.56, y - 0.06, F + 0.14, 0.05, h - 0.3, 0.04, '#e4e2da', { s: 1 }); } } }
-    });
+    }, k);
     // right wing: ribbon windows, yellow panels between slim red posts, small windows at the bottom, blank end
-    wing(241.9, 285.2, () => {
-      const a = 241.9, b = 281, w = b - a, m = (a + b) / 2, YL = '#d3ba72'; k.B(283.1, 3.7, F + 0.36, 4.2, 7.4, 0.74, CR, { k: 'pl' }); k.B(m, 4, F + 0.3, w, 2.1, 0.5, YL, { k: 'pl' }); k.B(m, 0.75, F + 0.3, w, 1.5, 0.5, CR, { k: 'pl' });
+    const east = (a, b, end) => (m0, w0, k) => {
+      const w = b - a, m = (a + b) / 2, YL = '#d3ba72'; if (end) k.B(b + end / 2, 3.7, F + 0.36, end, 7.4, 0.74, CR, { k: 'pl' }); k.B(m, 4, F + 0.3, w, 2.1, 0.5, YL, { k: 'pl' }); k.B(m, 0.75, F + 0.3, w, 1.5, 0.5, CR, { k: 'pl' });
       for (const y of [5.05, 7.3]) k.B(m, y, F + 0.42, w, 0.11, 0.8, DR); for (const y of [1.52, 2.95]) k.B(m, y, F + 0.4, w, 0.07, 0.6, DR); k.B(m, 6.18, F + 0.1, w, 2.15, 0.06, '#1a2226', gl); k.B(m, 2.24, F + 0.1, w, 1.4, 0.06, '#1a2226', gl);
       const n = Math.round(w / 0.78); for (let i = 0; i <= n; i++) k.B(a + (i * w) / n, 6.18, F + 0.2, i % 3 ? 0.07 : 0.13, 2.15, 0.16, '#6d3128'); k.B(m, 6.62, F + 0.18, w, 0.06, 0.08, '#6d3128'); for (let i = 0; i < n; i++) if ((i * 7) % 5 < 2) k.B(a + ((i + 0.5) * w) / n, 5.9, F + 0.14, 0.66, 1.4, 0.03, i % 2 ? '#8d8a80' : '#a59c86', { s: 1 });
       const q = Math.round(w / 1.12); for (let i = 0; i <= q; i++) { k.B(a + (i * w) / q, 3.35, F + 0.64, 0.1, 3.7, 0.24, '#8a4033'); if (i < q && i % 3 === 2) k.B(a + ((i + 0.5) * w) / q, 2.24, F + 0.16, w / q, 1.4, 0.06, YL); }
-    });
-    for (const x of [206.1, 285.2]) k.B(x, 9.44, 330, 0.3, 0.13, 16, DR); // coping on the ends
+    };
+    const th = Math.atan2(7.4, 22.6), bent = at([252.8 + F * Math.sin(th), F - F * Math.cos(th)], th); wing(241.9, 252.9, east(241.9, 252.9, 0), k); wing(0, 23.8, east(0, 19.6, 4.2), bent); // the outer part swings forward
+    k.B(206.1, 9.44, 330, 0.3, 0.13, 16, DR); bent.B(23.75, 9.44, F - 9, 0.3, 0.13, 19, DR); // coping on the ends
     for (const [x, z] of [[246, 333], [262, 331]]) { k.C(x, 10.3, z, 0.9, 0.12, '#cfcfca', { rx: 0.8 }); k.C(x, 9.6, z, 0.06, 1.4, '#777'); }
 
     // porch: long flat canopy on thick tapering piers, pierced brick screens at the ends
     const y0 = 3.62, y1 = 4.32, pu = [221, 226.4, 231.4, 236.4, 241.6, 246.3], V = 347.5;
-    k.B(233.5, (y0 + y1) / 2, V - 0.1, 29, y1 - y0, 0.22, '#8c463c'); for (const u of [219.1, 247.9]) k.B(u, (y0 + y1) / 2, 343.9, 0.22, y1 - y0, 7.2, '#8c463c'); k.B(233.5, y1 - 0.06, 343.8, 28.9, 0.1, 7.3, '#8f8578'); k.B(233.5, y0 + 0.14, 343.8, 28.6, 0.16, 7.1, '#d9d3c2');
+    const edge = []; for (let i = 0; i <= 16; i++) { const t = i / 16; edge.push([222.2 + t * 22.8, 348 - 1.5 * Math.sin(Math.PI * t)]); } const porch = [[218.6, 340.2], [248.6, 340.2], ...edge.slice().reverse()];
+    for (const [y, c, d] of [[y0 + 0.06, '#d9d3c2', 0.16], [y1 - 0.06, '#8f8578', 0.1]]) { const g = new T.ExtrudeGeometry(new T.Shape(porch.map(([x, z]) => new T.Vector2(x, -z))), { depth: d, bevelEnabled: false }); g.rotateX(-HP); g.translate(0, y, 0); K.put(g, mats.plaster(c), 'porch'); }
+    const rimAt = (a, b, c = '#8c463c') => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), q = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); q.B(L / 2, (y0 + y1) / 2, 0, L + 0.08, y1 - y0 + 0.1, 0.24, c); return q; }; rimAt([218.6, 340.2], edge[0]); rimAt(edge[16], [248.6, 340.2]); edge.forEach((e, i) => i && rimAt(edge[i - 1], e));
     for (const u of pu) { K.slab(k, [[-0.34, 0], [0.34, 0], [0.5, y0 + 0.1], [-0.5, y0 + 0.1]], u, 344.6, 0.62, mats.pier()); K.slab(k, [[-3.7, y0 + 0.1], [2.8, y0 + 0.1], [0.4, y0 - 0.24], [-0.6, y0 - 0.24]], u, 344.6, 0.5, mats.soffit(), -HP); k.S(u, 344.6, 0.7, 0.7, 3.6); }
     const scale = (g, w, h, m) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; const s = 0.3 * m; for (let r = 0, y = s * 0.55; y < h - s * 0.3; y += s * 0.8, r++) for (let x = s * (r % 2 ? 0.5 : 1); x < w - s * 0.3; x += s) { g.beginPath(); g.arc(x, y, s * 0.37, Math.PI, 0); g.lineTo(x + s * 0.16, y + s * 0.3); g.lineTo(x - s * 0.16, y + s * 0.3); g.closePath(); g.fill(); } };
     for (const [a, b] of [[221.4, 226], [242, 245.9]]) { const u = (a + b) / 2, w = b - a; K.pierced(k, u, 1.95, 343.6, w, 3.2, scale, '#7d3a30'); k.B(u, 0.2, 343.6, w, 0.4, 0.3, '#7d3a30'); for (const q of [a, b]) k.B(q, 1.8, 343.6, 0.16, 3.6, 0.22, '#7d3a30'); k.S(u, 343.6, w, 0.4, 3.4); }
     k.B(233.6, 0.15, 342.6, 14.6, 0.3, 5.2, '#8b8783'); k.B(233.6, 0.07, 345.5, 14.6, 0.14, 0.8, '#77736f'); k.B(230.9, 1.95, 340.12, 8.6, 3.3, 0.1, '#10161a', gl); k.B(237.6, 1.95, 340.55, 3.9, 3.3, 0.06, '#b99b84', { k: 'tb' }); for (const u of [226.6, 229, 231.4, 233.8]) k.B(u, 1.95, 340.22, 0.16, 3.3, 0.16, '#4b2a24');
-    K.words(k, 'THAPAR INSTITUTE OF ENGINEERING & TECHNOLOGY', 223.4, 245.6, 3.99, V + 0.02, 0.5, { wt: 700 });
+    { const W = ['THAPAR', 'INSTITUTE', 'OF', 'ENGINEERING', '&', 'TECHNOLOGY'], n = W.reduce((a, w) => a + w.length + 1, -1), pt = (x) => [x, 348 - 1.5 * Math.sin((Math.PI * (x - 222.2)) / 22.8)]; let c = 0; for (const w of W) { const a = pt(223.4 + (c / n) * 20.6), b = pt(223.4 + ((c + w.length) / n) * 20.6), q = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); K.words(q, w, 0, Math.hypot(b[0] - a[0], b[1] - a[1]), 3.99, 0.22, 0.5, { wt: 700 }); c += w.length + 1; } }
     for (const [u, v, s] of [[236.9, 344.9, 1], [237.7, 344.7, 1.15], [238.5, 344.9, 0.9], [239.3, 344.6, 1.2], [240.1, 344.9, 1], [222.2, 345.4, 1.1], [223.6, 345.6, 0.95], [225, 345.5, 1.1], [243, 345.5, 1], [244.6, 345.6, 1.1]]) K.pot(k, u, v, 0.02, s);
 
     // the blue pond, traced from the satellite picture, with a broad red stone rim and round islands
     const C = new T.CatmullRomCurve3([[220.9, 358.3], [222.7, 354], [227.9, 352.4], [233.7, 352.4], [239.3, 353.4], [244, 355.5], [245.6, 358.3], [244.2, 361], [241.6, 361.5], [238.4, 360.6], [235.9, 361], [233.6, 363], [229.5, 364.6], [224.7, 363.8], [221.7, 361.7]].map(([x, z]) => new T.Vector3(x, 0, z)), true), P = C.getSpacedPoints(80).slice(0, -1).map((q) => [q.x, q.z]);
     pool(P, 0.2, '#1a5f9e'); line(P, (x, z, L, r) => box(x, 0.24, z, L + 0.08, 0.46, 0.12, '#2467b0', r), 0.7); line(grow(P, 0.55), (x, z, L, r, i) => box(x, 0.49, z, L - 0.012, 0.09, 1.1, ['#9a5140', '#a45a47', '#8f4a3b', '#a05643'][(i * 7) % 4], r), 0.62); line(grow(P, 0.98), (x, z, L, r) => box(x, 0.22, z, L + 0.1, 0.44, 0.14, '#7e3f33', r), 0.8); solid(grow(P, 1), 1);
-    for (const [x, z, r] of [[229, 358.4, 1.9], [240.9, 357.7, 1.45], [235, 356.6, 0.95]]) { box(x, 0.24, z, r * 2, 0.48, r * 2, '#2467b0', 0, { k: 'c' }); box(x, 0.52, z, r * 2 + 0.22, 0.1, r * 2 + 0.22, '#9a5140', 0, { k: 'c' }); box(x, 0.56, z, r * 2 - 0.5, 0.08, r * 2 - 0.5, '#55432f', 0, { k: 'c' }); for (let i = 0; i < 7; i++) K.ball(x + Math.cos(i * 2.4) * r * 0.5, 0.68, z + Math.sin(i * 2.4) * r * 0.5, 0.26, 0.2); }
+    for (const B0 of [[[225.2, 358.6], [228.4, 356.2], [232.6, 356.6], [236, 358.4], [235.2, 359.6], [232, 358.9], [228.8, 359.2], [226.4, 360.6]], [[237.4, 356], [240.6, 356], [243, 357.6], [242.6, 359.2], [240.4, 358.4], [237.8, 357.8]]]) { const c = new T.CatmullRomCurve3(B0.map(([x, z]) => new T.Vector3(x, 0, z)), true).getSpacedPoints(36).slice(0, -1).map((q) => [q.x, q.z]); out.roof(c, 0.5, '#55432f'); line(c, (x, z, L, r) => box(x, 0.25, z, L + 0.08, 0.5, 0.14, '#2467b0', r), 0.6); line(grow(c, 0.1), (x, z, L, r, i) => box(x, 0.54, z, L, 0.1, 0.7, ['#9a5140', '#a45a47', '#8f4a3b'][i % 3], r), 0.55); line(grow(c, -0.55), (x, z) => K.ball(x, 0.62, z, 0.28, 0.2), 0.7); }
     line(grow(P, 1.5), (x, z, L, r, i) => (x < 238 && z > 361.6) || (z > 362 && x > 238) ? 0 : K.hedge(x, z, L + 0.16, 0.62 + (i % 3) * 0.03, 0.95, r), 1.05);
     const pads = [[[-0.5, 0.98, 0.05, 0.3, 0.17], [0.32, 1.18, -0.05, 0.3, 0.19], [-0.02, 1.62, 0, 0.42, 0.22]], [[0.42, 0.9, 0.1, 0.27, 0.17], [-0.35, 1.2, 0, 0.29, 0.18], [0.12, 1.55, 0.05, 0.36, 0.22]]]; [[224.2, 351.2, 1.7], [230.5, 349.9, 1.55], [236.6, 350, 1.75], [242.6, 351.6, 1.55], [247.7, 355.5, 1.75]].forEach(([x, z, s], i) => K.topiary(x, z, s, pads[i % 2]));
     K.topiary(207.4, 363.2, 2.25, [[0.35, 1.0, 0.1, 0.33, 0.2], [-0.62, 1.12, 0, 0.5, 0.2], [0.55, 0.62, 0.1, 0.24, 0.17], [0, 1.78, 0, 0.72, 0.27]]);
-    out.palms.push([209, 352.8, 11.5], [251.2, 343, 7.4], [255.6, 343.4, 8.8], [277, 344, 6]); K.car(k, 251.5, 349.4, 0.06, '#e9e9e7'); K.car(k, 257.6, 348.6, 0.1, '#eceae6', 1); K.car(k, 264, 347.4, 0.12, '#e4e4e2'); K.car(k, 270.4, 346.6, 0.1, '#8f9599', 1);
+    out.palms.push([209, 352.8, 11.5], [251.2, 343, 7.4], [255.6, 343.4, 8.8], [279.5, 349, 6]); K.car(k, 251.5, 349.4, 0.06, '#e9e9e7'); K.car(k, 257.6, 348.6, 0.1, '#eceae6', 1); K.car(k, 264, 349.6, 0.3, '#e4e4e2'); K.car(k, 270.4, 351.4, 0.3, '#8f9599', 1);
     k.B(214, 0.45, 350.5, 0.6, 0.9, 0.6, '#1f4d43'); k.B(214, 0.93, 350.5, 0.66, 0.1, 0.66, '#1a4038');
     out.places.push({ n: 'Main Building (Dean and Academic Office)', c: [234, 346], go: [[204.5, 375.5], [233.5, 344], 9], key: 1 }); out.pondK = 1;
     floor(k, 226.3, 240.9, 340, 345.2, 0.3); floor(k, 226.3, 240.9, 345.2, 345.95, 0.14);
-    /* Streat: long white canopy on round posts beside the main building */
-    const s = at([190, 354], TURN - 0.128); s.B(0, 3.5, 0, 26, 0.35, 7, '#d9d5ca'); s.B(0, 4.6, -5.5, 26, 2.2, 5, '#cdb78a'); s.B(0, 5.8, -5.5, 26.6, 0.3, 5.6, '#9a4030'); s.B(0, 2, -3.2, 24, 3.6, 0.15, '#11171a', gl); for (let i = 0; i < 12; i++) s.C(-12.4 + i * 2.25, 1.7, 3.1, 0.13, 3.4, '#e4e1d8'); s.B(0, 0.12, 1.5, 27, 0.24, 11, '#b3aa9a'); s.T('STREAT', -5, 4.15, 3.55, 5, 0.95, { bg: '#d9d5ca', fg: '#b03a22', wt: 800 }); s.S(0, -5.5, 26, 5, 6); out.places.push({ n: 'Streat', c: s.Q(0, 4), go: [s.Q(-14, 16), s.Q(0, 0), 2], key: 1 });
   }
 
   /* ───────── 2. main gate ───────── u = out to the road, v = to the left as you face the gate */
@@ -256,7 +258,7 @@ export function buildLandmarks(api) {
     out.places.push({ n: 'Kravings', c: k.Q(0, 9), go: [k.Q(-0.8, 12.5), k.Q(0, 0), 3.6], key: 1 }); out.kk = k;
   }
   buildTwins(api, K);
-  buildAcademic(api, K); buildBlocks(api, K); buildHalls(api, K); buildCourts(api, K);
+  buildCentral(api, K); buildAcademic(api, K); buildBlocks(api, K); buildHalls(api, K); buildCourts(api, K);
   buildOAT(api, K);
   buildTAN(api, K);
   buildCOS(api, K);

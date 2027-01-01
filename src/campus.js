@@ -133,6 +133,7 @@ export function buildCampus(D, sc, tex, X) {
 
   const B = {};
   let kravE = null; { const b = D.b.find((q) => q.i === 34); if (b && !b.cut) { const g = kravingsPlan(b.p, edges); b.p = g.p; b.cut = 1; kravE = g.e; } }
+  for (const b of D.b) if (b.i === 200) b.p = [[206.3, 320.7], [232.7, 322.3], [247, 321.7], [256.5, 323.2], [257.1, 319.2], [266.2, 321.2], [274.2, 323.5], [283.4, 327.6], [275.4, 345.2], [252.8, 337.8], [206.1, 337.7]]; // the east wing bends forward (map way 395273957)
   for (const b of D.b) {
     let [k, f, n] = KNOWN[b.i] || []; const c = mid(b.p);
     if (!k) { const s = b.s; f = b.f || 2; k = s === 'gate' ? null : s === 'pump' ? 'shed' : /^(osm|home)$/.test(s) ? 'home' + ((b.i % 4) + 1) : 'brick'; if (s === 'pump') f = 1; n = b.n; if (/Block|Shiv/.test(b.n) && s === 'osm') { k = 'acad'; f = 2; } }
