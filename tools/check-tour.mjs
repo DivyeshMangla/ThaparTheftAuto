@@ -11,6 +11,10 @@ export function checkTour({camp,ground}) {
     [7.5,408,7.5,388],[-953,130,-929,130],[-953,139,-929,139],
     [-31,-294,-31,-270],[390,14,382,-5]
   ];
+  const cafe=camp.kk;
+  if(!cafe)throw Error('Missing Kravings local frame');
+  for(const u of [-5.3,0,5.3])routes.push([...cafe.Q(u,12),...cafe.Q(u,3.7)]);
+  routes.push([104,212,103.7,232],[-109,115,-109,101]);
   for(const [x,z,a,b] of routes){
     let last;
     const steps=Math.ceil(Math.hypot(a-x,b-z)*10);
@@ -20,7 +24,7 @@ export function checkTour({camp,ground}) {
       last=h;
     }
   }
-  const spots=camp.places.filter(p=>p.go && /FR-|Guest House|Gate$|· East facade|· South facade|TAN ·|· Lobby|· Entrance|· Garden|· Gate|· West walk|· East walk|Granite terraces|Badminton|Tennis courts|Basketball|Volleyball|Football ground|Swimming pool|Athletics|Cricket ground|Concrete courts|COS arcade|OAT stage/.test(p.n));
+  const spots=camp.places.filter(p=>p.go && /Campus ·|Kravings · Terrace|Kravings · Service yard|· North facade|FR-|Guest House|Gate$|· East facade|· South facade|TAN ·|· Lobby|· Entrance|· Garden|· Gate|· West walk|· East walk|Granite terraces|Badminton|Tennis courts|Basketball|Volleyball|Football ground|Swimming pool|Athletics|Cricket ground|Concrete courts|COS arcade|OAT stage/.test(p.n));
   for(const p of spots) if(ground(...p.go[0])===null) throw Error('Blocked destination '+p.n);
   if(spots.filter(p=>p.n.startsWith('TAN ·')).length!==7)throw Error('Missing TAN destinations');
   return {routes:routes.length,destinations:spots.length};

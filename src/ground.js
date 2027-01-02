@@ -46,11 +46,37 @@ export function groundMaps(D, camp) {
   gb.fillStyle='#b59468';gb.fillRect(-483.3,-140,9,26);
   gb.fillStyle='#c6ad82';gb.fillRect(-480.3,-138,3,22);
   for (const r of D.roads) if (/secondary|tertiary/.test(r.t)) { gb.setLineDash([3, 5]); line(gb, r.p, 0.3, W); gb.setLineDash([]); }
+  // Faded edge paint on the wider avenues. Keep the narrower service lanes unmarked.
+  for(const r of D.roads){
+    if(!['tertiary','residential','unclassified'].includes(r.t)||widthOf(r)<5.8)continue;
+    for(let i=1;i<r.p.length;i++){
+      const [x,z]=r.p[i-1],[a,b]=r.p[i],L=Math.hypot(a-x,b-z);
+      if(L<16)continue;
+      const dx=(a-x)/L,dz=(b-z)/L;
+      for(const side of [-1,1]){
+        const offset=(widthOf(r)/2-.52)*side;
+        const point=t=>[x+dx*t-dz*offset,z+dz*t+dx*offset];
+        line(gb,[point(3),point(L-3)],.115,'rgba(221,211,181,.61)');
+      }
+    }
+  }
   /* shade: red near buildings, green under trees */
   const [co, go] = mk(1024, RECT); go.fillStyle = '#000'; go.fillRect(RECT[0], RECT[1], RECT[2], RECT[3]); go.globalCompositeOperation = 'lighter';
   for (const [bl, al] of [[7, 0.62], [2, 0.38]]) { go.filter = `blur(${bl}px)`; for (const b of D.b) if (b.p[0][0] > RECT[0] - 50 && b.p[0][0] < RECT[0] + RECT[2] + 50) poly(go, b.p, `rgba(255,0,0,${al * Math.min(1, 0.5 + (b.f || 2) * 0.1)})`); } go.filter = 'none';
   poly(go, DECK_POLY, 'rgb(0,0,255)'); go.globalCompositeOperation = 'difference'; for (const v of VOIDS) poly(go, v, 'rgb(0,0,255)'); go.globalCompositeOperation = 'lighter'; // blue: roofed over by the podium
   for (const t of camp?.trees || []) { const r = 2.4 * t.s, g = go.createRadialGradient(t.x, t.z, 0, t.x, t.z, r); g.addColorStop(0, 'rgba(0,130,0,.8)'); g.addColorStop(1, 'rgba(0,130,0,0)'); go.fillStyle = g; go.fillRect(t.x - r, t.z - r, r * 2, r * 2); }
+  // Bake localized ground contact into the existing occlusion map. Raised gardens
+  // must not cast a second footprint on the roads below.
+  const contact=(x,z,r,alpha)=>{
+    if(x<RECT[0]||x>RECT[0]+RECT[2]||z<RECT[1]||z>RECT[1]+RECT[3])return;
+    const g=go.createRadialGradient(x,z,0,x,z,r);
+    g.addColorStop(0,'rgba(0,185,0,'+alpha+')');
+    g.addColorStop(.46,'rgba(0,94,0,'+alpha*.67+')');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    go.fillStyle=g;go.fillRect(x-r,z-r,2*r,2*r);
+  };
+  for(const t of camp?.understory||[])if(t.y<.3)contact(t.x,t.z,.56+1.27*t.s,.74);
+  for(const t of camp?.trees||[])if(t.y<.3)contact(t.x,t.z,1.43,.86);
   const [cw, gw] = mk(4096, WIDE); gw.fillStyle = '#000'; gw.fillRect(...WIDE); draw(gw);
   const V = (R) => new T.Vector4(...R);
   return { at, near: { a: tx(ca), b: tx(cb, 1), rect: V(RECT) }, far: { a: tx(cw), rect: V(WIDE) }, occ: tx(co) };

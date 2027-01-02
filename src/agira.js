@@ -4,7 +4,7 @@ import { foyer } from './residenceDetails.js';
 import * as T from 'three';
 import { pieces } from './shaders.js';
 const OUT = [[-489, 382.5], [-475.6, 383.8], [-469.4, 324.4], [-465.3, 324.6], [-465.3, 329.8], [-448.6, 329.7], [-448.4, 366.5], [-450.8, 366.7], [-450.8, 380], [-434.5, 380], [-435, 333.3], [-441.1, 333.5], [-440.9, 329.7], [-431.9, 329.8], [-431, 316.4], [-465, 316.4], [-465.2, 321.9], [-469.3, 321.4], [-468.4, 312.7], [-480.6, 311.1]];
-const F1 = 4.25, FH = 3.05, N = 8, TOP = F1 + FH * N, H = 30.9, D = 1.5;
+const F1 = 4.25, FH = 3.05, N = 8, TOP = F1 + FH * N, H = 30.9;
 const GREY = '#8d949b', DARK = '#565c65', CREAM = '#e9e2c6', SLAB = '#efe9d4', IRON = '#17181b', WHITE = '#e9e9e4', GRAN = '#2a2d31';
 
 /* The same tower stands six times: Agira (A), Neeram (D), Vyom (O), Vahni (Q), Dhriti (PG 1) and Pavani (PG 2).
@@ -16,7 +16,7 @@ export const TWINS = {
   0: { name: 'Neeram Hall', title: 'Neeram Hall (D)', pa: 'ਨੀਰਮ ਹਾਲ', hi: 'नीरम', tag: 'Where Serenity Dwells', move: [-0.0008, -428.3, 1.14], cars: ['#17191c', '#a9acae'], benches: 1, pole: 1 },
   2: { name: 'Vyom Hall', title: 'Vyom Hall (O)', pa: 'ਵਯੋਮ ਹਾਲ', hi: 'व्योम', move: [-0.0008, -207.24, -5.29], bare: 1, lawn: 1, scr: '#c4937f', cur: ['#b8862e', '#7f9a34', '#b8862e', '#a8504e'], benches: 1, pole: 1, dry: 1, cars: ['#e8eaea', '#e8eaea'] },
   14: { name: 'Vahni Hall', title: 'Vahni Hall (Q)', move: [-0.0004, 297.72, -6.06], bare: 1, lawn: 1, scr: '#74787c', box: [VB, VN, VB, VN], cur: ['#b8862e', '#7f9a34', '#b8862e', '#a8443a', '#b8862e', '#7f9a34', '#b8862e', '#7f9a34'], slab: 1, door: 'HOSTEL-Q' },
-  10: { name: 'Dhriti Hall', title: 'Dhriti Hall (PG 1)', pa: 'ਧ੍ਰਿਤੀ ਹਾਲ', hi: 'धृति', move: [0, 205.35, 8.7], scr: '#55595f', box: [DB, DF, DF, DB], cur: ['#a8443a', '#7f9a34', '#c07a30', '#a8443a', '#8d3a44', '#a8443a', '#7f9a34', '#a8443a'], slab: 2 },
+  10: { interior: true, name: 'Dhriti Hall', title: 'Dhriti Hall (PG 1)', pa: 'ਧ੍ਰਿਤੀ ਹਾਲ', hi: 'धृति', move: [0, 205.35, 8.7], scr: '#55595f', box: [DB, DF, DF, DB], cur: ['#a8443a', '#7f9a34', '#c07a30', '#a8443a', '#8d3a44', '#a8443a', '#7f9a34', '#a8443a'], slab: 2 },
   5: { name: 'Pavani Hall', title: 'Pavani Hall (PG 2)', pa: 'ਪਾਵਨੀ ਹਾਲ', hi: 'पावनी', move: [0, 121.1, 12.6], scr: '#55595f', box: [DF, DB, DB, DF], cur: ['#a8443a', '#7f9a34', '#c07a30', '#a8443a'], slab: 2 },
 };
 export function buildTwins(api, K) {
@@ -29,6 +29,7 @@ export function buildTwins(api, K) {
 }
 
 function buildAgira(api, K, V) {
+  const D=V.interior?.53:1.5;
   const RED = V.scr || '#7c2b27', W2 = api.W, bl = (x, y, z, r, h) => { const q = W2([x, z]); K.ball(q[0], y, q[1], r, h); }, hg = (x, z, ...a) => K.hedge(...W2([x, z]), ...a);
   const { at, box, solid, out, sc, pool } = api; let sd = 4177; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647), pl = { k: 'pl' }, gl = { k: 'g' }, s1 = { s: 1 };
   const floor = (k, u0, u1, v0, v1, h) => (out.floors ||= []).push({ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h });
@@ -51,7 +52,7 @@ function buildAgira(api, K, V) {
   /* wall pieces, each `w` metres wide; a = where it starts, seen from outside, left to right */
   const P = {
     /* open stair landings where the wings meet: you can see through them */
-    O: (k, a, w) => { k.B(a + w / 2, F1 / 2 - 0.1, -0.15, w, F1 - 0.2, 0.3, GREY, pl); for (let i = 0; i < N; i++) { const y = F1 + i * FH; k.B(a + w / 2, y - 0.17, -0.72, w, 0.34, 1.44, SLAB); rail(k, a, a + w, y, -0.08); } k.B(a + w / 2, H - 0.35, -0.72, w, 1.1, 1.44, CREAM, pl); for (const s of [0.05, w - 0.05]) k.B(a + s, (F1 + H) / 2, -0.72, 0.1, H - F1, 1.44, CREAM, pl); },
+    O: (k, a, w) => { if(!V.interior)k.B(a + w / 2, F1 / 2 - 0.1, -0.15, w, F1 - 0.2, 0.3, GREY, pl); for (let i = 0; i < N; i++) { const y = F1 + i * FH; k.B(a + w / 2, y - 0.17, -0.72, w, 0.34, 1.44, SLAB); rail(k, a, a + w, y, -0.08); } k.B(a + w / 2, H - 0.35, -0.72, w, 1.1, 1.44, CREAM, pl); for (const s of [0.05, w - 0.05]) k.B(a + s, (F1 + H) / 2, -0.72, 0.1, H - F1, 1.44, CREAM, pl); },
     K: (k, a, w) => { k.B(a + w / 2, H / 2, -0.15, w, H, 0.3, CREAM, pl); },
     G: (k, a, w) => blind(k, a, a + w),
     /* balconies with a stepped red screen: three strips, shifted one strip at the fifth floor */
@@ -88,7 +89,21 @@ function buildAgira(api, K, V) {
   const area = OUT.reduce((s, a, i) => { const b = OUT[(i + 1) % OUT.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
   const face = (i) => { const a = OUT[i], b = OUT[(i + 1) % OUT.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.sign(area), n = [(t * (b[1] - a[1])) / L, (-t * (b[0] - a[0])) / L], u = [n[1], -n[0]], from = (b[0] - a[0]) * u[0] + (b[1] - a[1]) * u[1] > 0 ? a : b; return { k: at(from, Math.atan2(-n[0], n[1])), L }; };
   OUT.forEach((_, i) => {
-    const { k, L } = face(i), L0 = plan[i] || ['G']; if (i === 4) k.yard = 1; if (L0.length === 1) return P[L0[0][0]](k, 0, L); const fix = L0.map((q) => (/^[GK]\d/.test(q) ? +q.slice(1) : q === 'G' ? 0 : A)), tot = fix.reduce((a, b) => a + b, 0), hasG = L0.at(-1) === 'G', sc2 = hasG && tot <= L ? 1 : L / tot; let u = 0;
+    const { k, L } = face(i);
+    // Keep the outer bays above both links. Cut the walls and glazing only
+    // at the ground-level west and east passages into the entrance hall.
+    if(V.interior && (i===1||i===7)){
+      const emit=k.B, mid=(376.2-k.Q(0,0)[1])/Math.sin(k.th);
+      k.B=(u,y,v,w,h,d,...args)=>{
+        const a=u-w/2,b=u+w/2,l=mid-1.14,r=mid+1.14;
+        if(y-h/2>=3.04||a>=r||b<=l)return emit(u,y,v,w,h,d,...args);
+        if(a<l)emit((a+l)/2,y,v,l-a,h,d,...args);
+        if(b>r)emit((b+r)/2,y,v,b-r,h,d,...args);
+        const top=y+h/2;
+        if(top>3.04)emit((Math.max(l,a)+Math.min(r,b))/2,(3.04+top)/2,v,Math.min(r,b)-Math.max(l,a),top-3.04,d,...args);
+      };
+    }
+    const L0 = plan[i] || ['G']; if (i === 4) k.yard = 1; if (L0.length === 1) return P[L0[0][0]](k, 0, L); const fix = L0.map((q) => (/^[GK]\d/.test(q) ? +q.slice(1) : q === 'G' ? 0 : A)), tot = fix.reduce((a, b) => a + b, 0), hasG = L0.at(-1) === 'G', sc2 = hasG && tot <= L ? 1 : L / tot; let u = 0;
     L0.forEach((q, j) => { const w = q === 'G' ? L - u : fix[j] * sc2; if (w > 0.03) P[q[0]](k, u, w, q[0] === 'S' ? +q.slice(1) : 0); u += w; });
   });
   // two stacks a wing, one floor out of step: west near the hall on 2, 4, 6, 8 and far on 1, 3, 5, 7; east the other way round (Neeram and Dhriti courtyard photos)
@@ -99,7 +114,7 @@ function buildAgira(api, K, V) {
   flat(OUT, TOP + 0.35, '#b9b1a0'); OUT.forEach((_, i) => { const { k, L } = face(i); k.B(L / 2, H + 0.05, -0.16, L + 0.1, 0.12, 0.46, i === 0 || i === 7 || i === 18 ? GREY : '#d8d2bd'); k.B(L / 2, (TOP + 0.35 + H) / 2, -0.32, L, H - TOP - 0.35, 0.06, '#c9c2ac'); });
   const tanks = (x, z, th, n) => { const k = at([x, z], th); k.B(0, TOP + 2.2, 0, 6, 3.8, 8.4, GREY, pl); for (let i = 0; i < n; i++) { const u = i % 2 ? 1.4 : -1.4, v = -2.6 + Math.floor(i / 2) * 2.6; k.C(u, TOP + 5.1, v, 1.08, 1.9, '#d9dcdd'); k.C(u, TOP + 6.15, v, 0.5, 0.2, '#c3c7c9'); } };
   tanks(-476.8, 318, 0.1, 6); tanks(-483, 361.5, 0.1, 6); tanks(-445.3, 322.6, 0, 6);
-  solid(OUT, H);
+  if(!V.interior)solid(OUT, H);
 
   /* entrance hall: a grey frame that funnels in to the glass, with a lobby you can walk through */
   const k = at([-470, 381.9]), W = 14.5, HE = 12.7, gz = -3.5, FL = 0.33, m = K.put, grey = () => pieces({ color: GREY, roughness: 0.85, side: T.DoubleSide });
@@ -120,7 +135,14 @@ function buildAgira(api, K, V) {
   /* lobby: two storeys high under a deep cream grid, two tiers of glass on the courtyard side */
   const CR = '#efe9d8', bb = { k: 'b' }; floor(k, 0.2, W - 0.2, -15.9, 0.3, FL); k.B(W / 2, FL - 0.02, -9.7, W - 0.2, 0.04, 12.4, '#dcd9d0', bb); k.B(W / 2, 7.2, -9.75, W - 0.2, 0.16, 12.5, CR, bb);
   for (let i = 0; i < 6; i++) k.B(0.5 + i * 2.7, 6.68, -9.75, 0.42, 0.9, 12.3, CR, bb); for (let i = 0; i < 6; i++) k.B(W / 2, 6.68, -4.1 - i * 2.3, W - 0.4, 0.9, 0.42, CR, bb);
-  for (const s of [0, 1]) { const x = s ? W - 0.2 : 0.2, d = s ? -1 : 1; k.B(x, 3.7, -9.7, 0.1, 6.9, 12.3, CR, bb); for (const v of [-6.4, -11]) k.B(x + d * 0.35, 3.7, v, 0.6, 6.9, 0.9, CR, bb); k.B(x + d * 0.2, 4, -9.7, 0.4, 0.8, 12.2, CR, bb); k.B(x + d * 0.12, FL + 1.15, -8.7, 0.06, 2.3, 1.9, '#aebdc2', { k: 'gl' }); for (const v of [-9.65, -8.7, -7.75]) k.B(x + d * 0.14, FL + 1.15, v, 0.08, 2.3, 0.07, WHITE); k.B(x + d * 0.14, FL + 2.3, -8.7, 0.08, 0.08, 1.97, WHITE); }
+  for (const s of [0, 1]) { const x = s ? W - 0.2 : 0.2, d = s ? -1 : 1; if(V.interior){
+      k.B(x,3.7,-11.275,.1,6.9,9.15,CR,bb);
+      k.B(x,3.7,-4.125,.1,6.9,1.15,CR,bb);
+      k.B(x,5,-5.7,.1,4.3,2,CR,bb);
+      for(const v of [-6.71,-4.69])k.B(x,1.58,v,.23,2.5,.092,WHITE);
+      k.B(x,2.847,-5.7,.23,.08,2.1,WHITE);
+      k.S(x,-11.275,.14,9.15,6);k.S(x,-4.125,.14,1.15,6);
+    }else k.B(x, 3.7, -9.7, 0.1, 6.9, 12.3, CR, bb); for (const v of V.interior?[-7.35,-11]:[-6.4,-11]) k.B(x + d * 0.35, 3.7, v, 0.6, 6.9, 0.9, CR, bb); k.B(x + d * 0.2, 4, -9.7, 0.4, 0.8, 12.2, CR, bb); k.B(x + d * 0.12, FL + 1.15, -8.7, 0.06, 2.3, 1.9, '#aebdc2', { k: 'gl' }); for (const v of [-9.65, -8.7, -7.75]) k.B(x + d * 0.14, FL + 1.15, v, 0.08, 2.3, 0.07, WHITE); k.B(x + d * 0.14, FL + 2.3, -8.7, 0.08, 0.08, 1.97, WHITE); }
   for (const v of [-6.4, -9.9, -13.2]) { k.B(W / 2, 5.75, v, 5.2, 0.07, 0.1, '#fff4df', { k: 'e' }); for (const s of [-2.4, 2.4]) k.B(W / 2 + s, 6.3, v, 0.015, 1.1, 0.015, '#8a8a86', s1); }
   foyer(k,FL,V.name,V.scr||'#723635');
   out.places.push({n:V.name+' · Lobby',c:[-461.38,376.52],go:[[-461.38,376.52],[-466,371],1.87],y:FL,key:1});
@@ -133,10 +155,12 @@ function buildAgira(api, K, V) {
   k.B(13.5, FL + 0.95, -11.9, 0.55, 1.9, 1.5, '#1f7a4c', pl); for (let i = 1; i < 4; i++) k.B(13.2, FL + i * 0.48, -11.9, 0.02, 0.02, 1.48, '#135536'); for (const v of [-12.15, -11.65]) k.B(13.2, FL + 0.95, v, 0.02, 1.86, 0.02, '#135536'); k.S(13.5, -11.9, 0.7, 1.6, 2); k.B(0.95, FL + 1.6, -11, 0.05, 0.9, 1.3, '#20302c'); for (const [u, v] of [[1.3, -12.9], [1.4, -7.3], [6.6, -15.2], [13, -15.3]]) K.pot(k, u, v, FL, 1.25, '#b5202a');
   if (V.door) for (const u of [3.9, 10.9]) k.T(V.door, u, 2.9, gz + 0.09, 1.3, 0.26, { wt: 700, fg: '#c9a040' });
   for (const [u, w] of [[3.95, 7.5], [11.95, 4.5]]) k.S(u, -15.9, w, 0.4, 3);
-  k.S(0.1, -8, 0.2, 16, 9); k.S(W - 0.1, -8, 0.2, 16, 9); k.S(1.3, -1.7, 2.1, 3.4, 9); k.S(13.4, -1.7, 1.9, 3.4, 9); k.S(5.05, gz, 5.4, 0.15, 9); k.S(11.1, gz, 2.8, 0.15, 9);
+  if(!V.interior){k.S(0.1, -8, 0.2, 16, 9); k.S(W - 0.1, -8, 0.2, 16, 9);} k.S(1.3, -1.7, 2.1, 3.4, 9); k.S(13.4, -1.7, 1.9, 3.4, 9); k.S(5.05, gz, 5.4, 0.15, 9); k.S(11.1, gz, 2.8, 0.15, 9);
 
   /* the red-screened walkways that tie the hall to both wings */
-  for (const [x0, x1, z] of [[-475, -470, 379.2], [-455.5, -450.9, 377.8]]) { const q = at([x0, z]), w = x1 - x0; screen(q, 0, w, 0.3, 10.4, 0, 3); for (let i = 0; i < 3; i++) { const y = i ? F1 + (i - 1) * FH : 0.15; q.B(w / 2, y - 0.1, -2, w, 0.25, 3.4, SLAB); if (i) { rail(q, 0, w, y, -0.35); rail(q, 0, w, y, -3.6); } } q.B(w / 2, 10.3, -2, w, 0.2, 3.6, SLAB); q.S(w / 2, -1.8, w, 3.8, 9); }
+  for (const [x0, x1, z] of [[-475, -470, 379.2], [-455.5, -450.9, 377.8]]) { const q = at([x0, z]), w = x1 - x0; screen(q, 0, w, 0.3, 10.4, 0, 3); for (let i = 0; i < 3; i++) { const y = i ? F1 + (i - 1) * FH : 0.15; q.B(w / 2, y - 0.1, -2, w, 0.25, 3.4, SLAB); if (i) { rail(q, 0, w, y, -0.35); rail(q, 0, w, y, -3.6); } } q.B(w / 2, 10.3, -2, w, 0.2, 3.6, SLAB); if(V.interior){
+      floor(q,-.9,w+.75,-3.65,-.34,.176);
+    }else q.S(w / 2, -1.8, w, 3.8, 9); }
 
   /* name stone, flag pole, forecourt */
   if (V.slab) { const s = at([-446.5, 385.6]); s.B(0, 1.05, 0, 1.5, 2.1, 0.35, V.slab === 1 ? '#8b8f92' : '#3a3d40', pl); s.S(0, 0, 1.5, 0.5, 2); s.T(V.name, 0, 1.35, 0.185, 0.95, 0.42, { wt: 600, bg: '#1d1f21', fg: '#ecebe6' }); }

@@ -9,7 +9,7 @@ export const towers = {
   SW: [[-854.2,248.2],[-905.9,248.4],[-906.1,274.5],[-893.3,281.4],[-854.8,267]],
 };
 
-function block(name, origin, c, s, sign, levels, stairs, lifts) {
+export function block(name, origin, c, s, sign, levels, stairs, lifts) {
   return {name, origin,c,s,sign,levels,stairs,lifts,
     world(u,v) {return [origin[0]+u*c-v*s*sign,origin[1]+u*s+v*c*sign]},
     local(x,z) {const a=x-origin[0], b=z-origin[1]; return [a*c+b*s,(b*c-a*s)*sign]},

@@ -54,7 +54,10 @@ export function lit(m, key = 'lit', patch) {
 /* sky and ground light on a surface that has no baked light */
 export const GI = (ao) => `#include <lights_fragment_maps>
 #if defined(RE_IndirectDiffuse)
-{vec3 nw=toW(normal);float a=${ao};iblIrradiance=vec3(0.);irradiance=(${SKY}*(.5+.5*nw.y)*1.25+${BOUNCE}*(.5-.5*nw.y)*1.35)*a;}
+{vec3 nw=toW(normal);float a=${ao};
+ float nearBase=exp(-max(wPos().y,0.)*.62)*(1.-abs(nw.y));
+ a*=1.-.20*nearBase;
+ iblIrradiance=vec3(0.);irradiance=(${SKY}*(.5+.5*nw.y)*1.25+${BOUNCE}*(.5-.5*nw.y)*(1.17+.16*nearBase))*a;}
 #endif
 #if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
 radiance*=${ao};
@@ -166,16 +169,22 @@ float dry=clamp(smoothstep(.85,1.35,big*.6+md*.4)*.75+O.g*.55,0.,1.);
 vec3 gr=mix(vec3(.082,.150,.030),vec3(.180,.180,.070),dry)*mix(.62,1.25,clamp(fi*.55+f2*.3,0.,1.4));
 gr=mix(gr,texture2D(tG,P*.25).rgb*vec3(1.05,.92,.72),smoothstep(.55,.95,dry)*.75);gN=mix(vec3(0.,0.,1.),texture2D(tGN,P*.31).xyz*2.-1.,.9);
 vec3 du=vec3(.46,.355,.24)*(.55+.45*fi*.9)*(.8+.25*md);
-vec3 rd=texture2D(tR,P*.19).rgb;float rl=lu(rd);rd=mix(rd,vec3(rl),.6)*vec3(.88,.87,.86)*(.72+.35*md);rd*=1.-.22*smoothstep(1.05,1.5,big);
+// Use a rotated sample at a second scale to break up repeated pavement tiles.
+vec2 rp=mat2(.8,.6,-.6,.8)*P;
+vec3 rd=mix(texture2D(tR,P*.19).rgb,texture2D(tR,rp*.117+.341).rgb,.18+.2*smoothstep(.78,1.28,md));float rl=lu(rd);rd=mix(rd,vec3(rl),.6)*vec3(.88,.87,.86)*(.72+.35*md);rd*=1.-.22*smoothstep(1.05,1.5,big);
 vec3 pv=texture2D(tP,P*.36).rgb*vec3(1.02,.9,.8)*(.75+.3*md);
 float r=ed(A.r),g=ed(A.g),b=ed(A.b);
-vec3 c=gr;c=mix(c,du,b);if(b>.5)gN.xy*=.6;c=mix(c,pv,g);if(g>.5)gN=texture2D(tPN,P*.36).xyz*2.-1.;c=mix(c,rd,r);if(r>.5){gN=texture2D(tRN,P*.19).xyz*2.-1.;gR=.82;}
+float roots=smoothstep(.38,.96,O.g+.145*(fi-1.));
+gr=mix(gr,du*vec3(.52,.53,.46),roots*.64);
+gr*=.94+.115*clamp(md-.55,0.,1.);
+rd*=.95+.094*clamp(f2-.55,0.,1.);
+vec3 c=gr;c=mix(c,du,b);if(b>.5)gN.xy*=.6;c=mix(c,pv,g);if(g>.5)gN=texture2D(tPN,P*.36).xyz*2.-1.;c=mix(c,rd,r);if(r>.5){gN=texture2D(tRN,P*.19).xyz*2.-1.;gR=clamp(.83+.09*(md-1.)+.065*(fi-1.),.69,.95);}
 float edge=smoothstep(.12,.5,A.r)*(1.-r);c=mix(c,du*.8,edge*.75*(1.-g));
 ${far ? '' : 'vec4 B=texture2D(tB,Q);float ba=smoothstep(.35,.65,B.a);c=mix(c,B.rgb/max(B.a,.01)*(.8+.22*fi)*(.85+.2*md),ba);if(ba>.5){gN.xy*=.3;gR=.8;}'}
 diffuseColor.rgb=c;`)
       .replace('#include <normal_fragment_maps>', '{float k=clamp(1.-length(vViewPosition)/120.,0.,1.);normal=normalize((viewMatrix*vec4(gN.x*k,max(gN.z,.4),gN.y*k,0.)).xyz);}')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
-      .replace('#include <lights_fragment_maps>', GI('(1.-.72*occ(vP).r)*(1.-.45*occ(vP).g)*.96').replace('radiance*=', 'radiance*=.45*'));
+      .replace('#include <lights_fragment_maps>', GI('(1.-.72*occ(vP).r)*(1.-.51*occ(vP).g)*.96').replace('radiance*=', 'radiance*=.45*'));
   });
 }
 
@@ -191,6 +200,12 @@ ${kind === 2 ? `float e=.95+.18*(md-1.)-a+.25*(fi-.3);if(e<.0)discard;vec3 c=tex
     : `float cell=floor(vM.y/2.4);vec3 c=vec3(.46,.014,.052)*(.72+.75*fi)*(.86+.16*md)*(.95+.1*fract(sin(cell*91.7)*437.5));c=mix(c,vec3(.33,.10,.075),clamp((big-1.05)*.55,0.,.3));
 float j=abs(fract(vM.y/2.4+.5)-.5)*2.4;c*=1.-.45*band(j,.007);c*=1.-.25*band(abs(vM.x-.55),.005);
 float ln=band(abs(a-1.32),.055),v=mod(vM.y,1.57)-.785;ln=max(ln,band(a,.062)*band(abs(v),.425));
+// Faded opposing directional arrows along the two cycle lanes.
+float along=(mod(vM.y+6.,34.)-17.)*sign(vM.x), across=abs(a-.68);
+float shaft=band(across,.056)*band(abs(along+.19),.465);
+float head=band(abs(across*.99+along*.66-.414),.064)*band(abs(along-.399),.263);
+ln=max(ln,max(shaft,head)*.81);
+c*=1.-.17*smoothstep(.97,1.46,a)*(.66+.34*md);
 c=mix(c,vec3(.72,.70,.64)*(.8+.2*md),ln*(.97-.3*smoothstep(.2,.42,fi)));c=mix(c,vec3(.16,.125,.08),.55*smoothstep(1.4,1.5,a+.06*(md-1.)));`}
 diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>', `float roughnessFactor=${kind ? '.88' : '.55'}+.2*md-.1;`)

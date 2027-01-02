@@ -103,6 +103,20 @@ const GROWN = growTrees(), tr = [], sh = [];
   const grove = (x, z) => Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.027) + 0.6 * Math.sin(x * 0.053 - z * 0.041), near = (list, x, z, d) => list.some((s) => Math.abs(s.x - x) < s.r + d && Math.abs(s.z - z) < s.r + d && s.h > 5 && edgeDist(s.p, x, z) < d), Eq = new T.Quaternion(), Ee = new T.Euler();
   for (const t of tr) { const g = grove(t.x, t.z), u = rn(); t.k = t.s < 0.9 ? 'frangi' : t.tall > 1.6 ? 'tall' : inC(t.x, t.z) && near(camp.solids, t.x, t.z, 7) && u < 0.45 ? 'mast' : g > 0.75 ? (u < 0.8 ? 'tall' : 'neem') : g < -0.55 ? (u < 0.75 ? 'mango' : 'neem') : u < 0.62 ? 'neem' : u < 0.82 ? 'mango' : 'tall';
     const want = { neem: 7, mango: 6, tall: 11.5, mast: 6, frangi: 2.4 }[t.k] * (0.72 + 0.26 * Math.min(2.2, t.s) * (t.k === 'frangi' ? 1.6 : 1)) * (0.9 + rn() * 0.22), s = want / GROWN[t.k].userData.h; t.m.compose(new T.Vector3(t.x, t.y, t.z), Eq.setFromEuler(Ee.set(0, rn() * 6.3, 0)), new T.Vector3(s * (0.92 + rn() * 0.2), s, s * (0.92 + rn() * 0.2))); }
+  // Cluster understory around established trunks. Preserve sight lines and planted courts.
+  const excluded=[...camp.keep,...(camp.noTrees||[]),...camp.paved,...camp.sand];
+  for(const t of tr){
+    if(t.y!==0||t.s<1.3||!inC(t.x,t.z)||t.k==='mast'||t.k==='frangi')continue;
+    const angle=t.x*.413+t.z*.317;
+    if(Math.sin(angle)<.46||inView(t.x,t.z,6))continue;
+    for(let j=0;j<4;j++){
+      const phi=angle+j*.71, r=1.12+.57*Math.cos(angle+2*j);
+      const x=t.x+Math.cos(phi)*r,z=t.z+Math.sin(phi)*r;
+      if(roadGap(x,z)<.83||nearSolid(x,z,1.1)||excluded.some(p=>inside(p,x,z)))continue;
+      sh.push(plant(x,0,z,.43+.12*Math.sin(3*phi),.64+.26*Math.sin(phi)));
+    }
+  }
+  camp.understory=sh;
   camp.trees = tr;
 }
 /* town round the campus: simple houses along its streets */
@@ -115,13 +129,35 @@ const GT = { g: X.forrest_ground_01, gn: X.forrest_ground_01N, r: X.asphalt_02, 
   const r = (R) => [[R[0], R[1]], [R[0] + R[2], R[1]], [R[0] + R[2], R[1] + R[3]], [R[0], R[1] + R[3]]].map((p) => new T.Vector2(...p)), out = new T.Shape(r([-6000, -6000, 12000, 12000])); out.holes.push(new T.Path(r(RECT)));
   flat(new T.ShapeGeometry(new T.Shape(r(RECT))), groundMat(GT, maps.near), 'ground'); flat(new T.ShapeGeometry(out), groundMat(GT, maps.far, 1), 'ground');
 }
+// Follow the surveyed road tangents. The gutter stops wherever a path or junction interrupts the kerb.
+camp.places.push({n:'Campus · Cycle avenue',c:[104,212],go:[[104,212],[103,248],1.65],key:1},
+  {n:'Campus · Avenue crossing',c:[97,252],go:[[97,252],[102,227],1.86],key:1});
 /* kerbs and street lamps */
 for (const r of D.roads) {
-  if (onFoot(r) || /track|secondary/.test(r.t) || !widthOf(r)) continue; const w = widthOf(r) / 2 + 0.1; let run = 9;
+  if (onFoot(r) || /track|secondary/.test(r.t) || !widthOf(r)) continue; const w = widthOf(r) / 2 + 0.1; let run = 9, distance=0;
   for (let i = 1; i < r.p.length; i++) {
     const a = r.p[i - 1], b = r.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) continue; const dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, ry = -Math.atan2(dz, dx), n = Math.max(1, Math.round(L / 1.5));
-    for (let j = 0; j < n; j++) for (const s of [-1, 1]) { const u = ((j + 0.5) * L) / n, x = a[0] + dx * u - dz * s * w, z = a[1] + dz * u + dx * s * w; if (!inC(x, z) || roadGap(x, z) < 0.02 || maps.at(x - dz * s * 0.5, z + dx * s * 0.5) === 1 || camp.clear.some((c) => Math.hypot(x - c[0], z - c[1]) < c[2]) || inside(DECK_POLY, x, z)) continue; camp.box(x, 0.05, z, L / n + 0.02, 0.2, 0.18, r.t === 'service' ? '#a7a196' : j % 2 ? '#d5d0c3' : '#8f8a80', ry); }
-    for (let u = 0; u < L; u += 1) if (++run % 30 === 0) { const s = run % 60 ? 1 : -1, x = a[0] + dx * u - dz * s * (w + 1), z = a[1] + dz * u + dx * s * (w + 1); if (!inC(x, z) || roadGap(x, z) < 0.5 || besideTrack(x, z, 4.5) || nearSolid(x, z, 0.8) || inView(x, z, 5) || inside(DECK_POLY, x, z)) continue; camp.cyl(x, 3.1, z, 0.06, 6.2, '#4b5054'); camp.box(x + dz * s * 0.7, 6.2, z - dx * s * 0.7, 0.07, 0.07, 1.5, '#4b5054', ry); camp.box(x + dz * s * 1.35, 6.15, z - dx * s * 1.35, 0.26, 0.09, 0.62, '#d8d6cc', ry); }
+    for (let j = 0; j < n; j++) for (const s of [-1, 1]) { const u = ((j + 0.5) * L) / n, x = a[0] + dx * u - dz * s * w, z = a[1] + dz * u + dx * s * w; if (!inC(x, z) || roadGap(x, z) < 0.02 || maps.at(x - dz * s * 0.5, z + dx * s * 0.5) === 1 || camp.clear.some((c) => Math.hypot(x - c[0], z - c[1]) < c[2]) || inside(DECK_POLY, x, z)) continue;
+      const len=L/n, chain=distance+u, phase=Math.sin(chain*2.13+x*.17);
+      const block=(a,h,b,width,height,depth,color,detail=0)=>
+        camp.box(x+dx*a+dz*s*b,h,z+dz*a-dx*s*b,width,height,depth,color,ry,{s:detail});
+      const curb=r.t==='service'?(phase>.4?'#aaa294':'#9e978a'):
+        Math.floor(chain/1.5)%2?(phase>.5?'#d3ccbe':'#c9c4ba'):'#5c5954';
+      block(0,.052,0,len-.012,.185,.192,curb);
+      if(len<.86||w<2.22||w>5.2||r.t==='crossing')continue;
+      block(0,.003,.248,len-.012,.012,.295,phase>.3?'#797570':'#726e68',1);
+      block(0,.011,.112,len-.018,.006,.052,'#464440',1);
+      if(Math.floor((chain+s*6)/25)===Math.floor((chain+s*6-len)/25)||u<2||L-u<2)continue;
+      block(0,.014,.282,.764,.017,.359,'#42423f',1);
+      block(0,.025,.282,.674,.011,.297,'#212424',1);
+      for(let t=-5;t<=5;t++)block(t*.06,.034,.282,.024,.016,.3,'#5a5852',1);
+    }
+    distance+=L;
+    for (let u = 0; u < L; u += 1) if (++run % 30 === 0) { const s = run % 60 ? 1 : -1, x = a[0] + dx * u - dz * s * (w + 1), z = a[1] + dz * u + dx * s * (w + 1); if (!inC(x, z) || roadGap(x, z) < 0.5 || besideTrack(x, z, 4.5) || nearSolid(x, z, 0.8) || inView(x, z, 5) || inside(DECK_POLY, x, z)) continue; camp.cyl(x,.124,z,.191,.25,'#948c81');
+      camp.cyl(x,.47,z,.089,.59,'#3b4143');
+      camp.cyl(x, 3.1, z, 0.06, 6.2, '#4b5054');
+      camp.box(x+dz*s*1.35,6.086,z-dx*s*1.35,.21,.045,.51,'#f3e9d5',ry);
+      camp.box(x+dz*s*.41,5.948,z-dx*s*.41,.047,.05,.955,'#4b5054',ry,{rx:s*.5}); camp.box(x + dz * s * 0.7, 6.2, z - dx * s * 0.7, 0.07, 0.07, 1.5, '#4b5054', ry); camp.box(x + dz * s * 1.35, 6.15, z - dx * s * 1.35, 0.26, 0.09, 0.62, '#d8d6cc', ry); }
   }
 }
 buildPaths({ D, sc, camp, maps, tex: GT, roadGap, nearSolid });

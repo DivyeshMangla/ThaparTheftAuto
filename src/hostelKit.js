@@ -13,7 +13,7 @@ export function contains(p,x,z){
   }
   return yes;
 }
-function kit(f){
+export function kit(f){
   const {boxes,grid}=f;
   function obstacle(x,z,w,d,door){
     const a=x-w/2-.22,b=x+w/2+.22,c=z-d/2-.22,e=z+d/2+.22;
@@ -172,7 +172,7 @@ function bedroom(f,k,r,index,n){
   b(0,.012,3.25,w-.16,.015,6.4,0xe3d9c7);
 }
 
-function fitSpace(f,k,name,x,z,w,d,entry=1){
+export function fitSpace(f,k,name,x,z,w,d,entry=1){
   const {box:b,door}=k, m=x+w/2, c=z+d/2;
   const prop=(a,y,v,s,h,t,col,shape=0)=>b(a,y,v,s,h,t,col,false,shape);
   f.spaces.push({name,x:m,z:c});
@@ -282,8 +282,8 @@ function fitSpace(f,k,name,x,z,w,d,entry=1){
   }
 }
 
-function common(b,f,k,n,roof){
-  const {box}=k,[x,z]=b.stairs,[u,v]=b.lifts;
+export function stairs(b,f,k,roof,n=true){
+  const {box}=k,[x,z]=b.stairs;
   const height=(b.levels[f.i+1]??f.y+3.2)-f.y;
   if(f.i>0)f.holes.push(rect(x,z,4.75,2.4));
   // Two parallel flights, with the near end open on each floor.
@@ -307,6 +307,11 @@ function common(b,f,k,n,roof){
     f.doors.push({fixed:true,x:x+4.817,z:z+1.2,swap:true,face:1,label:'STAIR   '+(f.i||'G'),labelY:1.77,scale:1.8});
   }
   if(roof)box(x, .56,z+.6,.08,1.12,1.2,steel,true);
+}
+
+function common(b,f,k,n,roof){
+  const {box}=k,[u,v]=b.lifts;
+  stairs(b,f,k,roof,n);
   for(let i=0;i<2;i++){
     const a=u+i*(n?2.12:0),c=v+i*(n?0:2.12);
     const lift=(dx,y,dz,w,h,d,col,solid=false)=>box(a+(n?dx+.99:.84+dz*.84),y,c+(n?dz+.99:dx+.99),n?w:d*.84,h,n?d:w,col,solid);

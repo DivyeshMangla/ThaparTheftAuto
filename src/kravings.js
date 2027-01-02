@@ -96,7 +96,51 @@ export function buildKravings({out,at},k,K,half,floor){
   for(const y of [2.79,3.51,4.37]) k.B(0,y,-2.44,3.1,.074,.1,'#bbc2c3');
   k.B(0,3.2,-length,2*half,H,.19,white);
   k.S(0,-length,2*half,.25,H);
-  k.B(0,H,-length/2,2*half,.13,length,'#d1d1cb');
+  // Thin pitched cap over the existing truss line. The tank yard stays open to the sky.
+  const rise=.63,slope=Math.atan2(rise,half),run=Math.hypot(half,rise);
+  for(const side of [-1,1]){
+    const x=side*half;
+    k.B(x/2,H+rise/2,-length/2,run+.08,.125,length,'#cecfc8',{rz:-side*slope});
+    for(let j=0;j<64;j++)k.B(x/2,H+rise/2+.078,-(j+.5)*length/64,
+      run,.046,.048,'#aeafa9',{rz:-side*slope,s:1});
+    k.B(x,H+.048,-length/2,.29,.17,length,'#878b88');
+    for(const v of [-.29,-15.9,-30.55,-45]){
+      k.C(x+side*.31,H/2,v,.076,H,'#71787b');
+      for(const y of [.38,2.63,4.46,6.21])k.C(x+side*.31,y,v,.098,.054,steel,small);
+    }
+    for(let bay=0;bay<14;bay++){
+      const v=-1.6-bay*3.25;
+      for(const d of [-1.34,0,1.34])k.B(x+side*.2,2.49,v+d,.1,3.97,.065,'#9da3a2');
+      for(const y of [.52,3.35,4.43])k.B(x+side*.198,y,v,.1,.076,2.76,'#acb0ae');
+      if(bay===0)k.B(x+side*.26,2.48,-.77,.12,3.98,1.45,'#944835', {k:'pl'});
+    }
+    // Chairs flank the approach, clear of both sloping ramp exits.
+    const u=side*8.32;
+    for(const v of [6.19,10.36]){
+      k.C(u,.77,v,.687,.072,'#986a46');
+      k.C(u,.38,v,.079,.74,steel);
+      k.C(u,.067,v,.38,.082,steel);
+      k.S(u,v,1.27,1.27,.81);
+      for(const d of [-1,1]){
+        const a=u+d*.988;
+        for(let j=-2;j<=2;j++)k.B(a+.087*j,.47,v,.076,.053,1.48,'#995e39',small);
+        for(const z of [-.54,.54])k.B(a,.244,v+z,.38,.45,.069,steel);
+        k.S(a,v,.43,1.48,.54);
+      }
+    }
+    for(const v of [5.22,8.23,11.38])K.pot(k,side*10.83,v,.024,1.62,'#87492e');
+    for(let j=0;j<3;j++)k.B(side*4.22,.455-j*.15,2.54+.45*j,.32,.016,.055,'#c2bba6',small);
+  }
+  k.B(0,H+rise+.065,-length/2,.4,.116,length+.11,'#efefe7');
+  for(const v of [-.07,-length+.07])for(let j=-27;j<=27;j++){
+    const x=j*half/27,h=rise*(1-Math.abs(x)/half);
+    if(h>.01)k.B(x,H+h/2,v,half/27+.005,h,.125,'#bfc2c0');
+  }
+  k.B(0,.024,4.6,8.98,.022,2.29,'#9a5444',{k:'pv'});
+  for(let j=-4;j<=4;j++)k.B(j,.036,4.6,.021,.007,2.28,'#834636',small);
+  out.keep.push([k.Q(-11.75,3.5),k.Q(11.75,3.5),k.Q(11.75,13),k.Q(-11.75,13)]);
+  out.places.push({n:'Kravings · Terrace',c:k.Q(6,8),go:[k.Q(10.45,13.45),k.Q(1,1),2.56],key:1},
+    {n:'Kravings · Service yard',c:k.Q(0,-55.6),go:[k.Q(half+9,-59),k.Q(0,-50),3.69],key:1});
   for(let i=-10;i<=10;i++) k.B(i,6.29,-length/2,.087,.15,length,steel);
   for(let j=0;j<9;j++){
     const v=-3.2-5*j;
@@ -164,11 +208,26 @@ export function buildKravings({out,at},k,K,half,floor){
   nic.T(['nic','HONESTLY CRAFTED ICE CREAMS'],0,3.21,.1,4.1,1,{bg:'#283533',glow:.58});
   for(let i=0;i<21;i++) K.hedge(...k.Q(i-10,-45.1),1.13,3.85,.34,-k.th,.45);
   // Six tanks in the open service yard. No guessed public entrance.
-  for(const s of [-1,1]) k.B(s*half,1.4,-50.5,.18,2.8,10,'#888f92');
+  k.B(0,.024,-50.5,half*2,.052,10,'#a59e93',{k:'pv'});
+  for(const s of [-1,1]){
+    k.B(s*half,1.4,-50.5,.18,2.8,10,'#888f92');
+    k.B(s*half,2.84,-50.5,.32,.131,10,'#b2b8b8');
+    k.B(s*half,.21,-50.5,.25,.42,10,'#656764',stone);
+    for(let j=0;j<6;j++)k.B(s*(half+.112),1.45,-45.56-j*1.974,.106,2.9,.14,steel);
+    for(let j=0;j<41;j++)k.B(s*(half+.096),1.59,-45.58-j*.245,.029,2.38,.039,'#737978',small);
+  }
   k.B(0,1.4,-55.5,2*half,2.8,.18,'#888f92');
   k.S(0,-50.5,half*2,10,3);
+  for(let j=-5;j<=5;j++)k.B(j*half/5,1.45,-55.63,.093,2.9,.12,steel);
+  k.B(0,.21,-55.5,2*half,.42,.25,'#656764',stone);
+  for(let j=-43;j<=43;j++)k.B(j*half/44,1.58,-55.601,.047,2.38,.035,'#747b7d',small);
+  k.B(0,2.84,-55.5,2*half+.19,.131,.32,'#b2b8b8');
+  k.B(0,1.04,-53,17,.143,.148,'#707877');
   for(let j=0;j<6;j++){
     const x=(j-2.5)*3;
+    k.C(x,2.06,-52.32,.077,2.21,steel);
+    k.B(x,1.04,-52.64,.156,.15,.74,steel);
+    k.B(x,3.14,-51.94,.129,.13,.89,steel);
     k.C(x,1.5,-51,1.14,3,white);
     for(const y of [.24,1.46,2.78]) k.C(x,y,-51,1.18,.093,'#babbb7');
     k.C(x,3.083,-51,.53,.16,steel);

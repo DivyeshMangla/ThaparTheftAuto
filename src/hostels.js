@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {buildPlans,walk} from './hostelKit.js';
 import {detailedRoom} from './hostelRooms.js';
+import {dhritiPlans,dhritiPlaces} from './dhriti.js';
 import {distantRooms} from './anantaCourt.js';
 
 // Detailed floors are batched on demand. The layout, collision and door
@@ -128,9 +129,10 @@ function display(f,sign){
   }
   for(;pos<f.boxes.length;pos++)shell.push(f.boxes[pos]);
   batch(group,shell,true);
+  if(f.doors.some(d=>d.face))group.add(signs(f.doors.filter(d=>d.face),sign));
   const doors=f.doors.filter(d=>!d.fixed);
   if(doors.length){
-    group.add(signs(f.doors.filter(d=>d.face),sign));
+
     const mesh=new T.InstancedMesh(cube,finish,doors.length*13);
     group.add(mesh);
     doors.forEach((d,i)=>{d.mesh=mesh;d.index=i*13;drawDoor(d)});
@@ -145,7 +147,7 @@ function slab(f){
     return shape;
   });
   const g=new T.ExtrudeGeometry(shapes,{depth:.16,bevelEnabled:false});
-  g.rotateX(-Math.PI/2);g.translate(0,f.y-.16+(f.i===0?.049:0),0);
+  g.rotateX(-Math.PI/2);g.translate(0,f.y-.16+(f.i===0&&!f.dhriti?.049:0),0);
   const mesh=new T.Mesh(g,finish);
   const attr=g.attributes.position, colors=[];
   for(let i=0;i<attr.count;i++)colors.push(.65,.59,.51);
@@ -172,7 +174,7 @@ export function createHostels(sc,camp){
     closeups.set(room,mesh);
     mesh.visible=true;
   }
-  const plans=buildPlans(), moving=new Set();
+  const plans=[...buildPlans(),...dhritiPlans()], moving=new Set();
   const prompt=document.createElement('div');
   prompt.id='hostelPrompt';prompt.hidden=true;document.body.append(prompt);
   let focus;
@@ -196,6 +198,7 @@ export function createHostels(sc,camp){
         skin.add(f.backing);
       }
     }
+    if(b.dhriti){dhritiPlaces(b,camp);continue}
     const n=b.name==='N', entry=n?[15,9.55]:[b.end-1.1,10];
     const near=b.world(...entry);
     camp.places.push({key:true,c:near,n:(n?'Ananta':'Anantam '+b.name.slice(2))+' · Inside',go:[near,b.world(n?33:16,n?10.1:10),n?6.15:1.55],y:n?4.6:0});
@@ -248,7 +251,7 @@ export function createHostels(sc,camp){
       b.group.visible=near;
       if(!near)continue;
       for(const f of b.floors){
-        const dy=Math.abs(f.y-y), visible=ananta?(!f.i||dist<55&&dy<4.86):dist<51&&(dy<5.1||(!f.i&&dy<10));
+        const dy=Math.abs(f.y-y), visible=b.dhriti?dist<86&&dy<4.45:ananta?(!f.i||dist<55&&dy<4.86):dist<51&&(dy<5.1||(!f.i&&dy<10));
         if(f.backing)f.backing.visible=!visible;
         if(visible&&!f.view){
           f.view=display(f,b.sign);b.group.add(f.view);changed=true;
@@ -260,7 +263,7 @@ export function createHostels(sc,camp){
             const close=dy<2.9&&(a-u)**2+(c-v)**2<11**2;
             const across=(room.swap?v:u)-room.x;
             const along=((room.swap?u:v)-room.v)*room.side;
-            const full=dy<2.6&&along<room.depth+1&&
+            const full=!b.dhriti&&dy<2.6&&along<room.depth+1&&
               (along>-.24||along>-2.25&&room.entry.open)&&
               (Math.abs(across)<room.w/2+1.4||
                (room.mate&&along<2.65&&Math.abs(across-room.w*room.hand)<room.w/2));
@@ -306,7 +309,7 @@ export function createHostels(sc,camp){
     prompt.hidden=!focus;
     if(focus){
       const {b,f,d}=focus;
-      const where=b.name+'  /  '+(f.i===b.levels.length-1?'Roof':f.i?'Floor '+f.i:'Ground');
+      const where=b.name+'  /  '+(!b.dhriti&&f.i===b.levels.length-1?'Roof':f.i?'Floor '+f.i:'Ground');
       const hint=d?d.label+'    ·    E  '+(d.open?'Close':'Open'):
         'Lift    '+(f.i<b.levels.length-1?'  E ↑':'')+(f.i?'  R ↓':'');
       const label=where+'    |    '+hint;

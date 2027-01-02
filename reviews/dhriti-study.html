@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhriti Hall · spatial study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#193837;font:16px/1.5 system-ui}main{max-width:1140px;margin:auto;padding:4vw}header,nav,article{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:.25em 0 .6em}h1{font:48px Georgia}h2{font:30px Georgia}small,footer{color:#516966}b{font-weight:650}a{color:#086560}button{font:inherit;background:none;border:1px solid #a5b4ae;color:inherit;cursor:pointer;border-radius:6px;padding:.4rem .88rem}button[aria-pressed=true]{background:#164c49;color:white}nav{padding:16px 0;margin:16px 0;border-block:1px solid #c3cec7}article{align-items:flex-start;gap:4%}figure{width:55%;margin:0;background:#fffdf8;border-radius:10px;padding:10px}aside{width:41%}svg{width:100%;max-height:590px}text{font:1.77px system-ui;fill:#163c39;text-anchor:middle}path,line,rect,polygon{stroke-linejoin:round}ul{padding-left:18px}li{margin-bottom:8px}summary{cursor:pointer;color:#12605e}footer{border-top:1px solid #c3cec7;margin:22px 0 0;padding-top:16px}#photos img{max-width:100%;max-height:310px}#photos{margin:1em 0} @media(max-width:720px){figure,aside{width:100%}aside{margin-top:20px}h1{font-size:36px}}
+</style><main>
+<header><div><small>THAPAR · RESIDENCES / PG-1</small><h1>Dhriti Hall</h1></div><div><b>464 rooms · 928 beds · 4 lifts</b><br><small>Evidence study for the campus model</small></div></header>
+<nav aria-label="Study view"></nav>
+<article><figure><svg id="drawing" viewBox="-4 -6 66 87" role="img" aria-label="Hall study"></svg><figcaption><small id="caption"></small></figcaption></figure>
+<aside aria-live="polite"><h2 id="head"></h2><div id="body"></div><div id="photos"></div></aside></article>
+<section><h2>Reference photographs</h2><p>Dhriti appears first. D Hostel photographs are labeled separately. Open a photograph for the full view.</p>
+<div id="archive" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px"></div></section>
+<footer>Outline from the game’s shared tower model. Floors, room pairings and furniture positions are estimates. The diagrams show an estimated layout. You confirmed the shared D Hostel layout and washroom door.
+<br><a href="https://campusconnect.thapar.edu/hostels/hostel/directory/dhriti-hall">TIET directory</a> · <a href="https://www.consortbuilders.com/projects/thapar-institute-of-engineering-and-technology">Contractor gallery</a> · <a href="dhriti-research.md">Research notes</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const box=(x,y,w,h,c='#d9e6e2',edge='#45706b')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+edge+'" stroke-width=".17"/>';
+const label=(x,y,t,r=0)=>'<text transform="translate('+x+' '+y+') rotate('+r+')">'+t+'</text>';
+const poly=(p,c)=>'<polygon points="'+p+'" fill="'+c+'" stroke="#396660" stroke-width=".19"/>';
+const P=[[0,71.5],[13.4,72.8],[19.6,13.4],[23.7,13.6],[23.7,18.8],[40.4,18.7],[40.6,55.5],[38.2,55.7],[38.2,69],[54.5,69],[54,22.3],[47.9,22.5],[48.1,18.7],[57.1,18.8],[58,5.4],[24,5.4],[23.8,10.9],[19.7,10.4],[20.6,1.7],[8.4,.1]];
+const colors=['#dd886d','#59956e','#d58493','#70b5d7'],names=['peach','green','pink','blue'];
+function gallery(data){
+ $('photos').innerHTML=data.map(([file,title])=>'<details><summary>'+title+'</summary><img loading="lazy" alt="'+title+'" src="../docs/references/dhriti-pavani/photos/campusconnect_2026_dhriti_'+file+'.jpg" onerror="this.replaceWith(document.createTextNode(\'Open the TIET directory below for this reference.\'))"></details>').join('');
+}
+const archive=[
+ ['front_south','South entrance'],['courtyard_looking_north','North courtyard'],['lobby_looking_west','Lobby looking west'],['mess_long_view','Dining hall'],['mess_west_windows','Dining windows'],['empty_room_AI-retouched','Twin room · retouched'],
+ ['campusconnect_undated_room','D · mirror room'],['campusconnect_undated_courtyard_from_north_wing_looking_south','D · lobby from the court'],['youtube_2023-24_inside_stills','D · interior tour frames'],['youtube_2024_outside_stills','D · exterior tour frames'],['campusconnect_undated_mess','D · mess'],['esri_undated_satellite','D · overhead']];
+$('archive').innerHTML=archive.map(([file,name],i)=>{
+ const url='../docs/references/'+(i<6?'dhriti-pavani/photos/campusconnect_2026_dhriti_':'neeram/photos/')+file+'.jpg';
+ return '<a href="'+url+'"><img style="width:100%;height:175px;object-fit:contain;background:#eeeae0" src="'+url+'" alt="'+name+'"><br>'+name+'</a>';
+}).join('');
+function view(i){
+ [...document.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ let svg=poly(P.join(' '),'#e1e6e1')+label(53,1,'NORTH ↑')+label(30,78,'SOUTH · ARRIVAL');
+ let h,b,c,photos=[['courtyard_looking_north','Courtyard facing north']];
+ if(i===0){
+ h='Ground level';
+ svg+=box(19,55,14.5,16,'#edce94')+box(15,59,4,5)+box(33.5,59,4.6,5)+label(26.2,63.7,'Lobby')+label(26.2,74,'Entrance ↑');
+ svg+=poly('4.8,66 12.1,66.8 17.1,19 10.2,18.4','#e6bf88')+label(11.5,43,'Mess · likely zone',-84)+label(38,12,'North wing · unknown')+label(48.5,44,'Curtained ground rooms · use unknown',90);
+ svg+=box(20.1,22,18.9,30,'#e9efda','#cdd9c5')+'<ellipse cx="29.5" cy="38" rx="4" ry="2.2" stroke="#345c60" stroke-width=".5" fill="#9ac6c7"/>'+label(29.5,32,'Court')+label(29.5,43,'Fountain');
+ b='<p>The front glazing faces south. Looking west across the lobby, the front is on the left and the courtyard is on the right. The double door ahead leads to the west wing.</p><p>Amber marks the lobby and likely mess zone. Only the west-facing window line is supported for the mess. The kitchen and serving line remain unlocated.</p><p>Leave the north and east ground rooms unassigned. D Hostel footage suggests a gym above the lobby reached by a side walkway. Verify its use in Dhriti. The study room, laundry, TV lounge and night café remain unlocated.</p>';
+ c='Building envelope in grey. The lobby, paths and courtyard features are schematic.';
+ photos=[['lobby_looking_west','West-facing lobby'],['mess_long_view','Mess furniture and structure'],['mess_west_windows','Windows and louvres'],['front_south','South entrance'],...photos];
+ }else if(i<=8){
+ h='Level '+i+' · '+(4.25+(i-1)*3.05).toFixed(2)+' m in game';
+ const odd=i%2===1,idx=Math.floor((i-1)/2),color=odd?idx:(idx+3)%4;
+ const wx=odd?18.1:16.36,wy=odd?28.1:44.3,ey=odd?47.1:31;
+ svg+=label(9,39,'WEST · 26 rooms?',-84)+label(50.3,43,'EAST · 20 rooms?',90)+label(40.8,9.7,'NORTH · 12 rooms?');
+ svg+=box(wx,wy-4,3.1,8,colors[color])+box(37.5,ey-4,3,8,colors[color])+label(29,37,'Open court');
+ svg+='<path d="M7 68 L14.3 9 L28 12 H47 L48 64" fill="none" stroke="#93623f" stroke-width=".32" stroke-dash="1 .8"/>';
+ svg+=label(21.8,8,'Link')+label(30,68,'Lobby below');
+ b='<p><b>'+ (odd?'West far · east near':'West near · east far')+'</b> lounge projections in '+names[color]+'. The opposite pair sits one level out of phase. West colors remain partly inferred.</p><p>D Hostel footage shows a straight corridor, transoms and an open railed landing. The dashed line tests how those segments might connect across the three wings. It does not fix door or shaft positions.</p><p><b>Working capacity</b> · 58 twin rooms, 116 beds, 29 shared washroom groups. This assumes equal residential floors and no bedrooms at ground level.</p><p>The 26 / 12 / 20 split comes from facade bays, with two bays assigned to lounges. Open the research notes for failure cases.</p>';
+ c='Colored rectangles indicate projecting lounges. The dashed alignment, wing counts and heights are provisional.';
+ }else if(i===9){
+ h='Twin room · entry at bottom';
+ svg=box(7,8,44,65,'#f1eddf')+box(8,8,42,1.6,'#ce926b')+label(29,5,'Curtains · window side')+box(8,43,12,26,'#fff')+box(38,11,12,25,'#fff')+label(14,57,'Bed A')+label(44,24,'Bed B')+box(8,22,8,15,'#ceaa78')+box(42,51,8,15,'#ceaa78')+label(13,30,'Robe',-90)+label(47,59,'Robe',90)+box(8,10,8,11,'#ddc9a2')+box(42,38,8,11,'#ddc9a2')+label(12,16,'Desk')+label(46,44,'Desk')+box(6.6,37,1.4,6,'#a95233')+label(4,40,'Shared bath',-90)+box(29,72.2,11,1,'#ae5f43')+label(34.5,77,'Entry ↑');
+ for(const [x,y] of [[19,15],[39,43]])svg+=box(x-2,y-2.4,4,4.8,'#485455');
+ b='<p>The room photo suggests a staggered pair of beds. Both desks face side walls. Preserve the long clear aisle, high pale wardrobes, dark mesh chairs, pale tiled floor and warm curtains.</p><p>Two rooms share a washroom. <b>The rust door between the near bed and the left wardrobe opens directly into the shared washroom.</b> Confirmed by the user. D Hostel shows the opposite handedness with the side door on the right. This photo shows the right room. The left room enters the same washroom from its right wall. See Room pair for the two doors.</p>';
+ c='Furniture relationships only. The source room image appears retouched. Ignore the drawn scale.';photos=[['empty_room_AI-retouched','TIET room reference']];
+ }else if(i===11){
+ h='Two rooms · four residents';
+ svg='';
+ b='<p>Stand in the corridor facing the windows. The left room opens through its right wall and the right room opens through its left wall. Both doors serve the same washroom.</p><p>Your Dhriti photo shows the right room. The D Hostel photo shows the complementary arrangement. The shared plan and door directions are user-confirmed. Measurements, wall offsets, hinges and fixture positions are unverified.</p><p><a href="dhriti-pair.png">Open full diagram</a></p>';
+ c='One bathroom per pair. The shape and scale are illustrative.';photos=[['empty_room_AI-retouched','Dhriti · right room']];
+ }else{
+ h='Four lifts · positions open';
+ svg+=label(12,40,'West wing',-84)+label(48,41,'East wing',90)+label(40,12,'North wing')+label(29,36,'Court')+box(19,55,14.5,16,'#edce94')+label(26,63,'Lobby')+box(19.7,10.5,4,2.9,'#dfa65e')+label(20,8,'Landings');
+ b='<p>TIET confirms four lifts with backup. You confirmed D Hostel and Dhriti share a layout. TIET describes lifts in every D block. The distribution is a useful lead, but open stairs and landings do not pinpoint the shafts.</p><p><b>Model as four independent cars.</b> Keep shaft positions configurable. Compare four distributed cars with two paired banks once lift-lobby footage is available.</p><p>A dark frame around steel doors in a cream lobby is supported by the related Neeram building only. Cabin finish, door action, stop list and floor indicators are unresolved.</p>';
+ c='Amber marks visible circulation features. The lift locations remain unverified.';photos.push(['lobby_looking_west','West wing access']);
+ }
+ $('drawing').style.display=i===11?'none':'block';
+ if(!$('pair'))$('drawing').insertAdjacentHTML('afterend','<img id="pair" src="dhriti-pair.png" style="width:100%" alt="Two twin rooms with inward-facing doors to one shared washroom">');
+ $('pair').style.display=i===11?'block':'none';
+ $('drawing').innerHTML=svg;$('drawing').setAttribute('aria-label',h);$('head').textContent=h;$('body').innerHTML=b;$('caption').textContent=c;gallery(photos);
+ const d=i===9||i===11?['campusconnect_undated_room','D Hostel · opposite-handed twin room']:i===0?['campusconnect_undated_courtyard_from_north_wing_looking_south','D Hostel · looking back to the lobby']:['youtube_2023-24_inside_stills','D Hostel · lounge, corridor, landing and gym'];
+ $('photos').innerHTML+='<details><summary>'+d[1]+'</summary><img loading="lazy" src="../docs/references/neeram/photos/'+d[0]+'.jpg" alt="'+d[1]+'"></details>';
+}
+['Ground',1,2,3,4,5,6,7,8,'Room','Lifts','Room pair'].forEach((title,i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>view(i);document.querySelector('nav').append(b)});view(11)
+</script></html>

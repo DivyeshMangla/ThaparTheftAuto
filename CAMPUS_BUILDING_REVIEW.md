@@ -78,9 +78,21 @@ The M menu contains the new views. The images below are captures of the playable
 
 In the loaded Vite page from the default starting position run `(await import('/tools/check-tour.mjs')).checkTour(window.__s)` to check ground routes and map destinations. Also run `node tools/check-hostels.mjs` after lift or stair changes.
 
+## Dhriti Hall research
+
+[Floor study](reviews/dhriti-study.html) and [source notes](reviews/dhriti-research.md) cover the ground floor, levels 1–8, the twin-room arrangement and lift evidence. The 58-room floor is a capacity hypothesis. No verified lift coordinates or floor plan are available. Dhriti interior research is active while the other interior passes remain paused.
+
 ## Exterior review
 
-The current scope is the exterior and public approaches. Interior checks are deferred. Keep Nescafé out until the G Block outlet has its own photographs.
+The current scope is the exterior and public approaches. Other interior checks are deferred. Keep Nescafé out until the G Block outlet has its own photographs.
+
+### N and M, roads, Kravings and landscaping
+
+[Matched views](reviews/campus-comparison.jpg) show the previous build on the left and the revised build on the right. [Additional exterior views](reviews/campus-exteriors.jpg) show the other approaches.
+
+- Ananta uses a single mask per screen bay to avoid two patterns interfering at oblique angles. The glazing, panel divisions and drip edges are behind or around that plane. Anantam has folded fin edges and inset glazing within the existing tower openings. Panel depths and fastening details are estimated. Check both halls at walking height and in motion.
+- The [Kravings references](docs/references/kravings/REPORT.md) support red paving at the entrance, a pale roof and a separate open tank yard. The pitch, pipework, four table positions and outdoor furniture are interpretations. Keep all three approaches to the steps and ramps clear.
+- Kerb segments follow road widths. Drain intervals, lamp fittings, edge paint and directional cycle markings are illustrative. Campus · Cycle avenue and Campus · Avenue crossing are useful map views for checking them. Ground contact uses the shared occlusion map. Shrub clusters avoid the designated clear areas.
 
 - [ELC and workshops](reviews/workshop-elc.jpg) and [service court](reviews/service-court.jpg). The [reference report](docs/references/workshop-elc/REPORT.md) identifies the July 2025 south fronts, the drinking station, the pale gate and green gantry. The November 2024 entrance frames show the planted path before the sign was fitted. The model includes the later sign. Dimensions, planting density, power spans, lights and exact gate position are estimates. Use the Workshops · Portal, ELC · Entrance and ELC · Service court map entries to inspect them.
 - [Polytechnic, Tejas, Ambaram and Viyat](reviews/academic-check.jpg). The entrance stairs, south glazing, projecting colored bays and ground screens are in place. Remaining faces need separate comparisons.

@@ -90,7 +90,23 @@ export function buildHalls(api, K) {
     const S = [0, 1, 2].map(() => ({ p: [], n: [], u: [], i: [] })), sheet = (t, k, a, b, y0, y1, v) => { const s = S[t], A = k.Q(a, v), B = k.Q(b, v), n = [-Math.sin(k.th), 0, Math.cos(k.th)], m = s.p.length / 3; for (const [q, y, u] of [[A, y0, 0], [B, y0, b - a], [B, y1, b - a], [A, y1, 0]]) { s.p.push(q[0], y, q[1]); s.n.push(...n); s.u.push(u / 1.2, (y - y0) / 1.2); } s.i.push(m, m + 1, m + 2, m, m + 2, m + 3); };
     sides(O).forEach(({ k, L }, side) => {
       const n = Math.round(L / 7.2), w = L / n; for (let f = 0; f < N; f++) { const y = G + f * FH; k.B(L / 2, y + 0.02, -0.1, L + 1.1, 0.36, 1.3, CON, pl);
-        for (let i = 0; i < n; i++) { const a = i * w, b = a + w; if ((f === 4 && i === n - 1) || rn() < 0.04) { pane(k, a + 0.3, b - 0.3, y + 0.3, y + FH - 0.3, -0.3, 4, { f: '#8b8f90' }); k.B(a + 0.15, y + FH / 2, -0.3, 0.3, FH, 0.6, CON, pl); k.B(b - 0.15, y + FH / 2, -0.3, 0.3, FH, 0.6, CON, pl); continue; } const t = Math.floor(rn() * 3); for (const v of [0.02, -0.08]) sheet(t, k, a + 0.03, b - 0.03, y + 0.2, y + FH - 0.16, v); k.B(a, y + FH / 2, -0.1, 0.12, FH, 0.26, '#9a9a96'); } }
+        for (let i = 0; i < n; i++) { const a = i * w, b = a + w; if ((f === 4 && i === n - 1) || rn() < 0.04) { pane(k, a + 0.3, b - 0.3, y + 0.3, y + FH - 0.3, -0.3, 4, { f: '#8b8f90' }); k.B(a + 0.15, y + FH / 2, -0.3, 0.3, FH, 0.6, CON, pl); k.B(b - 0.15, y + FH / 2, -0.3, 0.3, FH, 0.6, CON, pl); continue; } const t = Math.floor(rn() * 3);
+          // A single perforated plane avoids parallax interference between identical masks.
+          const m=(a+b)/2;
+          sheet(t,k,a+.056,b-.056,y+.2,y+FH-.16,.024);
+          k.B(m,y+FH*.5,-.35,w-.12,FH-.39,.058,'#39444a',{k:'g'});
+          for(const x of [a+w/3,a+2*w/3])k.B(x,y+FH/2,-.14,.074,FH-.35,.36,'#959590');
+          k.B(a,y+FH/2,-.12,.114,FH-.35,.42,'#aaa9a3',pl);
+          k.B(m,y+.238,.052,w-.105,.079,.167,'#c5c2b9',pl);
+          k.B(m,y+FH-.195,.066,w-.12,.068,.15,'#74726c');
+          for(const x of [a+.21,b-.21])for(const h of [.4,FH-.4])
+            k.B(x,y+h,.048,.066,.066,.038,'#77776f',{s:1}); } }
+      for(let f=0;f<=N;f++){
+        const y=G+f*FH;
+        k.B(L/2,y-.16,.555,L,.057,.071,'#76746e');
+        for(let i=1;i<n;i++)k.B(i*w,y,.557,.027,.3,.028,'#747570',{s:1});
+      }
+      k.B(L/2,H+1.05,-.15,L+.98,.105,1.1,'#c9c7bf',pl);
       k.B(L / 2, H + 0.45, -0.15, L + 0.9, 1.1, 1, CON, pl); k.B(L / 2, G - 0.45, -0.35, L, 0.9, 0.7, CON, pl); // roof edge, and the beam over the open floor
       for (let i = 0; i <= n; i++) { const u = Math.min(Math.max(i * w, 0.5), L - 0.5), q = k.Q(u, -0.6); if ((q[1] > 100 && q[0] > pass[0] - 0.5 && q[0] < pass[1] + 0.5) || (q[0] < -138 && q[1] > wp[0] - 0.5 && q[1] < wp[1] + 0.5)) continue; k.B(u, 1.9, -0.6, 0.9, 3.8, 0.6, CON, pl); k.S(u, -0.6, 0.9, 0.6, 4); }
     });
@@ -120,6 +136,7 @@ export function buildHalls(api, K) {
       }
       out.places.push({n:'Ananta · West walk',c:[-153,80],go:[[-153,80],[-140,80],1.79],key:1});
       const n = at([-146, 101.5], HP); n.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); n.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); n.T('Ananta Hall', 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); n.S(0, 0, 3.6, 0.6, 2); put('keep', [rect(-149.4, -141, 71, 89)]); }
+    out.places.push({n:'Ananta · South facade',c:[-109,116],go:[[-117,115],[-107,104],7.5],key:1});
     put('keep', [O]); out.places.push({ n: 'Ananta Hall (N)', c: [-146, 80], go: [[-153, 86], [-141, 79], 5], key: 1 }, { n: 'Ananta Hall courtyard', c: [-108, 79], go: [[-124.5, 80.5], [-96, 84], 8.3], key: 1 }, { n: '', p: O, c: [-108.6, 80] });
   }
 
