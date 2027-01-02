@@ -228,6 +228,8 @@ let farTrees; const V3 = new T.Vector3();
   const lawn = new T.InstancedMesh(bg, pieces({ vertexColors: true, side: T.DoubleSide, roughness: 0.7 }, 'lawn', (s) => { s.uniforms.uTime = U.uTime; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'normal=normalize(vNormal);'); s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float uTime;\nvoid main() {').replace('#include <begin_vertex>', `vec3 transformed=position;{vec3 b=instanceMatrix[3].xyz;float k=smoothstep(17.,8.,distance(b,cameraPosition));transformed.y*=k;transformed.xz+=position.y*k*.5*vec2(sin(uTime*1.6+b.x*.6+b.z*.4),cos(uTime*1.3+b.z*.7));}`).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(normal*vec3(1.,1.,1.)+vec3(0.,.25,0.));'); }), 2600);
   lawn.receiveShadow = true; lawn.frustumCulled = false; lawn.count = 0; sc.add(lawn);
   const sportsSurface = (x,z) => {
+    if(Math.abs(x+938.5)<10.5 && Math.abs(z-132.9)<7.1)return true;
+    if(Math.abs(x+370.5)<3.3 && Math.abs(z+68.1)<2.5)return true;
     if(Math.abs(x+478.8)<5.1 && Math.abs(z+127)<13.6) return true;
     if(x < -672 && x > -776 && z>-74 && z<110){
       const r=Math.hypot(x+721.5,z-Math.max(-25,Math.min(60.5,z)));
@@ -306,7 +308,7 @@ const VIEWS = {
 };
 let yaw = 0, pitch = 0, x = 172, z = 41, y = 0, onDeck = true, anchor = null, plantKey = '', adapt = 1, snap = true;
 const look = (v) => { snap = true; fly = false; onDeck = !v.g; x = v.p[0]; z = v.p[2]; y = onDeck ? deckY(x) : 0; const e = y + 1.65; yaw = Math.atan2(-(v.l[0] - x), -(v.l[2] - z)); pitch = Math.atan2(v.l[1] - e, Math.hypot(v.l[0] - x, v.l[2] - z)); cam.fov = v.f; cam.updateProjectionMatrix(); $('ui').textContent = v.n; hold = 4; };
-const goTo = (p) => { const [a, l, h] = p.go; look({ n: p.n, p: [a[0], 0, a[1]], l: [l[0], h - (p.y || 0), l[1]], f: 62, g: 1 }); y = p.y || 0; };
+const goTo = (p) => { const [a, l, h] = p.go; look({ n: p.n, p: [a[0], 0, a[1]], l: [l[0], h - (p.y || 0), l[1]], f: 62, g: 1 }); y = p.y || 0; fly = !!p.fly; };
 let hold = 0, wt = 0, drawn = 0; const whereAmI = () => { if (fly || (wt += 1) % 20) return; if (hold > 0) { hold -= 0.33; return; } let b = 45, n = ''; for (const p of camp.places) if (p.n) { const d = p.p ? edgeDist(p.p, x, z) : Math.hypot(p.c[0] - x, p.c[1] - z); if (d < b) { b = d; n = p.n; } } $('ui').textContent = n; };
 const inStair = (x, z) => x > STAIR.x0 && x < STAIR.x1 + 0.4 && z > STAIR.z0 + 0.3 && z < 61.4 + (104.6 - x) * 0.3889;
 const stairY = (x, z) => { const side = z < STAIR.z0 + 1.9 || z > 59.5 + (104.6 - x) * 0.3889, n = side ? SEATS * 2 : SEATS; return DECK * Math.min(1, Math.max(0, (Math.floor(((x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * n) + 1) / n)); };

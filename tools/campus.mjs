@@ -1,6 +1,6 @@
 // Puts OpenStreetMap and the juniors' tracing into the library's own coordinates (metres, x east, z south).
 import fs from 'fs';
-const D = new URL('../../data/', import.meta.url), rd = (f) => JSON.parse(fs.readFileSync(new URL(f, D)));
+const D = new URL('../data/', import.meta.url), rd = (f) => JSON.parse(fs.readFileSync(new URL(f, D)));
 const j = rd('juniors_map.json'), osm = rd('osm/campus_overpass_2026-12-31.json').elements;
 const la0 = 30.3545, lo0 = 76.366, kx = 111320 * Math.cos((la0 * Math.PI) / 180), ky = 110850;
 const N = new Map(osm.filter((e) => e.type === 'node').map((e) => [e.id, e]));

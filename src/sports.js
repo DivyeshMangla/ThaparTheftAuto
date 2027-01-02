@@ -128,6 +128,16 @@ function badminton({at,out,sc},mesh){
     }
   }
   const west=at(k.Q(-13.32,0),hp);
+  // Keep the west event mural. The playable entrance is on the north side.
+  const entry=at(k.Q(-7.6,-7.1),Math.PI);
+  entry.B(0,4.98,.09,6.6,.92,.22,'#54222b');
+  entry.T('BADMINTON HALL',0,4.98,.21,6.43,.82,{bg:'#792b35',fg:'#faf3dc',wt:650});
+  entry.B(0,3.78,1.08,4.9,.2,2.6,W,paint);
+  entry.B(0,3.65,1.18,2.4,.045,.11,'#ffebc2',{k:'e'});
+  for(const s of [-1,1]){
+    entry.B(s*2.14,1.86,2.09,.23,3.72,.23,W,paint);
+    entry.S(s*2.14,2.09,.24,.24,3.72);
+  }
   west.T('URJA 2026',0,2.17,.05,9.6,3.55,{bg:'#267284',fg:'#fff',wt:800,draw:(g,w,h)=>{
     for(let i=0;i<12;i++){
       g.fillStyle=['#db9f35','#bf5244','#af507d','#45847e','#466d9e'][i%5];
@@ -141,6 +151,86 @@ function badminton({at,out,sc},mesh){
 }
 
 
+function sportsOffice(at,K){
+  // Recessed glazing over the existing west wall of footprint 61.
+  const k=at([-367.64,-68.1],hp+.01);
+  k.B(0,.022,4.49,2.88,.044,2.55,'#c8bdac',{k:'pv'});
+  k.B(0,.08,1.6,4.3,.16,3.4,'#b5afa4',paint);
+  k.B(0,.2,1.37,3.96,.12,2.95,'#d0cdc1',paint);
+  k.B(0,1.56,.11,3.47,2.68,.24,iron);
+  k.B(0,1.56,.25,3.39,2.57,.07,'#274351',glass);
+  for(const x of [-1.72,-.94,0,.94,1.72])k.B(x,1.56,.32,.06,2.68,.085,W);
+  k.B(0,2.51,.33,3.45,.07,.09,W);
+  for(const s of [-1,1]){
+    k.B(.12*s,1.33,.4,.034,.66,.05,W);
+    k.B(s*1.62,1.61,2.35,.23,2.76,.23,W);
+    k.S(s*1.62,2.35,.24,.24,3);
+    K.pot(k,s*2.35,2,0,1.04,'#ab6148');
+  }
+  k.B(0,3.04,1.27,4.6,.21,2.94,W,paint);
+  k.B(0,3.12,2.74,4.61,.26,.08,'#9a3931');
+  k.B(0,3.66,2.49,3.68,.71,.14,'#6e2824');
+  k.T('SPORTS',0,3.66,2.57,3.58,.66,{fg:'#fff8e7',bg:'#a13934',wt:650});
+}
+
+function footballLines(sc){
+  // Align the paint with both existing goal centres. Use strips of world-space
+  // geometry so a narrow chalk line survives the campus ground texture scale.
+  const pos=[],length=Math.hypot(.4,95.1),angle=Math.atan2(.4,95.1);
+  function line(x,z,u,v){
+    const scale=.056/Math.hypot(u-x,v-z),dx=(v-z)*scale,dz=(x-u)*scale;
+    for(const [a,b] of [[x+dx,z+dz],[x-dx,z-dz],[u+dx,v+dz],[u+dx,v+dz],[x-dx,z-dz],[u-dx,v-dz]]){
+      pos.push(-721.6+a*Math.cos(angle)+b*Math.sin(angle),.031,-30.9+b*Math.cos(angle)-a*Math.sin(angle));
+    }
+  }
+  function arc(x,z,r,from,to){
+    const n=Math.ceil(r*(to-from)*1.6);
+    for(let i=0;i<n;i++){
+      const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n;
+      line(x+r*Math.cos(a),z+r*Math.sin(a),x+r*Math.cos(b),z+r*Math.sin(b));
+    }
+  }
+  const half=32;
+  line(-half,length/2,half,length/2);
+  arc(0,length/2,9.15,0,2*Math.PI);
+  for(const s of [-1,1]){
+    const z=s===1?0:length;
+    line(s*half,0,s*half,length);
+    line(-half,z,half,z);
+    for(const [w,d] of [[20.16,16.5],[9.16,5.5]]){
+      line(-w,z+s*d,w,z+s*d);
+      for(const side of [-1,1])line(side*w,z,side*w,z+s*d);
+    }
+    const spread=Math.acos(5.5/9.15);
+    arc(0,z+s*11,9.15,s*hp-spread,s*hp+spread);
+    line(-.11,z+s*11,.11,z+s*11);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.computeVertexNormals();
+  const chalk=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#dddcc2',roughness:1,side:T.DoubleSide}));
+  chalk.receiveShadow=true;chalk.name='Football pitch markings';sc.add(chalk);
+}
+
+function trackBoundary(at,mesh){
+  // Follow ground.js lane centres with a paved apron outside lane eight.
+  const radius=49;
+  function run(a,b){
+    const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
+    const k=at(a,Math.atan2(dz,dx));
+    k.B(L/2,.057,0,L,.114,.21,'#a6a598');
+    mesh.fence(k,0,L,0,1.72);
+    k.B(L/2,.95,0,L,.038,.045,'#355745');
+  }
+  // Breaks to COS and the stands. Keep the western sprint extension clear.
+  for(const [a,b] of [[-25,8],[13,39],[44,60.5]])run([-672.5,a],[-672.5,b]);
+  for(const [a,b] of [[-21,8],[15,49]])run([-771,a],[-771,b]);
+  for(const s of [-1,1]){
+    const pt=i=>[-721.5+radius*Math.cos(i*Math.PI/24),(s<0?-25:60.5)+s*radius*Math.sin(i*Math.PI/24)];
+    for(let i=0;i<(s<0?16:24);i++)if(i!==11)run(pt(i),pt(i+1));
+  }
+}
+
 export function sports(api,K){
   const {at,sc,out}=api,mesh=netting(sc,'#26493f',.085);
   const clear=(x,z,w,d)=>(out.noTrees||=[]).push([[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
@@ -153,6 +243,11 @@ export function sports(api,K){
   clear(-721,18,47,88);
   clear(-477,-127,54,51);
   badminton(api,mesh);
+  sportsOffice(at,K);
+  place('Sports Office · Porch',-376,-68,-367,-68,2.38);
+  trackBoundary(at,mesh);
+  footballLines(sc);
+  place('Athletics track · COS side',-678,25,-671,13,1.65);
   place('Badminton · North doors',-343,-8,-337,4,2.54);
   const t=at([-420.3,-34]);
   for(const x of [-432.2,-408.1])for(const z of [-52.5,-15.8]){
@@ -239,7 +334,15 @@ export function sports(api,K){
     bench(k,0,-10.91);
   }
   place('Volleyball',-340,-39,-335,-29);
+  const screens=netting(sc,'#acb6ac',.074);
   for(const x of [-288.6,-268.5]){
+    const row=at([x,-5.5]);
+    for(const s of [-1,1]){
+      const side=at(row.Q(s*8.92,0),hp);
+      for(const [a,b] of [[-36,-20],[-17,17],[20,36]])screens.fence(side,a,b,0,2.92);
+      screens.fence(row,-8.92,8.92,s*36,2.92);
+      for(const z of [-29,7,29])lights(row,s*9.09,z,10.5);
+    }
     for(const z of [-23.5,12.5])surface(sc,x,z,17.52,35.9,'#92928d',g=>{
       g.strokeStyle='#b3aea3';g.strokeRect(-5.5,-11.88,11,23.76);g.strokeRect(-4.1,-6.4,8.2,12.8);
       g.strokeStyle='#797973';g.lineWidth=.029;
@@ -247,6 +350,7 @@ export function sports(api,K){
     });
     mesh.fence(at([x,-5.55]),-8.7,8.7,0,1.17);
   }
+  screens.finish();
   const pool=at([-273.35,57.63]);
   for(let i=-2;i<=2;i++){
     pool.B(0,.13,i*2.47,23.55,.015,.15,'#15516b');
@@ -280,6 +384,7 @@ export function sports(api,K){
   for(const x of [-758.22,-684.78])for(let j=0;j<85;j++)at([x,-24.5+j]).B(0,.047,0,.18,.094,.99,j%2?W:iron);
   place('Athletics track',-763,37,-763,-8,1.73);
   place('Football ground',-726,-20,-721,-32);
+  out.places.push({n:'Football ground · Aerial',c:[-721,17],go:[[-790,85],[-721,17],0],y:96,fly:true,key:1});
   for(let i=0;i<=8;i++){
     const x=-758.22-1.22*i;
     at([x,3.25]).B(0,.009,0,.066,.014,114.5,'#dfcbb9');
@@ -299,7 +404,7 @@ export function sports(api,K){
   mesh.fence(cricket,-43,12,72,2);
   for(let i=0;i<38;i++){
     const a=1.37+i*.074;
-    K.hedge(-477+68*Math.cos(a),.74,-127+72*Math.sin(a),5.3,1.44,1.37,-a-hp);
+    K.hedge(-477+68*Math.cos(a),-127+72*Math.sin(a),5.3,1.44,1.37,-a-hp);
   }
   place('Concrete courts',-284,25,-288,6);
   place('Cricket ground',-481,-113,-478.8,-135,1.41);

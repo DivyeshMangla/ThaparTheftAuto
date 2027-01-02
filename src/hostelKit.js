@@ -1,5 +1,5 @@
 import {anantaCourt} from './anantaCourt.js';
-import {hostelPlan} from './hostelPlan.js';
+import {hostelPlan,ANANTA_BEDS} from './hostelPlan.js';
 import {tableSetting,weights} from './hostelAmenities.js';
 const wood=0xc69970, trim=0x765337, white=0xfaf5e9, plaster=0xe8dfce, steel=0x838e8e, ink=0x33383d, light=0xffebb1;
 const cloth=[0x628995,0xab5850,0xd29352,0x506781,0x81947d,0xa38196];
@@ -341,6 +341,7 @@ function common(b,f,k,n,roof){
     f.cars.push([a+.99,c+.99]);
   }
   if(roof){
+    if(n)for(const {x,z,size} of ANANTA_BEDS)k.obstacle(x-b.origin[0],z-b.origin[1],size,size);
     for(let i=0;i<4;i++)box(4+i*2,.75,4,1.48,1.5,1.48,steel,true,1);
     fitSpace(f,k,'Utility',n?43:16,2,7,4);
     box(n?46.5:19.5,3.2,4,7.25,.2,4.25,plaster);

@@ -1,6 +1,7 @@
 import { nameStone } from './signage.js';
 import { reception, noticeboard } from './residenceDetails.js';
 import {garden} from './anantaGarden.js';
+import {ANANTA_BEDS} from './hostelPlan.js';
 // Vyan Hall (H), Ananta Hall (N) and H Block.
 // Outlines come from the map, roofs and wing positions from the November 2024 satellite picture, fronts from the hostel directory, loc8tiet and the 2023 tour.
 // Guessed: Vyan's far walls and window order, which floors Ananta's court rooms sit on, and every side of H Block except the entrance stretch.
@@ -11,7 +12,7 @@ const pl = { k: 'pl' }, gl = { k: 'g' }, s1 = { s: 1 }, WH = '#e9e9e5', FR = '#e
 export const HALLS = [30, 33, 49];
 
 export function buildHalls(api, K) {
-  const { at, solid, out } = api; let sd = 9173; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
+  const { at, solid, out, box } = api; let sd = 9173; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
   const put = (o, x) => (out[o] ||= []).push(...x), rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   /* slopes and gables: loose quads, one mesh a colour */
   const Q = {}; const quad = (c, ...p) => { const g = (Q[c] ||= []); for (const i of [0, 1, 2, 0, 2, 3]) g.push(...p[Math.min(i, p.length - 1)]); };
@@ -87,7 +88,7 @@ export function buildHalls(api, K) {
 
   /* ───────── Ananta Hall: six floors of patterned concrete screens over an open ground floor ───────── */
   {
-    const x0 = -141.2, x1 = -76.1, z0 = 55.7, z1 = 104.5, cx0 = -130, cx1 = -86.5, cz1 = 91, G = 4.6, FH = 3.3, N = 6, H = G + N * FH, CON = '#a9a8a3', O = rect(x0, x1, z0, z1), pass = [-117.5, -100.5], wp = [71.5, 88.5];
+    const x0 = -141.2, x1 = -76.1, z0 = 55.7, z1 = 104.5, cx0 = -130, cz1 = 91, G = 4.6, FH = 3.3, N = 6, H = G + N * FH, CON = '#a9a8a3', O = rect(x0, x1, z0, z1), pass = [-117.5, -100.5], wp = [71.5, 88.5];
     /* screens: one mesh for each of three patterns */
     const S = [0, 1, 2].map(() => ({ p: [], n: [], u: [], i: [] })), sheet = (t, k, a, b, y0, y1, v) => { const s = S[t], A = k.Q(a, v), B = k.Q(b, v), n = [-Math.sin(k.th), 0, Math.cos(k.th)], m = s.p.length / 3; for (const [q, y, u] of [[A, y0, 0], [B, y0, b - a], [B, y1, b - a], [A, y1, 0]]) { s.p.push(q[0], y, q[1]); s.n.push(...n); s.u.push(u / 1.2, (y - y0) / 1.2); } s.i.push(m, m + 1, m + 2, m, m + 2, m + 3); };
     sides(O).forEach(({ k, L }, side) => {
@@ -116,6 +117,18 @@ export function buildHalls(api, K) {
     S.forEach((s, t) => { const ge = new T.BufferGeometry(), tx = mk(t); ge.setAttribute('position', new T.Float32BufferAttribute(s.p, 3)); ge.setAttribute('normal', new T.Float32BufferAttribute(s.n, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(s.u, 2)); ge.setIndex(s.i); const o = K.put(ge, pieces({ color: ['#b4b5b4', '#aaacac', '#bcbcb9'][t], alphaMap: tx, alphaTest: 0.5, side: T.DoubleSide, roughness: 0.85 }, 'anjali'), 'ananta_screens'); o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: tx, alphaTest: 0.5, side: T.DoubleSide }); });
     for (const [k, W, D] of [[at([(x0 + cx0) / 2, 80], HP), 17, cx0 - x0], [at([-109, (cz1 + z1) / 2]), 17, z1 - cz1]]) { for (let i = -2; i <= 2; i++) k.B(i * 4, G - 0.45, 0, 0.35, 0.85, D * 1.2, CON, { k: 'pl', ry: 0.55 }); for (const v of [-D / 2 + 0.5, D / 2 - 0.5]) { k.B(0, G - 0.5, v, W, 1, 0.6, CON, pl); for (const u of [-4.3, 4.3]) { k.B(u, 2, v, u ? 1.1 : 0.55, 4, 0.9, CON, pl); k.S(u, v, 1, 0.9, 4); } } k.B(0, 0.02, 0, W, 0.04, D, '#a39f97', { k: 'pv' }); for (const u of [-6.4, 6.4]) for (const v of [-2, 2]) { k.B(u, 0.26, v, 0.55, 0.44, 2.2, '#efeeea', pl); k.S(u, v, 0.6, 2.2, 1); } for (const u of [-5, 0, 5]) k.B(u, 3.55, 0, 0.1, 0.06, 2.4, '#fff4df', { k: 'e' }); }
     garden(api,K);
+    out.places.push({n:'Ananta · Roof view',c:[-135,79],go:[[-164,86],[-110,79],20],y:49,fly:true,key:1});
+    // Four raised beds along the west roof. Keep these in the exterior pass
+    // so the planting remains visible beyond the room streaming distance.
+    for(const {x,z,size} of ANANTA_BEDS){
+      box(x,H+.21,z,4.28,.5,4.28,'#aaa79d',0,pl);
+      box(x,H+.47,z,size,.12,size,'#d3cfc4');
+      box(x,H+.54,z,4.08,.05,4.08,'#504537');
+      for(const dx of [-1,1])for(const dz of [-1,1])
+        K.hedge(x+dx,z+dz,2,.45+.06*dx*dz,2,0,H+.54);
+    }
+    for(const x of [-137,-133,-129,-125,-121,-97,-93,-89,-85,-81])
+      K.ball(x,.55,106.2,.73,.5+.12*Math.sin(x));
     { // red stone forecourt, lane wall and name stone on the west side (tour view HN1)
       const k = at([-145.3, 80], HP); k.B(0, 0.015, 0, 18, 0.03, 8.4, '#a9665c', { k: 'ts' }); k.B(0, 0.025, 0, 1.5, 0.03, 8.4, '#c9cbc4', { k: 'tm' }); for (let i = 0; i < 8; i++) K.pot(k, (i < 4 ? -8.4 : 8.4) + rn() * 0.5, -3 + (i % 4) * 2, 0, 1.2, '#b0402c'); for (const u of [-11.5, -15, 11.5, 16]) { const q = k.Q(u, -2); K.ball(q[0], 0.7, q[1], 0.9, 0.8); }
       const w = at([-156.2, 64], HP), L = 62; w.B(L / 2, 0.95, 0, L, 1.9, 0.24, '#a3a29e', pl); w.S(L / 2, 0, L, 0.4, 2); for (let i = 0; i <= 15; i++) w.B((i * L) / 15, 1.1, 0, 0.42, 2.25, 0.42, '#aeada8', pl); for (const y of [2.1, 2.3, 2.5]) w.B(L / 2, y, 0, L, 0.02, 0.02, '#6f7274', s1); for (let i = 0; i < 9; i++) { const q = w.Q(3 + i * 7 + rn() * 2, -1); K.ball(q[0], 0.6, q[1], 0.8 + rn() * 0.4, 0.7); }

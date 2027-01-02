@@ -89,7 +89,7 @@ function guest(api,K){
   out.palms.push([7,383.5,1.18]);
   for(let i=0;i<16;i++) K.ball(7+2.46*Math.cos(i*.393),.82,383.5+2.46*Math.sin(i*.393),.62,.53);
   for(const s of [-1,1]){
-    K.hedge(7.5+s*7.24,.46,400.9,7.35,.93,.92,0);
+    K.hedge(7.5+s*7.24,400.9,7.35,.93,.92,0);
     for(let j=0;j<4;j++)K.ball(7.5+s*(4.3+j*2),.86,400.9,.7,.78);
   }
   view(out,k,'Guest House',-8.5,15.2,1,-1,3.2);
@@ -105,6 +105,16 @@ function apartments({at,out,D},K){
     const sidings=['#dedede','#d1d2cf','#c7cac7'];
     const door=local(0,5);
     portico(door,6.89,red,'FR-'+letter);
+    for(const s of [-1,1]){
+      // Recessed charcoal reveal and sill along the red portal.
+      door.B(s*2.78,1.75,.22,.24,3.5,.57,'#30383c');
+      door.B(s*3.17,.37,3.77,.61,.74,.09,iron);
+      const q=k.Q(s*6.1,16);
+      K.hedge(q[0],q[1],4.5,.63,.84,-th);
+      k.B(s*6.1,.11,16,4.77,.22,1.04,'#9b8a7a',pl);
+      k.S(s*6.1,16,4.77,1.04,.7);
+    }
+    door.B(0,3.29,.22,5.73,.37,.57,'#30383c');
     k.B(0,.042,13,6.9,.084,9.6,'#ac9c89',paver);
     out.keep.push([[-15,-15],[15,-15],[15,17],[-15,17]].map(q=>k.Q(...q)));
     for(const s of [-1,1]){
@@ -176,7 +186,7 @@ function apartments({at,out,D},K){
 
 function otherGates({at,out}){
   const cabin=(k,x,z,w,d)=>{
-    k.B(x,1.5,z,w,3,d,'#ded6bc',pl);
+    k.B(x,1.5,z,w,3,d,k===back?'#994c39':'#ded6bc',k===back?{k:'t'}:pl);
     k.B(x,.27,z,w+.04,.54,d+.06,'#735448');
     k.S(x,z,w,d,3);
     k.B(x,3.08,z,w+.77,.22,d+.77,ivory,pl);
@@ -202,6 +212,7 @@ function otherGates({at,out}){
   };
   // Road-aligned portals with open lanes. Back gate replaces map footprint 1175.
   const back=at([-938.5,132.9],HP);
+  back.B(0,.009,0,13.85,.018,20.1,'#aead9f',paver);
   back.B(0,4.72,0,14.5,.31,11,'#e3e1d8',pl);
   for(const x of [-6.76,0,6.76]){
     back.B(x,4.43,0,.33,.32,10.87,rail);
@@ -212,6 +223,27 @@ function otherGates({at,out}){
     }
   }
   cabin(back,0,0,2.34,4.26);
+  // Join the existing campus wall endpoints. Open leaves lie along the kerbs.
+  for(const [s,end] of [[-1,[-946.54,126.01]],[1,[-948.24,142.39]]]){
+    const a=back.Q(s*6.76,4.42),dx=end[0]-a[0],dz=end[1]-a[1];
+    const L=Math.hypot(dx,dz),wall=at(a,Math.atan2(dz,dx));
+    wall.B(L/2,.55,0,L,1.1,.29,'#8e4434',{k:'t'});
+    wall.B(L/2,1.12,0,L,.09,.34,'#ac6753');
+    wall.S(L/2,0,L,.32,1.95);
+    for(const y of [1.2,1.83])wall.B(L/2,y,0,L,.05,.05,'#84392e');
+    const count=Math.ceil(L/.19);
+    for(let i=0;i<count;i++)wall.B(L*(i+.5)/count,1.55,0,.036,.82,.036,'#84392e');
+    back.B(s*6.76,1.03,4.42,.69,2.06,.69,iron);
+    back.B(s*6.76,2.08,4.42,.78,.11,.78,ivory);
+    back.S(s*6.76,4.42,.69,.69,2.1);
+    const leaf=at(back.Q(s*6.38,3.05),HP+HP*s);
+    leaf.B(0,1,0,2.48,1.84,.07,'#ac9065');
+    leaf.S(0,0,2.48,.12,1.96);
+    for(const [w,h] of [[2.48,1.84],[1.52,1.14],[.68,.68]])for(const side of [-1,1]){
+      leaf.B(side*w/2,1,0,.055,h,.119,'#492d2b');
+      leaf.B(0,1+side*h/2,0,w,.055,.118,'#492d2b');
+    }
+  }
   for(const s of [-1,1]){
     for(const z of [-3.2,0,3.2])back.B(s*3.29,4.51,z,1.55,.1,.18,'#ffebcd',{k:'e'});
     back.B(s*3.95,.016,0,.113,.03,15,'#cbc4a8');

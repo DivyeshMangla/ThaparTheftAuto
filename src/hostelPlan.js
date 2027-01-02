@@ -82,3 +82,4 @@ export function hostelPlan(){
   allocate(ms,188,328,99);
   return [n,...ms];
 }
+export const ANANTA_BEDS=[68,74,80,86].map(z=>({x:-135.4,z,size:4.41}));

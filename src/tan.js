@@ -67,6 +67,17 @@ export function buildTAN(api, K) {
     const n = at(r.Q(A, N), r.th + Math.PI); n.B(A, (y0 + hi) / 2, -0.1, 2 * A, hi - y0, 0.2, WHITE, pl); pane(n, 0.8, 2 * A - 0.8, hi - 2.2, hi - 0.5, 0.05, 14, { f: '#dfe1e0' }); const t = Math.atan2(hi - lo, S - N), L = Math.hypot(hi - lo, S - N); for (let u = -A; u <= A + 0.01; u += 1.06) r.B(u, (hi + lo) / 2 + 0.06, 0, 0.07, 0.08, L, '#c6c8c6', { rx: t, s: 1 }); n.B(A, hi + 0.1, 0, 2 * A + 0.5, 0.2, 0.6, '#d4d5d2'); }
   for (let i = 0; i < 10; i++) box(-64.4 + i * 0.32, 2 * FH + 0.9, 184.5 + i * 2.6, 6.2 - i * 0.6, 0.3, 0.25, WHITE); box(-67.3, 2 * FH + 0.9, 196.5, 0.3, 0.35, 32, WHITE); for (const z of [182, 197, 212]) box(-67.3, FH + 0.4, z, 0.4, 2 * FH + 0.8, 0.4, WHITE);
 
+  // Eight framed arrays follow the existing sloped sheet, clear of its ribs.
+  const roof=at([-52.9,194.9],-.15),slope=5.5/21.8;
+  out.places.push({n:'TAN · Roof view',c:[-53,195],go:[[-79,227],[-50,190],11],y:41,fly:true,key:1});
+  for(const u of [-7.2,-2.4,2.4,7.2])for(const v of [-4.65,4.65]){
+    const rack=(x,y,z,w,h,d,c)=>roof.B(u+x,13.15-(v+z)*slope+y,v+z,w,h,d*Math.hypot(1,slope),c,{rx:Math.atan(slope)});
+    rack(0,.24,0,4.26,.115,8.47,'#a3a8aa');
+    rack(0,.311,0,4.16,.054,8.36,'#203453');
+    for(let j=-3;j<=3;j++)rack(0,.348,j*1.045,4.17,.024,.033,'#8695a6');
+    for(const x of [-1.04,0,1.04])rack(x,.349,0,.028,.025,8.35,'#65778a');
+    for(const x of [-1.6,1.6])rack(x,.11,0,.08,.2,8.18,STEEL);
+  }
   groundFloor(api,k);
   /* forecourt: cream paving ruled with maroon, low planters and hedges */
   k.B(23, 0.012, 7.6, 58, 0.024, 13.6, '#cbc2ab', { k: 'pv' }); for (let i = 0; i < 20; i++) k.B(-5.5 + i * 3, 0.03, 7.6, 0.34, 0.016, 13.6, '#7d3f3c'); for (const v of [2.6, 5.6, 8.6, 11.6]) k.B(23, 0.032, v, 58, 0.016, 0.34, '#7d3f3c');

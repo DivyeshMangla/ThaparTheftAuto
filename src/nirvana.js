@@ -5,7 +5,7 @@ import {netting} from './outdoor.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pieces } from './shaders.js';
-import { inside } from './geometry.js';
+import { inside, edgeDist } from './geometry.js';
 
 const TERRA = '#b5634a', CAP = '#cf8a72', GRAN = '#2c3034', PATH = 2.2;
 const PATHS = [
@@ -16,6 +16,65 @@ const PATHS = [
   [[-192, 253], [-186, 270], [-176, 262.5], [-140, 260], [-132, 264]], [[-176, 262.5], [-172, 274], [-160, 273], [-132, 279], [-119, 274], [-108, 286], [-98, 300]], [[-180, 282.5], [-139, 283], [-126, 303], [-118, 334]], [[-161, 273], [-161, 282.5]],
   [[-95, 214], [-98, 240]], [[-108, 225], [-97, 227]], [[-150, 194], [-122, 196], [-86, 198.5], [-78, 219], [-34, 219]],
 ];
+
+// One batch of bent grass blades, broad canna leaves and flower spikes.
+// Keep gaps at path intersections, including the walks towards TAN and PG.
+function borders(D,park,run,put,at){
+  const pos=[],colors=[],indices=[];
+  let seed=1387;
+  const rand=()=>((seed=seed*48271%2147483647)/2147483647);
+  const paths=[];
+  for(const r of D.roads)for(let i=1;i<r.p.length;i++){
+    const a=r.p[i-1],b=r.p[i];
+    if(Math.max(a[0],b[0])<-380||Math.min(a[0],b[0])>0||Math.max(a[1],b[1])<140||Math.min(a[1],b[1])>430)continue;
+    paths.push([[a,b],(r.w||(/path|foot/.test(r.t)?2.3:7))/2+.62]);
+  }
+  const clear=(x,z)=>inside(park,x,z)&&!inside(D.pond,x,z)&&edgeDist(D.pond,x,z)>1.8
+    &&!paths.some(([p,w])=>edgeDist(p,x,z)<w)
+    &&!D.b.some(b=>inside(b.p,x,z)||edgeDist(b.p,x,z)<1);
+  function leaf(x,z,h,r,width,t,color){
+    const a=Math.cos(t),b=Math.sin(t),base=pos.length/3;
+    for(const [u,y,w] of [[0,0,-.18],[0,0,.18],[.39,.71,-1],[.39,.71,1],[1,1,0]]){
+      pos.push(x+a*r*u-b*w*width,y*h,z+b*r*u+a*w*width);
+      colors.push(...color.map(v=>v*(.38+y*.68)));
+    }
+    for(const i of [0,1,2,2,1,3,2,3,4])indices.push(base+i);
+  }
+  let count=0;
+  function clump(x,z){
+    if(!clear(x,z))return;
+    const tall=count++%11<3;
+    const size=.76+.31*rand();
+    for(let i=0;i<21;i++){
+      const h=(.54+rand()*.49)*(tall?1.25:.7)*size;
+      const bx=x+(rand()-.5)*.36,bz=z+(rand()-.5)*.36;
+      leaf(bx,bz,h,.18+rand()*.34,tall?.07:.024,i*2.4+rand(),tall?[.086,.208,.045]:[.245,.178,.094]);
+      if(i%5===0)leaf(bx,bz,h+.21,.18,tall?.034:.019,i*2.4,tall?[.7,.079,.028]:[.57,.42,.3]);
+    }
+  }
+  for(const p of PATHS.slice(4,9))run(p,.64,([x,z],[dx,dz])=>{
+    const offset=2.14+rand()*.39;
+    clump(x+dz*offset,z-dx*offset);
+  });
+  // A planted edge along the irregular northern outline. Leave the service
+  // courts open rather than extrapolating the existing wire fence through TAN.
+  run(park.slice(3,10),.87,([x,z],[dx,dz])=>clump(x+dz*1.65,z-dx*1.65));
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.setIndex(indices);g.computeVertexNormals();
+  put(g,pieces({vertexColors:true,side:T.DoubleSide,roughness:.91},'parkBorder'),'Nirvana planting');
+  for(const [x,z,angle] of [[-170,260.1,-.07],[-149,258.4,-.07],[-160,284.9,Math.PI]]){
+    const k=at([x,z],angle);
+    for(const s of [-1,1]){
+      k.B(.76*s,.24,0,.16,.48,.58,'#aca99d',{k:'pl'});
+      k.B(.76*s,.66,-.25,.16,.84,.14,'#aca99d',{k:'pl'});
+    }
+    for(let i=0;i<4;i++)k.B(0,.486,-.16+i*.123,2.08,.063,.108,'#355b43');
+    for(let i=0;i<3;i++)k.B(0,.64+.15*i,-.2,2.08,.126,.05,'#315843');
+    k.S(0,0,2.08,.6,1);
+  }
+}
 
 export function buildNirvana({ D, at, box, solid, out, edges, pool, sc, J, TURN }) {
   let sd = 919; const rn = () => ((sd = (sd * 48271) % 2147483647) / 2147483647), gr = { k: 'gr' }, pl = { k: 'pl' }, s1 = { s: 1 };
@@ -81,6 +140,8 @@ export function buildNirvana({ D, at, box, solid, out, edges, pool, sc, J, TURN 
   all.forEach((p, n) => { run(p, 9, (q, d) => { const x = q[0] - d[1] * 1.45, z = q[1] + d[0] * 1.45; if (!inside(D.pond, x, z)) { box(x, 0.34, z, 0.1, 0.68, 0.1, '#1c1e20', 0, { k: 'c', s: 1 }); box(x, 0.72, z, 0.16, 0.12, 0.16, '#fff1d0', 0, { k: 'e', s: 1 }); } }); run(p, 27, (q, d) => { const x = q[0] + d[1] * 1.7, z = q[1] - d[0] * 1.7; if (inside(D.pond, x, z)) return; box(x, 0.15, z, 0.5, 0.3, 0.5, '#b9b5aa'); box(x, 1.95, z, 0.13, 3.6, 0.13, '#1b1d1f', 0, { k: 'c' }); box(x, 3.8, z, 0.5, 0.12, 0.5, '#1b1d1f', 0, { k: 'c' }); box(x, 3.7, z, 0.36, 0.06, 0.36, '#fff1d0', 0, { k: 'e' }); });
     if (n % 2 === 0) { const i = p.length >> 1, q = p[i], d = p[i - 1], l = Math.hypot(q[0] - d[0], q[1] - d[1]), k = at([q[0] - ((q[1] - d[1]) / l) * 3.4, q[1] + ((q[0] - d[0]) / l) * 3.4], Math.atan2(q[1] - d[1], q[0] - d[0])); for (const u of [-1.9, 0, 1.9]) { k.B(u, 0.42, 0, u ? 0.6 : 1.7, u ? 0.44 : 0.7, u ? 1.4 : 1.4, '#40464a', gr); k.B(u, 0.1, 0, u ? 0.4 : 1.2, 0.2, 1, GRAN, gr); } k.S(0, 0, 4.6, 1.5, 1); } });
 
+  borders(D,park,run,put,at);
+  out.places.push({n:'Nirvana · Garden walk',c:[-166,261.8],go:[[-166,261.8],[-147,259],1.35],key:1});
   /* shore stones in one mesh */
   { const g = new T.IcosahedronGeometry(1, 1), I = new T.InstancedMesh(g, pieces({ roughness: 0.8 }, 'stone'), stones.length), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), C = new T.Color(); stones.forEach(([x, y, z, r], i) => { I.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), Q.setFromEuler(E.set(rn(), rn() * 6, rn())), new T.Vector3(r * (0.9 + rn() * 0.5), r * 0.62, r))); I.setColorAt(i, C.set(['#9d968a', '#b3aca0', '#7f7a72', '#c2b9a8', '#8b8175'][i % 5])); }); I.castShadow = I.receiveShadow = true; I.name = 'stones'; I.computeBoundingSphere(); sc.add(I); }
 
