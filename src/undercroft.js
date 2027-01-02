@@ -3,7 +3,7 @@ import { podiumRooms, kiosk, gate } from './podiumRooms.js';
 // Positions are read off the architects' plan (0.21 m per picture dot); looks are from their photos and the official 360 tour.
 import { inside, edgeDist, DECK, DECK_POLY, VOIDS, TOWERS, POOL, PAV, HALL, KIOSK, SPIRALS, TUBES, TUBE_Y, CSED } from './geometry.js';
 
-const RED = '#7a2f26', CON = '#a9a498', PALE = '#d8d4ca', DARK = '#1b1c1f', STEEL = '#b9bcbc', WOOD = '#9a5a30', gl = { k: 'gr' }, clear = { k: 'gl' }, e1 = { k: 'e' }, e2 = { k: 'e2' }, s1 = { s: 1 };
+const RED = '#7a2f26', CON = '#a9a498', clear = { k: 'gl' }, e1 = { k: 'e' }, e2 = { k: 'e2' }, s1 = { s: 1 };
 const open = (x, z, m = 0.4) => x > 1 && x < 131 && inside(DECK_POLY, x, z) && ![...VOIDS, ...TOWERS.map((t) => t.p)].some((p) => inside(p, x, z) || edgeDist(p, x, z) < m);
 
 export function buildUndercroft({ at, out, pool, solid, rn, roof }) {

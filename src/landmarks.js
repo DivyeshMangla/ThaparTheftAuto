@@ -87,13 +87,13 @@ function kit(api) {
 }
 
 export function buildLandmarks(api) {
-  const { at, box, solid, out, edges, pool, B, J, TURN, mats, kravE } = api, K = kit(api), gl = { k: 'g' }, floor = (k, u0, u1, v0, v1, h) => (out.floors ||= []).push({ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h });
+  const { at, box, solid, out, pool, B, mats, kravE } = api, K = kit(api), gl = { k: 'g' }, floor = (k, u0, u1, v0, v1, h) => (out.floors ||= []).push({ p: [k.Q(u0, v0), k.Q(u1, v0), k.Q(u1, v1), k.Q(u0, v1)], h });
   const line = (P, f, step) => { let run = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step)); for (let j = 0; j < n; j++) f(a[0] + ((b[0] - a[0]) * (j + 0.5)) / n, a[1] + ((b[1] - a[1]) * (j + 0.5)) / n, L / n, -Math.atan2(b[1] - a[1], b[0] - a[0]), run++); } };
   const grow = (P, d) => P.map((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + ((b[1] - a[1]) / L) * d, p[1] - ((b[0] - a[0]) / L) * d]; });
 
   /* ───────── 1. main building ───────── u = east, v = south */
   {
-    const k = at([0, 0]), F = 337.8, CR = '#e6dbb4', RD = '#8f5247', DR = '#7d4037', WH = '#e8e6de', H = 9.4;
+    const k = at([0, 0]), F = 337.8, CR = '#e6dbb4', RD = '#8f5247', DR = '#7d4037', WH = '#e8e6de';
     // hall in red Agra stone, with three carved wave lines under the coping
     for (const x of [225.94,234.86]) k.B(x, 6.5, 331.5, .1, 13, 17, '#a06a5d', { k: 'ts' });
     k.B(230.4, 8.28, 339.91, 8.8, 9.44, .18, '#a06a5d', { k: 'ts' }); k.B(230.4, 13.1, 331.5, 9.1, 0.28, 17.3, DR);
@@ -126,7 +126,7 @@ export function buildLandmarks(api) {
     for (const [x, z] of [[246, 333], [262, 331]]) { k.C(x, 10.3, z, 0.9, 0.12, '#cfcfca', { rx: 0.8 }); k.C(x, 9.6, z, 0.06, 1.4, '#777'); }
 
     // porch: long flat canopy on thick tapering piers, pierced brick screens at the ends
-    const y0 = 3.62, y1 = 4.32, pu = [221, 226.4, 231.4, 236.4, 241.6, 246.3], V = 347.5;
+    const y0 = 3.62, y1 = 4.32, pu = [221, 226.4, 231.4, 236.4, 241.6, 246.3];
     const edge = []; for (let i = 0; i <= 16; i++) { const t = i / 16; edge.push([222.2 + t * 22.8, 348 - 1.5 * Math.sin(Math.PI * t)]); } const porch = [[218.6, 340.2], [248.6, 340.2], ...edge.slice().reverse()];
     for (const [y, c, d] of [[y0 + 0.06, '#d9d3c2', 0.16], [y1 - 0.06, '#8f8578', 0.1]]) { const g = new T.ExtrudeGeometry(new T.Shape(porch.map(([x, z]) => new T.Vector2(x, -z))), { depth: d, bevelEnabled: false }); g.rotateX(-HP); g.translate(0, y, 0); K.put(g, mats.plaster(c), 'porch'); }
     const rimAt = (a, b, c = '#8c463c') => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), q = at(a, Math.atan2(b[1] - a[1], b[0] - a[0])); q.B(L / 2, (y0 + y1) / 2, 0, L + 0.08, y1 - y0 + 0.1, 0.24, c); return q; }; rimAt([218.6, 340.2], edge[0]); rimAt(edge[16], [248.6, 340.2]); edge.forEach((e, i) => i && rimAt(edge[i - 1], e));
@@ -152,7 +152,7 @@ export function buildLandmarks(api) {
 
   /* ───────── 2. main gate ───────── u = out to the road, v = to the left as you face the gate */
   {
-    const k = at([428, 423.4], 0.04), RD = '#92483c', CR = '#e8ddb8', f = { ry: HP };
+    const k = at([428, 423.4], 0.04), RD = '#92483c', CR = '#e8ddb8';
     for (const s of [-1, 1]) {
       const v = s * 5.7, e = 1.3; for (const a of [-1, 1]) for (const b of [-1, 1]) k.B(a * (e - 0.24), 1.27, v + b * (e - 0.24), 0.5, 2.54, 0.5, RD, { k: 'pl' });
       for (const a of [-1, 1]) for (const [B0, w, d] of [[(y, h, c, o, t = 0) => k.B(a * (e - 0.1 + t), y, v, 0.12, h, 1.7, c, o), 0, 0], [(y, h, c, o, t = 0) => k.B(0, y, v + a * (e - 0.1 + t), 1.7, h, 0.12, c, o), 0, 0]]) { B0(0.48, 0.96, CR, { k: 'pl' }); B0(0.6, 0.07, RD, {}, 0.03); B0(1.0, 0.09, '#1b1c1e', {}, 0.08); void w; void d; }
@@ -193,7 +193,7 @@ export function buildLandmarks(api) {
 
   /* ───────── 3. G Block, east front ───────── u = to the right as you face it, v = out */
   if (B[39]) {
-    const E = B[39].E.filter((e) => plainWall[39](e)), e = E.find((q) => q.n[0] > 0.9), w2 = E.find((q) => q.n[1] > 0.9), M = e.L / 2, k = at(e.at(M), Math.atan2(-e.d[1], -e.d[0])), WH = '#eeefec', RD = '#8c3f36', H = 12;
+    const E = B[39].E.filter((e) => plainWall[39](e)), e = E.find((q) => q.n[0] > 0.9), w2 = E.find((q) => q.n[1] > 0.9), M = e.L / 2, k = at(e.at(M), Math.atan2(-e.d[1], -e.d[0])), WH = '#eeefec', RD = '#8c3f36';
     // white stair tower with five slot windows
     k.B(1.1, 6.05, 0.1, 3.2, 12.1, 0.6, WH, { k: 'pl' }); for (const y of [1.4, 3.35, 5.3, 7.2, 9.05]) K.win(k, 1.15, y, 1.2, 0.72, { v: 0.4, d: 0.2, t: 0.13, n: 1 });
     // red ground and first floors, dark flat eaves

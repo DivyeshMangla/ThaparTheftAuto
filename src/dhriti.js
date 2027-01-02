@@ -4,7 +4,7 @@ import {block} from './hostelPlan.js';
 import {kit,stairs,fitSpace} from './hostelKit.js';
 import {tableSetting} from './hostelAmenities.js';
 const cream=0xeee5d5, timber=0xc79867, oak=0x8b613c, rust=0x9c4d34, dark=0x30383c,
-  steel=0xa3a7a6, tile=0xb7b5af, white=0xfaf8ee, glow=0xfff0d3;
+  steel=0xa3a7a6, white=0xfaf8ee, glow=0xfff0d3;
 const levels=[.19,...Array.from({length:8},(_,j)=>4.25+j*3.05)];
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
 const sign=(f,x,z,label,swap=false,face=1,labelY=2.48,scale=1.45)=>

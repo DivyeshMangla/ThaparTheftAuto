@@ -1,7 +1,8 @@
+import { surfaces, roughSurfaces } from './assets.js';
+import { campusCollision } from './campusCollision.js';
 import * as T from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { EffectComposer, RenderPass, EffectPass, SMAAEffect, BloomEffect, HueSaturationEffect, BrightnessContrastEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { build, SUN, DECK_POLY, VOIDS, TOWERS, STAIR, SOF, SEATS, DECK, deckY, inside, edgeDist } from './geometry.js';
@@ -12,7 +13,7 @@ import { createHostels } from './hostels.js';
 import { buildCampus } from './campus.js';
 import { growTrees } from './trees.js';
 import { planPaths, plantPaths, buildPaths, besideTrack } from './paths.js';
-import { groundMaps, RECT, WIDE, widthOf, onFoot } from './ground.js';
+import { groundMaps, RECT, widthOf, onFoot } from './ground.js';
 
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search);
 // Default to QHD. Preserve explicit DPR overrides for diagnostics and lighter devices.
@@ -29,10 +30,10 @@ const sc = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.15, 4200), sunV
 sc.fog = new T.FogExp2(0xb4bdc6, study ? 0.00112 : 0.0006);
 
 const tl = new T.TextureLoader(), tex = (n, c) => tl.loadAsync('/tex/light/' + n + '.jpg').then((t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; });
-const names = ['sandstone_cracks', 'concrete_wall_008', 'forrest_ground_01', 'asphalt_02', 'concrete_pavers_02'], X = {};
-const jobs = names.flatMap((n) => [tex(n + '_diff', 1).then((t) => (X[n] = t)), tex(n + '_nor').then((t) => (X[n + 'N'] = t))]);
+const X = {};
+const jobs = surfaces.flatMap((n) => [tex(n + '_diff', 1).then((t) => (X[n] = t)), tex(n + '_nor').then((t) => (X[n + 'N'] = t))]);
 if (study) {
-  for (const n of ['concrete_wall_008','asphalt_02','concrete_pavers_02']) {
+  for (const n of roughSurfaces) {
     jobs.push(tl.loadAsync('/tex/'+n+'_rough.jpg').then(t => {
       t.wrapS=t.wrapT=T.RepeatWrapping;
       t.anisotropy=8;
@@ -89,7 +90,8 @@ for (const [k, mat] of [['fins', finMat], ['bars', MAT.steel], ['mull', MAT.stee
 
 
 /* campus */
-const camp = buildCampus(D, sc, tex, X), J = camp.J, inC = (x, z) => inside(D.campus, x, z), nearSolid = (x, z, r) => camp.solids.some((s) => Math.abs(s.x - x) < s.r + r && Math.abs(s.z - z) < s.r + r && (inside(s.p, x, z) || edgeDist(s.p, x, z) < r));
+const camp = buildCampus(D, sc, tex, X), inC = (x, z) => inside(D.campus, x, z);
+const {nearSolid,blocked,lift,nearby} = campusCollision(camp);
 { // paved squares in front of the busy places
   const sq = (n, w, d) => { const p = camp.places.find((a) => a.n === n && a.key); return p && [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => [p.c[0] + a, p.c[1] + b]); };
   camp.paved = [sq('Kravings', 9, 14), sq('SBI Bank', 12, 6), sq('G Block Canteen', 9, 6), sq('Streat', 15, 9), [[-1, -1], [133, -1], [133, 131], [-1, 131]]].filter(Boolean); camp.sand = camp.sandy || [];
@@ -242,7 +244,7 @@ let farTrees; const V3 = new T.Vector3();
     const g = (l) => l.map((p) => p[1]), t = y > 45 ? [] : around('t', x, z, 55).slice(0, 26), near = new Set(g(t));
     byKind.forEach((b) => b.full(g(t).filter((p) => p.k === b.k))); const key = [...near].map((p) => p.x.toFixed(1)).join(); if (key !== lastFar) { lastFar = key; tf(near.size ? near : null); }
     const s = y > 30 ? [] : g(around('s', x, z, 55)); sl.forEach((f, i) => f(s.filter((_, j) => j % sl.length === i)));
-    const solidNear = camp.solids.filter((s) => Math.hypot(s.x - x, s.z - z) < s.r + 18); let c = 0; if (y < 14) for (let i = -28; i <= 28; i++) for (let j = -28; j <= 28; j++) { const a = Math.round(x / 0.62) + i, b = Math.round(z / 0.62) + j, u = hs(a, b), v = hs(b, a + 9), px = (a + u) * 0.62, pz = (b + v) * 0.62; if (c >= 2600 || Math.hypot(px - x, pz - z) > 17 || maps.at(px, pz) !== 0 || sportsSurface(px,pz) || roadGap(px, pz) < 0.25 || (inside(DECK_POLY, px, pz) && deckY(px) > 0.3) || solidNear.some((s) => inside(s.p, px, pz))) continue; const s = 0.8 + hs(a + 3, b) * 0.5; lawn.setMatrixAt(c++, M4b.makeRotationY(u * 6.3).scale(V3.set(s, 0.7 + hs(a, b + 5) * 0.8, s)).setPosition(px, -0.02, pz)); }
+    let c = 0; if (y < 14) for (let i = -28; i <= 28; i++) for (let j = -28; j <= 28; j++) { const a = Math.round(x / 0.62) + i, b = Math.round(z / 0.62) + j, u = hs(a, b), v = hs(b, a + 9), px = (a + u) * 0.62, pz = (b + v) * 0.62; if (c >= 2600 || Math.hypot(px - x, pz - z) > 17 || maps.at(px, pz) !== 0 || sportsSurface(px,pz) || roadGap(px, pz) < 0.25 || (inside(DECK_POLY, px, pz) && deckY(px) > 0.3) || nearby(px,pz).some((s) => inside(s.p, px, pz))) continue; const s = 0.8 + hs(a + 3, b) * 0.5; lawn.setMatrixAt(c++, M4b.makeRotationY(u * 6.3).scale(V3.set(s, 0.7 + hs(a, b + 5) * 0.8, s)).setPosition(px, -0.02, pz)); }
     lawn.count = c; lawn.instanceMatrix.needsUpdate = true;
   });
 }
@@ -293,7 +295,7 @@ const idle = /Kawase|Adaptive|^CopyMaterial/, warm = (L, to) => { const g = new 
 /* the sharp surface pictures, one at a time, decoded off the main thread */
 async function sharpen() {
   const swap = async (t, url) => { const b = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); await new Promise((r) => requestAnimationFrame(r)); t.dispose(); t.image = b; t.flipY = false; t.needsUpdate = true; await new Promise((r) => setTimeout(r, 120)); };
-  for (const n of ['sandstone_cracks', 'concrete_pavers_02', 'asphalt_02', 'forrest_ground_01', 'concrete_wall_008']) for (const [k, e] of [['', '_diff'], ['N', '_nor']]) try { await swap(X[n + k], '/tex/' + n + e + '.jpg'); } catch (e) { console.warn('kept the light picture of', n, e); }
+  for (const n of surfaces) for (const [k, e] of [['', '_diff'], ['N', '_nor']]) try { await swap(X[n + k], '/tex/' + n + e + '.jpg'); } catch (e) { console.warn('kept the light picture of', n, e); }
 }
 
 /* people-height camera, floors and walls */
@@ -302,15 +304,13 @@ const VIEWS = {
   1: { n: 'East ramp', p: [172, 0, 41.5], l: [70, 13, 47], f: 62 }, 2: { n: 'Library, long face', p: [119, 0, 58], l: [93, 18, 98], f: 60 }, 3: { n: 'Between the towers', p: [22.5, 0, 95.8], l: [75, 13, 70], f: 58 },
   4: { n: 'Under the podium', p: [74, 0, 82], l: [92, 3.4, 58], f: 66, g: 1 }, 5: { n: 'The big steps', p: [73, 0, 58], l: [100, 8.4, 56], f: 66, g: 1 }, 6: { n: 'West ramp', p: [-70, 0, 126], l: [40, 13.5, 85], f: 60 },
 };
-let yaw = 0, pitch = 0, x = 172, z = 41, y = 0, vy = 0, onDeck = true, anchor = null, plantKey = '', adapt = 1, snap = true;
+let yaw = 0, pitch = 0, x = 172, z = 41, y = 0, onDeck = true, anchor = null, plantKey = '', adapt = 1, snap = true;
 const look = (v) => { snap = true; fly = false; onDeck = !v.g; x = v.p[0]; z = v.p[2]; y = onDeck ? deckY(x) : 0; const e = y + 1.65; yaw = Math.atan2(-(v.l[0] - x), -(v.l[2] - z)); pitch = Math.atan2(v.l[1] - e, Math.hypot(v.l[0] - x, v.l[2] - z)); cam.fov = v.f; cam.updateProjectionMatrix(); $('ui').textContent = v.n; hold = 4; };
 const goTo = (p) => { const [a, l, h] = p.go; look({ n: p.n, p: [a[0], 0, a[1]], l: [l[0], h - (p.y || 0), l[1]], f: 62, g: 1 }); y = p.y || 0; };
 let hold = 0, wt = 0, drawn = 0; const whereAmI = () => { if (fly || (wt += 1) % 20) return; if (hold > 0) { hold -= 0.33; return; } let b = 45, n = ''; for (const p of camp.places) if (p.n) { const d = p.p ? edgeDist(p.p, x, z) : Math.hypot(p.c[0] - x, p.c[1] - z); if (d < b) { b = d; n = p.n; } } $('ui').textContent = n; };
 const inStair = (x, z) => x > STAIR.x0 && x < STAIR.x1 + 0.4 && z > STAIR.z0 + 0.3 && z < 61.4 + (104.6 - x) * 0.3889;
 const stairY = (x, z) => { const side = z < STAIR.z0 + 1.9 || z > 59.5 + (104.6 - x) * 0.3889, n = side ? SEATS * 2 : SEATS; return DECK * Math.min(1, Math.max(0, (Math.floor(((x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * n) + 1) / n)); };
 const underStair = (x, y) => (DECK * (x - STAIR.x0)) / (STAIR.x1 - STAIR.x0) - SOF > y + 1.85; // room to stand below the steps
-const blocked = (x, z) => camp.solids.some((s) => s.h > 0.6 && Math.abs(s.x - x) < s.r && Math.abs(s.z - z) < s.r && (inside(s.p, x, z) || edgeDist(s.p, x, z) < 0.3));
-const lift = (a, b) => camp.floors.reduce((m, f) => (Math.abs(f.p[0][0] - a) < 25 && Math.abs(f.p[0][1] - b) < 25 && f.h > m && inside(f.p, a, b) ? f.h : m), 0); // steps and raised floors
 /* places with more than one walking level: floors with a height, solids from y0 to y1 */
 const zoneAt = (a, b) => (camp.zones || []).find((q) => a > q.x0 && a < q.x1 && b > q.z0 && b < q.z1 && (!q.p || inside(q.p, a, b)));
 const level = (q, a, b) => {

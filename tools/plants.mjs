@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Thins scanned plants for real-time use: drop leaves, enlarge the ones kept, so the crown keeps its volume.
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, compactPrimitive, simplifyPrimitive, textureCompress, prune, dedup } from '@gltf-transform/functions'; import { MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp';
@@ -11,13 +12,17 @@ function thin(prim,keep,scale){
   prim.setAttribute('POSITION',pa.clone().setArray(P));prim.setIndices(prim.getIndices().clone().setArray(new Uint32Array(o)));return [C.size,o.length/3];
 }
 const jobs={tree_near:['island_tree_02',.12,2.1,.12,.3],tree_far:['island_tree_02',.025,4.2,.02,.08],shrub_a:['shrub_02'],shrub_b:['shrub_04'],grass:['grass_medium_02']};
-await Promise.all(Object.entries(jobs).map(async([out,[src,keep,sc,br,tr]])=>{
+for(const dir of ['public/models','assets-src/models']) fs.mkdirSync(dir,{recursive:true});
+const selected = process.argv.includes('--all') ? jobs : {shrub_a:jobs.shrub_a};
+await Promise.all(Object.entries(selected).map(async([out,[src,keep,sc,br,tr]])=>{
   const d=await io.read(`assets-src/${src}/${src}.gltf`);let info=[];
   for(const m of d.getRoot().listMaterials())if(m.getAlphaMode()==='BLEND'||m.getAlphaMode()==='MASK')m.setAlphaMode('MASK').setAlphaCutoff(.4);
   if(keep){await d.transform(weld());for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const n=p.getMaterial().getName();
     if(n.includes('leaves'))info.push('leaves',...thin(p,keep,sc));else simplifyPrimitive(p,{simplifier:MeshoptSimplifier,ratio:n.includes('branches')?br:tr,error:.02});compactPrimitive(p);}}
   await d.transform(prune(),dedup(),textureCompress({encoder:sharp,targetFormat:'webp',resize:[1024,1024],quality:82}));
   let t=0;for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives())t+=p.getIndices().getCount()/3;
-  const b=await io.writeBinary(d);(await import('fs')).writeFileSync(`public/models/${out}.glb`,b);
+  const b=await io.writeBinary(d);
+  const dir=out==='shrub_a'?'public/models':'assets-src/models';
+  fs.writeFileSync(dir+'/'+out+'.glb',b);
   const {getBounds}=await import('@gltf-transform/core');const bb=getBounds(d.getRoot().listScenes()[0]);console.log(out,Math.round(t),'tris',(b.length/1e6).toFixed(1)+'MB',info.join(' '),'size',bb.max.map((v,i)=>(v-bb.min[i]).toFixed(2)).join('x'));
 }));

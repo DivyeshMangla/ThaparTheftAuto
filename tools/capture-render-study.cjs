@@ -21,10 +21,10 @@ const modes={before:'&quality=adaptive',control:'&quality=control',after:'&quali
       await page.waitForFunction(()=>window.__sharp && document.querySelector('#msg').textContent.includes('Click'),null,{timeout:350000});
       await page.addStyleTag({content:'#hostelPrompt,#ui,#fps,#dot{display:none!important}'});
       for(const [id,name] of Object.entries(shots)){
-        await page.evaluate(n=>__goto(n),name);
+        await page.evaluate(n=>window.__goto(n),name);
         const stats=await page.evaluate(async()=>{
           for(let i=0;i<3;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
-          const {R,comp,pos}=__s;
+          const {R,comp,pos}=window.__s;
           return [R.domElement.width,R.domElement.height,comp.inputBuffer.width,comp.inputBuffer.height,...pos];
         });
         console.log(id,mode,stats);

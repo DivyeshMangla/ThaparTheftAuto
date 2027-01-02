@@ -1,3 +1,4 @@
+import { surfaces } from '../src/assets.js';
 // Light copies of the surface pictures and the sky, so the campus can open before the sharp ones arrive.
 // Run: node tools/light.mjs   Writes public/tex/light/
 import sharp from 'sharp';
@@ -6,10 +7,10 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { FloatType } from 'three';
 
 const IN = 'public/tex/', OUT = IN + 'light/'; fs.mkdirSync(OUT, { recursive: true });
-for (const n of ['sandstone_cracks', 'concrete_wall_008', 'forrest_ground_01', 'asphalt_02', 'concrete_pavers_02']) for (const k of ['_diff', '_nor'])
+for (const n of surfaces) for (const k of ['_diff', '_nor'])
   await sharp(IN + n + k + '.jpg').resize(512, 512).jpeg({ quality: 82, chromaSubsampling: k === '_nor' ? '4:4:4' : '4:2:0' }).toFile(OUT + n + k + '.jpg');
 
-const S = 'kloofendal_43d_clear_puresky.hdr', f = fs.readFileSync(IN + S), t = new HDRLoader().setDataType(FloatType).parse(f.buffer.slice(f.byteOffset, f.byteOffset + f.length));
+const S = 'kloofendal_43d_clear_puresky.hdr', f = fs.readFileSync('assets-src/tex/' + S), t = new HDRLoader().setDataType(FloatType).parse(f.buffer.slice(f.byteOffset, f.byteOffset + f.length));
 const w = t.width / 2, h = t.height / 2, out = [Buffer.from(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${h} +X ${w}\n`)];
 for (let y = 0; y < h; y++) {
   const row = [0, 1, 2, 3].map(() => new Uint8Array(w));

@@ -47,7 +47,7 @@ export function buildAnantam(api, K) {
 
   /* ---- towers ---- */
   const cores = [], links = [];
-  for (const [id, p] of Object.entries(TW)) {
+  for (const p of Object.values(TW)) {
     const [A, B, C, D, E] = p, ref = mid(p), L = Math.hypot(B[0] - A[0], B[1] - A[1]), U = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], s = Math.sign(U[0] * (ref[1] - A[1]) - U[1] * (ref[0] - A[0])), V = [-U[1] * s, U[0] * s], at2 = (u, w) => [A[0] + U[0] * u + V[0] * w, A[1] + U[1] * u + V[1] * w];
     const uc = L * 0.585, un = L * 0.735, nd = 13, du = (q) => (q[0] - A[0]) * U[0] + (q[1] - A[1]) * U[1], dw = (q) => (q[0] - A[0]) * V[0] + (q[1] - A[1]) * V[1];
     const G = mix(E, D, (uc - du(E)) / (du(D) - du(E))); cores.push([A, at2(uc, 0), G, E]);
@@ -120,7 +120,7 @@ export function buildAnantam(api, K) {
   const OPEN = [[[-790, 152.3], [-768.5, 152.3]], [[-768.5, 152.3], [-734, 152.3], 1], [[-850, 283.6], [-822, 283.6]], [[-732.6, 160], [-732.6, 198], 1], [[-732.6, 254], [-732.6, 274], 1]], cen = [-820, 218];
   deck.forEach((a, i) => { const b = deck[(i + 1) % deck.length], { k, L } = face(a, b, i === 5 ? [-880, 260] : cen); if (L < 1) return; const n = Math.round(L / 3); for (let j = 0; j < n; j++) { const u0 = (j * L) / n, u1 = ((j + 1) * L) / n, m = k.Q((u0 + u1) / 2, 0); if (Object.values(TW).some((p) => edgeDist(p, ...m) < 1.6) && cores.some((c) => edgeDist(c, ...m) < 1.8)) continue; const op = OPEN.some(([p, q]) => Math.abs((q[0] - p[0]) * (m[1] - p[1]) - (q[1] - p[1]) * (m[0] - p[0])) < 40 && m[0] >= Math.min(p[0], q[0]) - 0.5 && m[0] <= Math.max(p[0], q[0]) + 0.5 && m[1] >= Math.min(p[1], q[1]) - 0.5 && m[1] <= Math.max(p[1], q[1]) + 0.5), stair = i < 2 && m[0] > -752 && m[0] < -748; k.B((u0 + u1) / 2, DK - 0.55, -0.1, u1 - u0 + 0.02, 1.1, 0.4, CON, pl); if (!stair) { skin(k, u0, u1, DK - 0.75, DK + 0.12, 1.5); bars(k, u0, u1, DK, 1.1, -0.06); } if (!op) { skin(k, u0, u1, 0.3, DK - 0.7, 1.5); solid([k.Q(u0, -0.2), k.Q(u1, -0.2), k.Q(u1, 0.3), k.Q(u0, 0.3)], 0, 5); } } });
   /* round columns */
-  const MESS = [-768.4, -736.2, 163.4, 194.6], GYM = [-760.4, -742.2, 256.4, 273], CARE = [-807, -797.6, 238, 246.4], inR = (r, x, z, o = 0.6) => x > r[0] - o && x < r[1] + o && z > r[2] - o && z < r[3] + o, col = (x, z, h = DK - 0.6, r = 0.36) => { box(x, h / 2, z, r * 2, h, r * 2, '#a8a39a', 0, { k: 'c' }); post(x, z, 0.6, 0.6, 0, h); };
+  const MESS = [-768.4, -736.2, 163.4, 194.6], GYM = [-760.4, -742.2, 256.4, 273], CARE = [-807, -797.6, 238, 246.4], col = (x, z, h = DK - 0.6, r = 0.36) => { box(x, h / 2, z, r * 2, h, r * 2, '#a8a39a', 0, { k: 'c' }); post(x, z, 0.6, 0.6, 0, h); };
   for (let x = -902; x < -734; x += 8.6) for (let z = 157; z < 283; z += 8.4) if (inD(x, z) && !cores.some((c) => edgeDist(c, x, z) < 1.4) && !Object.values(TW).some((p) => inside(p, x, z)) && !(Math.abs(x + 780) < 9 && z < 160)) col(x, z);
 
   /* red steel trellis over the courts */
@@ -144,7 +144,7 @@ export function buildAnantam(api, K) {
   for(const dx of [-1.4,0,1.4])post(-745.5+dx,263.8,.35,1.53,0,.61);
   const HR = DK - 0.6, hall = (r, fl, gapSide, g0, g1) => { const [x0, x1, z0, z1] = r, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; box(cx, 0.02, cz, w, 0.05, d, fl); box(cx, HR - 0.05, cz, w, 0.1, d, '#dcd9d0');
     for (const [a, b, id] of [[[x0, z1], [x1, z1], 's'], [[x0, z0], [x1, z0], 'n'], [[x0, z0], [x0, z1], 'w'], [[x1, z0], [x1, z1], 'e']]) { const { k, L } = face(a, b, [cx, cz]), n = Math.round(L / 1.6), door = id === gapSide; for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n, q = k.Q(u, 0), t = id === 's' || id === 'n' ? q[0] : q[1], op = door && t > g0 && t < g1; if (!op) k.B(u, 1.3, 0, L / n, 2.6, 0.03, '#a9b9be', { k: 'gl' }); k.B(u, 4.2, 0, L / n, 3.2, 0.04, i % 5 === 2 ? '#7f8f94' : '#b9c3c2', { k: 'gl2' }); if (!op) solid([k.Q(u - L / n / 2, -0.08), k.Q(u + L / n / 2, -0.08), k.Q(u + L / n / 2, 0.08), k.Q(u - L / n / 2, 0.08)], 0, HR); k.B((i * L) / n, HR / 2, 0.02, 0.07, HR, 0.14, FR); } for (const y of [0.05, 2.62, 4.2, HR - 0.1]) if (!(door && y < 0.1)) k.B(L / 2, y, 0.02, L, 0.08, 0.12, FR); } };
-  { const [x0, x1, z0, z1] = MESS; hall(MESS, '#d8d0bf', 'w', 184, 188);
+  { const [x0, x1, z0] = MESS; hall(MESS, '#d8d0bf', 'w', 184, 188);
     for (let x = x0 + 5; x < x1 - 2; x += 8.4) for (const z of [170, 178.5, 187]) if (!(x > -756 && z < 175)) col(x, z, HR, 0.42);
     const tab = (x, z, y = 0) => { tableSetting(prop,x,y+.765,z,3.2,Math.floor(Math.abs(x+z))); box(x, y + 0.74, z, 3.2, 0.05, 0.8, '#efeeea'); for (const s of [-1.5, 1.5]) box(x + s, y + 0.37, z, 0.05, 0.72, 0.7, '#e4e3df'); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const cx = x - 1.2 + i * 0.8; box(cx, y + 0.45, z + s * 0.68, 0.42, 0.05, 0.42, '#f1efe9', 0, s1); box(cx, y + 0.68, z + s * 0.88, 0.42, 0.42, 0.05, '#f1efe9', 0, s1); box(cx, y + 0.22, z + s * 0.68, 0.3, 0.42, 0.3, '#6e6a62', 0, { s: 1, k: 'c' }); } post(x, z, 3.2, 1.9, y, y + 1); };
     for (const x of [-762, -757.5, -753]) for (const z of [181, 190.5]) tab(x, z); for (const z of [181, 184.5, 190.5]) tab(-745, z); tab(-762, 174); tab(-762, 169);

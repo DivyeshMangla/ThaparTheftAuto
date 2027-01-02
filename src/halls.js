@@ -22,7 +22,7 @@ export function buildHalls(api, K) {
 
   /* ───────── Vyan Hall: four three-storey wings with red roofs round a low centre ───────── */
   {
-    const SKY = '#8fb0d2', BRICK = '#a5524a', RED = '#b04a40', FH = 3.25, H = 9.75, DK = '#1c2226', BK = '#24282b';
+    const SKY = '#8fb0d2', BRICK = '#a5524a', RED = '#b04a40', FH = 3.25, H = 9.75, BK = '#24282b';
     const facade = (k, L, o = {}) => {
       k.B(L / 2, H / 2, -0.15, L, H, 0.3, WH, pl); k.B(L / 2, H + 0.1, 0, L, 0.25, 0.5, '#dcdcd7', pl); if (L < 2.2) return; const n = Math.max(1, Math.round(L / 3.9)), w = L / n;
       for (let i = 0; i <= n; i++) k.B(Math.min(Math.max(i * w, 0.17), L - 0.17), H / 2, 0.06, 0.34, H, 0.16, '#f0f0ec', pl); for (let f = 1; f < 3; f++) k.B(L / 2, f * FH - 0.12, 0.01, L, 0.05, 0.05, '#bfc0bc', s1);
@@ -87,7 +87,7 @@ export function buildHalls(api, K) {
 
   /* ───────── Ananta Hall: six floors of patterned concrete screens over an open ground floor ───────── */
   {
-    const x0 = -141.2, x1 = -76.1, z0 = 55.7, z1 = 104.5, cx0 = -130, cx1 = -86.5, cz0 = 67.5, cz1 = 91, G = 4.6, FH = 3.3, N = 6, H = G + N * FH, CON = '#a9a8a3', WT = '#f0efeb', O = rect(x0, x1, z0, z1), C = rect(cx0, cx1, cz0, cz1), pass = [-117.5, -100.5], wp = [71.5, 88.5];
+    const x0 = -141.2, x1 = -76.1, z0 = 55.7, z1 = 104.5, cx0 = -130, cx1 = -86.5, cz1 = 91, G = 4.6, FH = 3.3, N = 6, H = G + N * FH, CON = '#a9a8a3', O = rect(x0, x1, z0, z1), pass = [-117.5, -100.5], wp = [71.5, 88.5];
     /* screens: one mesh for each of three patterns */
     const S = [0, 1, 2].map(() => ({ p: [], n: [], u: [], i: [] })), sheet = (t, k, a, b, y0, y1, v) => { const s = S[t], A = k.Q(a, v), B = k.Q(b, v), n = [-Math.sin(k.th), 0, Math.cos(k.th)], m = s.p.length / 3; for (const [q, y, u] of [[A, y0, 0], [B, y0, b - a], [B, y1, b - a], [A, y1, 0]]) { s.p.push(q[0], y, q[1]); s.n.push(...n); s.u.push(u / 1.2, (y - y0) / 1.2); } s.i.push(m, m + 1, m + 2, m, m + 2, m + 3); };
     sides(O).forEach(({ k, L }, side) => {
@@ -144,7 +144,7 @@ export function buildHalls(api, K) {
 
   /* ───────── H Block: a white two-storey hall under a long metal roof ───────── u runs south along the entrance side, v outwards to the west */
   {
-    const k = at([345.6, 250.4], Math.atan2(61.1, 17.9)), L = 63.7, D = 27, H = 8.9, R = 11.2, MET = '#d3d8d8', DP = '#c9c0ae', e0 = 34;
+    const k = at([345.6, 250.4], Math.atan2(61.1, 17.9)), L = 63.7, D = 27, H = 8.9, R = 11.2, DP = '#c9c0ae', e0 = 34;
     for (const [a, b, v] of [[0, L, 0], [0, L, -D]]) k.B((a + b) / 2, H / 2, v + (v ? 0.15 : -0.15), b - a, H, 0.3, WH, pl); for (const u of [0.15, L - 0.15]) k.B(u, H / 2, -D / 2, 0.3, H, D, WH, pl); k.S(L / 2, -D / 2, L, D, 9);
     for (const s of [0, 1]) { const v = s ? -D - 0.6 : 0.6; quad('#d6dad8', P3(k, -0.5, R, -D / 2), P3(k, L + 0.5, R, -D / 2), P3(k, L + 0.5, H + 0.1, v), P3(k, -0.5, H + 0.1, v)); const a = Math.atan2(R - H - 0.1, D / 2 + 0.6), l = Math.hypot(R - H - 0.1, D / 2 + 0.6); for (let u = 0; u <= L; u += 0.9) k.B(u, (R + H + 0.1) / 2 + 0.03, (v - D / 2) / 2, 0.05, 0.05, l, '#bcc3c3', { rx: s ? -a : a, s: 1 }); k.B(L / 2, H + 0.02, v + (s ? -0.1 : 0.1), L + 1, 0.22, 0.22, '#b9c2c4'); }
     for (const u of [0, L]) quad(WH, P3(k, u, H, 0), P3(k, u, R - 0.05, -D / 2), P3(k, u, H, -D));

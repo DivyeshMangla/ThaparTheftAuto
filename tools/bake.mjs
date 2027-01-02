@@ -1,5 +1,5 @@
 // Path-traced indirect light (sky + 2 bounces of sun and sky), stored at every mesh corner and instance.
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import fs from 'node:fs'; import os from 'node:os'; import * as T from 'three';
 import { MeshBVH } from 'three-mesh-bvh'; import { build, ALBEDO, SUN, TUBES, TUBE_Y } from '../src/geometry.js';
 const RAYS = +(process.env.RAYS || 112);

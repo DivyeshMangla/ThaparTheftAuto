@@ -1,33 +1,63 @@
-# Downloads CC0 assets from Poly Haven. Usage: python -I fetch.py <public dir>
-import json,sys,os,urllib.request
-from concurrent.futures import ThreadPoolExecutor as T
-out=sys.argv[1]
-def raw(u):return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'campus-map-research/1.0'}),timeout=50).read()
-def g(u):return json.loads(raw(u))
-allt=g('https://api.polyhaven.com/assets?t=textures')
-print('red stone options:',[k for k in allt if 'red' in k and ('sand' in k or 'stone' in k or 'slate' in k or 'brick' in k)],[k for k in allt if 'sandstone' in k or 'slate' in k])
-def tex(i,res='2k'):
-    f=g('https://api.polyhaven.com/files/'+i)
-    for m,n in(('Diffuse','diff'),('nor_gl','nor'),('Rough','rough')):
-        if m in f:
-            p=f'{out}/tex/{i}_{n}.jpg'
-            if not os.path.exists(p):open(p,'wb').write(raw(f[m][res]['jpg']['url']))
-    return 'tex '+i
-def model(i,res='1k'):
-    d=g('https://api.polyhaven.com/files/'+i)['gltf'][res]['gltf'];b=f'{out}/../assets-src/{i}'
-    for n,x in [(i+'.gltf',d)]+list(d['include'].items()):
-        q=os.path.normpath(os.path.join(b,n))
-        if not q.startswith(os.path.normpath(b)):raise SystemExit('bad path')
-        os.makedirs(os.path.dirname(q),exist_ok=True)
-        if not os.path.exists(q):open(q,'wb').write(raw(x['url']))
-    return 'model '+i
-def hdr(i):
-    p=f'{out}/tex/{i}.hdr'
-    if not os.path.exists(p):open(p,'wb').write(raw(g('https://api.polyhaven.com/files/'+i)['hdri']['2k']['hdr']['url']))
-    return 'hdr '+i
-jobs=[(tex,i) for i in('asphalt_02','red_sandstone_pavement','red_sandstone_wall','sandstone_cracks','slate_floor_02','forrest_ground_01','concrete_wall_008','aerial_grass_rock','concrete_pavers_02')]+[(model,i) for i in('island_tree_02','shrub_02','shrub_04','grass_medium_02')]+[(hdr,'kloofendal_43d_clear_puresky')]
-def run(j):
-    try:return j[0](j[1])
-    except Exception as e:return f'FAILED {j[1]} {e!r}'
-with T(6) as p:
-    for r in p.map(run,jobs):print(r)
+"""Restore missing Poly Haven inputs. Run python -I tools/fetch.py public [--all]."""
+import argparse
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+TEXTURES = ('asphalt_02', 'concrete_pavers_02', 'concrete_wall_008',
+            'sandstone_cracks', 'forrest_ground_01')
+EXTRAS = ('red_sandstone_pavement', 'red_sandstone_wall', 'slate_floor_02',
+          'aerial_grass_rock')
+ROUGH = TEXTURES[:3]
+SKY = 'kloofendal_43d_clear_puresky'
+
+
+def download(url):
+    request = Request(url, headers={'User-Agent': 'campus-map-research/1.0'})
+    with urlopen(request, timeout=50) as response:
+        return response.read()
+
+
+def save(path, url):
+    if path.exists():
+        return
+    data = download(url)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    print(path)
+
+
+def restore(public, name, include_extras):
+    archive = public.parent / 'assets-src'
+    if name == SKY and (archive / 'tex' / (SKY + '.hdr')).exists():
+        return
+    files = json.loads(download('https://api.polyhaven.com/files/' + name))
+    if name == SKY:
+        save(archive / 'tex' / (name + '.hdr'), files['hdri']['2k']['hdr']['url'])
+    elif name in TEXTURES + EXTRAS:
+        for channel, suffix in [('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')]:
+            live = name in TEXTURES and (suffix != 'rough' or name in ROUGH)
+            if live or (include_extras and channel in files):
+                root = public if live else archive
+                save(root / 'tex' / f'{name}_{suffix}.jpg', files[channel]['2k']['jpg']['url'])
+    else:
+        model = files['gltf']['1k']['gltf']
+        base = (archive / name).resolve()
+        for filename, item in [(name + '.gltf', model), *model['include'].items()]:
+            path = (base / filename).resolve()
+            if base not in path.parents:
+                raise ValueError(f'Invalid asset path {filename}')
+            save(path, item['url'])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('public', type=Path)
+    parser.add_argument('--all', action='store_true', help='Include archived alternatives')
+    args = parser.parse_args()
+    names = [*TEXTURES, SKY, 'shrub_02']
+    if args.all:
+        names.extend([*EXTRAS, 'island_tree_02', 'shrub_04', 'grass_medium_02'])
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda n: restore(args.public.resolve(), n, args.all), names))

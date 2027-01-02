@@ -60,7 +60,7 @@ export function hostelPlan(){
   }
   allocate([n],81,60,0);
   const ms=Object.entries(towers).map(([id,p],index)=>{
-    const [[x,z],[a,b],,[dx,dz],[ex,ez]]=p,L=Math.hypot(a-x,b-z);
+    const [[x,z],[a,b],,,[ex,ez]]=p,L=Math.hypot(a-x,b-z);
     const c=(a-x)/L,s=(b-z)/L, sign=Math.sign(c*(ez-z)-s*(ex-x));
     const t=block('M-'+id,p[0],c,s,sign,[0,3.28,6.56,9.84,13.1,16.38,19.66,22.94,26.22,30.2],[9,8.55],[26.5,3.7]);
     const [A,B,C,D,E]=p.map(q=>t.local(...q));

@@ -2,7 +2,6 @@ import { fitType } from './signage.js';
 import { wallStudy } from './renderStudy.js';
 // The campus: every mapped building with a facade style taken from photos, and the well-known spots in detail.
 import * as T from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANANTAM } from './anantam.js';
 import { ACADEMIC } from './academic.js';
 import { BLOCKS } from './blocks.js';
@@ -14,11 +13,10 @@ import { GREEN_ROOMS } from './oat.js';
 import { COS } from './cos.js';
 import { buildNirvana } from './nirvana.js';
 import { buildUndercroft } from './undercroft.js';
-import { inside, edgeDist, DECK_POLY, TOWERS, DECK } from './geometry.js';
-import { worn, facade, pieces, glassMat, lit, waterMat } from './shaders.js';
+import { inside, edgeDist, DECK_POLY } from './geometry.js';
+import { worn, facade, pieces, glassMat, waterMat } from './shaders.js';
 import { buildLandmarks, plainWall, kravingsPlan } from './landmarks.js';
 
-const W0 = '#d9d2c3';
 export const STYLES = { // sizes in metres
   tower: { wall: '#8f9194', mode: 'strip', acc: '#8e2f27', k: 3, fh: 3.2, bay: 3.3, ww: 1.9, wh: 2.1, sill: 0.15, d: 0.5, band: '#c9c7c0', bandH: 0.18, roof: '#a8a49b', balc: '#c4c1b8', rail: 1 },
   vyom: { wall: '#85888b', mode: 'strip', acc: '#a5826a', k: 2, fh: 3.2, bay: 3.2, ww: 1.8, wh: 2.1, sill: 0.15, d: 0.5, roof: '#a8a49b', balc: '#b9b6ad', rail: 1 },

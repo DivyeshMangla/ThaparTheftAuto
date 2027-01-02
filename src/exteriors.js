@@ -1,7 +1,7 @@
 // Footprints from the project OSM extract and the north-up Esri crops.
 // Portal orientation, planting and joinery are inferred where photos are missing.
 import {kit,HP,pl,s1,rect} from './sides.js';
-const ivory='#e0ddd2',red='#873836',rail='#536572',iron='#363c40',stone='#8d8881',glass={k:'g'},paver={k:'pv'};
+const ivory='#e0ddd2',red='#873836',rail='#536572',iron='#363c40',glass={k:'g'},paver={k:'pv'};
 const view=(out,k,n,x,z,a,b,y=1.85)=>out.places.push({n,c:k.Q(x,z),go:[k.Q(x,z),k.Q(a,b),y],key:1});
 
 function frame(k,x,y,z,w,h,c=rail,shade=false){
