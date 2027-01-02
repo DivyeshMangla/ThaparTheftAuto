@@ -115,7 +115,7 @@ export function bank({at,out},K){
     k.S(9.22+s*1.85,.65,.22,1.39,3);
     K.acUnit(k,15.36+s*.57,3.58,.31);
   }
-  k.T('ਐਸ ਬੀ ਆਈ     SBI   |   ATM     एटीएम',9.22,3.29,1.32,4.22,.79,{bg:blue,glow:.19});
+  k.T(['SBI   |   ATM','ਐਸ ਬੀ ਆਈ     एटीएम'],9.22,3.29,1.32,4.22,.79,{bg:blue,glow:.19});
   k.T(['ਭਾਰਤੀ ਸਟੇਟ ਬੈਂਕ     भारतीय स्टेट बैंक','SBI     STATE BANK OF INDIA','THAPAR UNIVERSITY BRANCH'],15.34,4.89,.33,5.79,1.29,{bg:blue,glow:.18});
   k.B(15.34,4.89,.17,5.82,1.31,.28,blue);
   k.T('SBI   WELCOMES YOU',15.36,2.91,1.23,2.67,.34,{bg:blue});

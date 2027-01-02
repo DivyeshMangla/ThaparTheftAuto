@@ -1,3 +1,4 @@
+import { nameStone } from './signage.js';
 // Public areas only. Furniture placement and the depths of the porches are estimates.
 const dark='#292f31', ash='#c4b8a6', wood='#955d3a', glass={k:'g'}, stone={k:'gr'}, lit={k:'e'};
 const hp=Math.PI/2;
@@ -115,15 +116,10 @@ export function arrivals({at,out,pool},K){
     if(name==='Ira'){
       for(let i=-3;i<=3;i++){
         k.B(i*3.86,8.74,-.33,.39,17.5,1.75,fascia);
-        if(i%2)out.palms.push([...k.Q(i*4.35,11.4),1.12]);
+        if(i%2)out.palms.push([...k.Q(i===1?8.9:i*4.35,11.4),1.12]);
       }
     }
-    if(name!=='Ira'){
-      k.B(L-1,1.07,7,3.58,1.85,.48,dark,stone);
-      k.T((name+' Hall').toUpperCase(),L-1,1.29,7.26,3.19,.38,{fg:'#e7dfc4'});
-      k.B(L-1,.18,7,4,.36,1,'#565347',stone);
-      k.S(L-1,7,4,1,2);
-    }
+    nameStone(k,name,L-1,7);
     out.places.push({n:name+' Hall · Entrance',c:k.Q(0,9),go:[k.Q(name==='Ira'?0:-5,16),k.Q(0,1),2.6],key:1});
   }
   // East-bulging half circle between Tejas and Vyan. Raised edges approximate the sunken garden.
@@ -170,9 +166,7 @@ export function arrivals({at,out,pool},K){
         K.ball(q[0],.63,q[1],.64,.71);
       }
     }
-    k.B(-3.88,1.08,16,3.68,1.78,.45,dark,stone);
-    k.S(-3.88,16,3.68,.45,1.95);
-    k.T(['VASUDHA HALL '+wing,'The Sacred Earth'],-3.88,1.22,16.25,3.3,.83,{fg:'#e0cfa8'});
+    nameStone(k,'Vasudha',-4.25,16,wing);
     k.B(0,.02,10,2.4,.04,14.1,'#b69e84',{k:'pv'});
     out.places.push({n:'Vasudha '+wing+' · Garden',c:k.Q(0,12),go:[k.Q(.9,14),k.Q(0,3),2.05],key:1});
   }

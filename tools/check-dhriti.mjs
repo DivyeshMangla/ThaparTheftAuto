@@ -1,3 +1,5 @@
+import {Scene} from 'three';
+import {createHostels} from '../src/hostels.js';
 import assert from 'node:assert/strict';
 import {dhritiPlans,dhritiPlaces} from '../src/dhriti.js';
 import {walk,blocked} from '../src/hostelKit.js';
@@ -7,6 +9,16 @@ let rooms=0,beds=0,baths=new Set();
 for(const b of plans){
   dhritiPlaces(b,camp);
   for(const f of b.floors){
+    if(f.i){
+      const [x,z]=b.stairs;
+      let y=b.levels[f.i-1];
+      for(const side of [0,1])for(let j=0;j<=40;j++){
+        const dx=side?4-j/10:j/10;
+        y=walk(b,x+dx,z+(side?1.8:.6),y);
+        assert(Number.isFinite(y));
+      }
+      assert.equal(y,f.y);
+    }
     assert.equal(f.cars.length,2);
     assert(f.boxes.every(Number.isFinite));
     for(const [x,z] of f.cars)check(walk(b,x,z,f.y)===f.y,'lift '+b.name+' '+f.i);
@@ -24,6 +36,12 @@ for(const b of plans){
         check(!blocked(f,d.x,d.z),r.id+' opened '+d.label);
         d.open=false;
       }
+      r.entry.open=true;
+      for(let j=0;j<=32;j++){
+        const q=r.point(0,-.55+3.045*j/32);
+        check(walk(b,...q,f.y)===f.y,r.id+' room aisle '+j);
+      }
+      r.entry.open=false;
       for(let j=0;j<=20;j++){
         const q=r.point(r.hand*j*r.w/40,2.495);
         check(!blocked(f,...q,false),r.id+' bath approach '+j);
@@ -55,3 +73,24 @@ for(const p of camp.places)check(plans.some(b=>walk(b,...b.local(...p.go[0]),p.y
 assert.deepEqual([rooms,beds,baths.size],[464,928,232]);
 console.log({rooms,beds,baths:baths.size,errors:errors.length,examples:errors.slice(0,12)});
 assert.equal(errors.length,0);
+
+// Exercise the actual interaction focus and floor transitions without a WebGL context.
+globalThis.document={
+  createElement:()=>({getContext:()=>({fillText(){},fillRect(){},measureText(t){return {width:t.length*22}}})}),
+  body:{append(){}}
+};
+const hostels=createHostels(new Scene(),{places:[]});
+for(const b of plans)for(const f of b.floors){
+  for(const car of f.cars){
+    const [x,z]=b.world(...car);
+    hostels.update(x,f.y,z,.1,false,0);
+    for(const down of [false,true]){
+      const target=b.levels[f.i+(down?-1:1)];
+      assert.deepEqual(hostels.use(down),target===undefined?undefined:[x,z,target]);
+    }
+  }
+  // At ground level the gym wall ends the straight route just beyond the bridge.
+  const end=f.i ? -237 : -259.25;
+  for(let x=-269;x<end;x+=.05)assert.equal(hostels.ground(x,331.72,f.y),f.y,'north bridge');
+}
+console.log('All lift stops and bridge crossings passed.');

@@ -1,3 +1,4 @@
+import { nameStone } from './signage.js';
 import { reception, noticeboard } from './residenceDetails.js';
 import {garden} from './anantaGarden.js';
 // Vyan Hall (H), Ananta Hall (N) and H Block.
@@ -74,6 +75,7 @@ export function buildHalls(api, K) {
       for (const [u0, u1] of [[0, 4.2], [6.3, L]]) k.S((u0 + u1) / 2, -1.8, u1 - u0, 0.3, 3); k.S(0.1, -5, 0.3, 8, 3); k.S(L - 0.1, -5, 0.3, 8, 3); k.S(L / 2, -8.9, L, 0.3, 3);
       k.B(L / 2, 3.1, 4, L + 0.8, 0.14, 8.2, '#eceae3'); k.B(L / 2, 3.7, 8.1, L + 1.2, 1.4, 0.35, BRICK, pl); for (const s of [-0.5, L + 0.5]) k.B(s, 3.7, 4, 0.35, 1.4, 8.3, BRICK, pl); out.roof([k.Q(-0.5, 0), k.Q(L + 0.5, 0), k.Q(L + 0.5, 8), k.Q(-0.5, 8)], 4.3, '#bcb6a9');
       for (const u of [0.3, L - 0.3]) for (const v of [3.4, 7.7]) { k.B(u, 1.5, v, 0.5, 3, 0.5, WH, pl); k.S(u, v, 0.5, 0.5, 3); } for (const u of [3, 7.7]) for (const v of [1.5, 5.5]) k.B(u, 3, v, 0.35, 0.04, 0.35, '#fff4df', { k: 'e' });
+      nameStone(k,'Vyan',-2.6,8.5);
       K.words(k, 'Hostel - H', 3.2, 7.5, 3.72, 8.3, 0.75, { fg: '#2b120b', edge: '#ff9a3c', wt: 700 }); for (let i = 0; i < 120; i++) { const s = i % 2, h = rn(), w = 0.25 + h * 1.1, q = k.Q((s ? L + 0.1 : -0.1) + (rn() - 0.5) * w * 1.6, 8.3 - rn() * 0.35); K.ball(q[0], 0.4 + h * 3.9, q[1], 0.1 + rn() * 0.13, 0.14 + rn() * 0.2); } K.pot(k, 0.9, -1.1, 0.3, 1, '#b5202a');
       const b = at([-402.4, 210.5]); b.C(0, 0.012, 0, 8.2, 0.024, '#b9b2a4'); b.C(0, 0.04, 0, 4.6, 0.06, '#d8d5cb'); for (let i = 0; i < 26; i++) { const t = (i / 26) * 6.2832; K.hedge(...b.Q(Math.cos(t) * 4.9, Math.sin(t) * 4.9), 1.35, 0.75, 0.85, HP - t, 0.4); } const ring = Array.from({ length: 16 }, (_, i) => b.Q(Math.cos(i * 0.3927) * 5.2, Math.sin(i * 0.3927) * 5.2)); solid(ring, 1);
       for (let i = 0; i < 9; i++) { const t = i * 0.7; K.pot(b, Math.cos(t) * 3, Math.sin(t) * 3, 0.06, 0.9 + rn() * 0.5, ['#7fa3a8', '#a86a50', '#8fb0b5'][i % 3]); } out.palms.push([...b.Q(0, 0), 1.5]);
@@ -135,7 +137,7 @@ export function buildHalls(api, K) {
         w.S(u,-1.1,.76,.76,1.1);
       }
       out.places.push({n:'Ananta · West walk',c:[-153,80],go:[[-153,80],[-140,80],1.79],key:1});
-      const n = at([-146, 101.5], HP); n.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); n.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); n.T('Ananta Hall', 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); n.S(0, 0, 3.6, 0.6, 2); put('keep', [rect(-149.4, -141, 71, 89)]); }
+      nameStone(at([-146,101.5],HP),'Ananta'); put('keep', [rect(-149.4, -141, 71, 89)]); }
     out.places.push({n:'Ananta · South facade',c:[-109,116],go:[[-117,115],[-107,104],7.5],key:1});
     put('keep', [O]); out.places.push({ n: 'Ananta Hall (N)', c: [-146, 80], go: [[-153, 86], [-141, 79], 5], key: 1 }, { n: 'Ananta Hall courtyard', c: [-108, 79], go: [[-124.5, 80.5], [-96, 84], 8.3], key: 1 }, { n: '', p: O, c: [-108.6, 80] });
   }

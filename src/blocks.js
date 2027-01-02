@@ -39,7 +39,13 @@ export function buildBlocks(api, K) {
           k.B(x,3.62,.25,.33,7.24,1.43,CR,pl);
           k.S(x,.25,.33,1.43,7.24);
           k.B(m+sign*.125,1.86,-.23,.045,.78,.055,'#b2b6b9',s1);
-          k.T('NOTICE',m+sign*L*.28,2.13,-.29,.41,.55,{bg:'#f6f4ed',fg:'#383633'});
+          const nx=m+sign*L*.28;
+          k.B(nx,2.13,-.33,.45,.59,.045,'#48443b');
+          k.T('NOTICE',nx,2.29,-.29,.41,.14,{bg:'#f6f4ed',fg:'#383633'});
+          k.T('',nx,2.085,-.29,.41,.27,{bg:'#f6f4ed',draw:(g,w,h)=>{
+            g.fillStyle='#888783';
+            for(let j=0;j<7;j++)g.fillRect(w*.1,h*(.08+j*.12),w*(j===6?.48:.8),h*.028);
+          }});
           k.B(m+sign*.56,1.01,2.49,.085,.1,2,'#4c4b49',{k:'tm'});
         }
         k.S(m,2.5,1.1,1.9,1.45);
@@ -184,7 +190,7 @@ export function buildBlocks(api, K) {
         const U = (s) => L - s; k.B(U(2.7), 10.2, 0.02, 1.6, 3.2, 0.06, '#1b2125'); k.B(U(2.7), 9.1, 0.1, 1.6, 0.9, 0.06, '#e9ecef'); k.T(['Department of Electronics', '& Communication Engineering', '(DECE)'], U(2.7), 11.1, 0.12, 2.6, 0.95, { bg: '#f1f2f2', fg: '#1d2b55', wt: 700 }); k.B(U(4), 8.2, -0.02, 1, 7.6, 0.06, '#23272a'); K.pierced(k, U(4), 8.2, 0.14, 1, 7.6, maze, GO); pane(k, U(4.5), U(2.3), 4.9, 6.5, 0.16, 3, { f: '#f0f0ec', t: 0.08 }); k.B(U(3.4), 6.7, 0.5, 2.7, 0.1, 0.9, '#7f8a92', pl);
         k.B(U(14), 7.2, -0.02, 8, 9, 0.06, '#23272a'); K.pierced(k, U(14), 7.2, 0.14, 8, 9, maze, GO); pane(k, U(8.9), U(6), 1, 2.6, 0.02, 3, { f: '#f0f0ec' });
       } else if (i === 1) { // south: open stair against a projecting wall
-        k.B(4.5, H / 2, 1.2, 0.35, H, 2.6, G, pl); wall(k, 4.5, 15.5, 0, H, '#8e99a1', { v: 0.05 }); for (let f = 0; f < 3; f++) { const y = f * 4.2; for (const [s, a, v] of [[1, 0, 2.1], [-1, 2.1, 4]]) { const n = 12; for (let j = 0; j < n; j++) { const u = s > 0 ? 6.5 + j * 0.42 : 11.6 - j * 0.42; k.B(u, y + a + (j + 0.5) * 0.175 - 0.1, v, 0.44, 0.34, 1.7, '#b6b3aa', pl); k.B(u, y + a + j * 0.175 + 0.75, v + 0.82, 0.03, 0.95, 0.03, '#15181a', s1); } k.B(9, y + a + 2.1, v + 0.82, 5.5, 0.05, 0.05, '#15181a', { rz: s * 0.395, s: 1 }); } k.B(12.9, y + 2.05, 3, 2, 0.2, 3.9, '#b6b3aa', pl); k.B(5.5, y + 4.1, 3, 1.9, 0.2, 3.9, '#b6b3aa', pl); k.B(1.8, y + 2, 0.02, 1.6, 1.6, 0.06, '#1e2629', { k: 'g' }); } k.S(9, 2.6, 9, 4.8, 12); k.T(['EIED', 'Electrical & Instrumentation Engineering'], 2.3, 3.5, 0.08, 3.4, 1, { bg: '#1f4f9c', fg: '#ffffff', wt: 700 }); for (let f = 0; f < 3; f++) for (const u of [18, 21.8]) pane(k, u - 1.1, u + 1.1, f * 4.2 + 1, f * 4.2 + 2.6, 0.02, 3, { f: '#f0f0ec' });
+        k.B(4.5, H / 2, 1.2, 0.35, H, 2.6, G, pl); wall(k, 4.5, 15.5, 0, H, '#8e99a1', { v: 0.05 }); for (let f = 0; f < 3; f++) { const y = f * 4.2; for (const [s, a, v] of [[1, 0, 2.1], [-1, 2.1, 4]]) { const n = 12; for (let j = 0; j < n; j++) { const u = s > 0 ? 6.5 + j * 0.42 : 11.6 - j * 0.42; k.B(u, y + a + (j + 0.5) * 0.175 - 0.1, v, 0.44, 0.34, 1.7, '#b6b3aa', pl); k.B(u, y + a + j * 0.175 + 0.75, v + 0.82, 0.03, 0.95, 0.03, '#15181a', s1); } k.B(9, y + a + 2.1, v + 0.82, 5.5, 0.05, 0.05, '#15181a', { rz: s * 0.395, s: 1 }); } k.B(12.9, y + 2.05, 3, 2, 0.2, 3.9, '#b6b3aa', pl); k.B(5.5, y + 4.1, 3, 1.9, 0.2, 3.9, '#b6b3aa', pl); k.B(1.8, y + 2, 0.02, 1.6, 1.6, 0.06, '#1e2629', { k: 'g' }); } k.S(9, 2.6, 9, 4.8, 12); k.T(['EIED','Electrical & Instrumentation','Engineering'], 2.3, 3.5, 0.08, 3.4, 1, { bg: '#1f4f9c', fg: '#ffffff', wt: 700 }); for (let f = 0; f < 3; f++) for (const u of [18, 21.8]) pane(k, u - 1.1, u + 1.1, f * 4.2 + 1, f * 4.2 + 2.6, 0.02, 3, { f: '#f0f0ec' });
       } else { const n = Math.round(L / 4); for (let f = 0; f < 3; f++) for (let j = 0; j < n; j++) { const u = ((j + 0.5) * L) / n; pane(k, u - 1.1, u + 1.1, f * 4.2 + 1, f * 4.2 + 2.6, 0.02, 3, { f: '#f0f0ec' }); k.B(u, f * 4.2 + 2.8, 0.4, 2.6, 0.1, 0.8, '#7f8a92', pl); } }
     });
     out.roof(P, H + 0.3, '#aeb0ac'); solid(P, 12); out.places.push({ n: 'ECE Department', c: [115, 200], go: [[104, 210], [121, 200], 6], key: 1 }, { n: '', p: P, c: [134, 200] });

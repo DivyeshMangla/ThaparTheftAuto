@@ -4,6 +4,10 @@ The whole campus at real scale (1 unit = 1 metre), with the Learning Laboratory 
 
 Run `npm ci`, then `npm run dev`, and open http://localhost:5179.
 
+The default 2K preset renders within 2560 × 1440, preserving the window aspect ratio. Use [adaptive mode](http://localhost:5179/?quality=adaptive) for lighter graphics or [the comparison preset](http://localhost:5179/?quality=control) for original shading at the same resolution. An explicit `dpr` parameter selects adaptive unless a quality mode is also specified.
+
+[All 17 residence markers](reviews/signs/completed.jpg) · [Signage comparison](reviews/signs/changes.jpg) · [Rendering study](reviews/render-study/PLAN.md)
+
 ## Campus reviews
 
 See the [building review](CAMPUS_BUILDING_REVIEW.md) and [realism plan](CAMPUS_REALISM_PLAN.md). Keep selected screenshots in `reviews/` and put temporary captures in `.local-review/`. The browser checks also write ignored captures to the project root.

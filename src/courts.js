@@ -1,3 +1,4 @@
+import { nameStone } from './signage.js';
 import { reception, noticeboard } from './residenceDetails.js';
 // The two older courtyard hostels: Amritam Hall (B) and Prithvi Hall (C).
 // Outlines and courtyards come from the map and satellite roof; fronts from July 2025 photos with GPS; courtyards from the
@@ -124,8 +125,7 @@ export function buildCourts(api, K) {
     for (let i = 0; i < 9; i++) { const q = at(C.tanks, h.th), u = (i % 3) * 2.4 - 2.4, v = Math.floor(i / 3) * 2.4 - 2.4; if (!B && i > 5) break; q.B(u, HB + 0.2, v, 1.9, 0.4, 1.9, '#a7a297'); q.C(u, HB + 1.4, v, 0.95, 2, '#dfe1e1'); q.C(u, HB + 2.48, v, 0.45, 0.18, '#c6c9ca'); }
 
     /* lawn in front: name stone, flag pole, benches, kerbed path */
-    const s = at(k.Q(B ? 4.4 : 6.2, 9.5), h.th), pv = { k: 'pv' }; s.B(0, 0.36, 0, 2.9, 0.72, 0.6, GRAN, gr); s.B(0, 1.42, 0, 2.6, 1.4, 0.28, '#33363a', gr); s.S(0, 0, 2.9, 0.6, 2); for (const u of [-1.75, 1.75]) for (const [y, r] of [[0.6, 0.5], [1.2, 0.44], [1.7, 0.32]]) K.ball(s.Q(u, 0)[0], y, s.Q(u, 0)[1], r, r);
-    s.T(C.pa, 0, 1.86, 0.15, 1.8, 0.34, { wt: 400, sz: 0.8, fg: '#e9e9e6' }); s.T(C.name, 0, 1.44, 0.15, 2.2, 0.48, { wt: 600, sz: 0.86, fg: '#f4f4f1' }); s.T(C.hi, -0.86, 0.95, 0.15, 0.44, 0.2, { wt: 600, sz: 0.8, bg: '#4a3a30' }); if (C.tag) s.T(C.tag, 0.42, 0.95, 0.15, 1.5, 0.19, { wt: 700, sz: 0.6, bg: C.tagBg || '#4c4f1c', fg: '#f5f1c8' });
+    const s = at(k.Q(B ? 4.4 : 6.2, 9.5), h.th), pv = { k: 'pv' }; nameStone(s,C.name.split(' ')[0]); for (const u of [-1.75, 1.75]) for (const [y, r] of [[0.6, 0.5], [1.2, 0.44], [1.7, 0.32]]) K.ball(s.Q(u, 0)[0], y, s.Q(u, 0)[1], r, r);
     k.B(cx, 0.012, 3.6, 56, 0.024, 5.2, '#aeaba2', pv); const drive = (u, v) => { const [x, z] = k.Q(u, v); return api.D.roads.some((r) => r.t === 'service' && r.p.some((b, i) => { if (!i) return false; const a = r.p[i - 1], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) < 2.9; })); };
     for (let i = 0; i < 60; i++) if (!drive(cx - 27.5 + i * 0.93, 6.35)) k.B(cx - 27.5 + i * 0.93, 0.12, 6.35, 0.92, 0.26, 0.16, i % 2 ? '#1b1c1e' : '#e6e4dd');
     const f0 = at(k.Q(B ? -6.5 : 11.5, 7.6), h.th); f0.C(0, 0.16, 0, 0.7, 0.32, '#e8e6df'); f0.C(0, 0.42, 0, 0.4, 0.24, '#e8e6df'); f0.C(0, 4, 0, 0.05, 7.4, '#eceded'); f0.C(0, 7.75, 0, 0.09, 0.12, '#c9a24a');

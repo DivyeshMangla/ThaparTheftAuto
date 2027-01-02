@@ -200,7 +200,7 @@ export function buildAcademic(api, K) {
     for (const s of [-1, 1]) { k.B(PX + s * 2.05, 2.6, -0.6, 1.1, 5.2, 1.5, R, br); k.B(PX + s * 1.38, 1.65, 0.1, 0.24, 3.3, 0.4, CR, pl); k.B(PX + s * 1.42, 1.65, -7, 0.14, 3.3, 14, '#e5e1d2', pl); k.S(PX + s * 2.05, -6.7, 1.3, 14.4, 5); } k.B(PX, 4.35, -0.6, 5.2, 1.7, 1.5, R, br); k.B(PX, 3.4, 0.1, 3, 0.24, 0.4, CR, pl); k.B(PX, 5.27, -0.55, 5.4, 0.16, 1.8, CR, pl); k.B(PX, 3.4, -7, 2.9, 0.14, 14, '#e5e1d2', pl); k.B(PX, 0.02, -6.5, 2.8, 0.04, 15, '#9c9a94', pl); k.B(PX, 5.5, -0.3, 0.3, 0.3, 0.3, '#26292b', s1);
     for (let i = 0; i < 5; i++) { const u = PX + (i - 2) * 0.88; k.B(u, 4.72, 0.2, 0.62, 0.62, 0.12, CR, pl); const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P3(k,u+x*.31,4.72+y*.31,.26));
       for(let j=0;j<4;j++)quad(CR,corners[j],corners[(j+1)%4],P3(k,u,4.72,.55));
-    } k.T('← MECHANICAL ENGINEERING LABS    CENTRAL WORKSHOP →', PX, 3.85, 0.3, 4.4, 0.34, { bg: '#1f3f9a', fg: '#ffffff', wt: 700 });
+    } k.B(PX,3.85,.23,4.49,.56,.096,'#394350'); k.T(['← MECHANICAL ENGINEERING LABS','CENTRAL WORKSHOP →'], PX, 3.85, 0.3, 4.4, 0.49, { bg: '#1f3f9a', fg: '#ffffff', wt: 700 });
     // Twin drinking taps and stone trough in the July 2025 south entrance photograph.
     const tap=PX+3.5, metal='#aaa9a1';
     k.B(tap,.84,.49,1.35,.13,.83,DARK,{k:'tm'});

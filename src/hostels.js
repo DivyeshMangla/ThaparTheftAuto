@@ -1,3 +1,4 @@
+import { fitType } from './signage.js';
 import * as T from 'three';
 import {buildPlans,walk} from './hostelKit.js';
 import {detailedRoom} from './hostelRooms.js';
@@ -15,7 +16,7 @@ finish.onBeforeCompile=shader=>{
     #ifdef USE_INSTANCING
       hallPos=(instanceMatrix*vec4(transformed,1.)).xyz;
     #endif
-    hallN=step(-400.,modelMatrix[3].x);
+    hallN=step(-400.,modelMatrix[3].x)+step(-300.,modelMatrix[3].x)+step(-280.,modelMatrix[3].x)-2.*step(-240.,modelMatrix[3].x);
     #include <project_vertex>`);
   shader.fragmentShader=io+shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 axis=normal*mat3(viewMatrix);
@@ -26,6 +27,12 @@ finish.onBeforeCompile=shader=>{
     #endif
     float width=hallN>.5?min(abs(p.z-9.9),abs(p.z-39.55)):abs(p.z-9.7);
     float offset=mod(p.x-1.,4.)-2.;
+    if(hallN>1.5){
+      bool crossWing=hallN<2.5&&p.z<18.6;
+      width=abs(crossWing?p.z-12.:p.x-(hallN>2.5?6.24:47.32));
+      float run=crossWing?p.x-26.:p.z-(hallN>2.5?3.:20.);
+      offset=mod(run+1.74,3.48)-1.74;
+    }
     float lamp=exp(-.55*offset*offset-.21*width*width);
     float falloff=.68+.32*smoothstep(.0,.44,ht+.35*abs(axis.y));
     vec2 grainCoord=abs(axis.y)>.7?p.xz:vec2(p.x+p.z,p.y);
@@ -86,8 +93,8 @@ function signs(doors,sign){
     const a=(i%4)*256,b=Math.floor(i/4)*64;
     ctx.fillStyle='#263338';ctx.fillRect(a,b,256,64);
     ctx.fillStyle='#d9b581';ctx.fillRect(a+3,b+3,5,58);
-    ctx.fillStyle='#fff7df';ctx.font='bold 42px sans-serif';
-    ctx.fillText(label,a+128,b+34,224);
+    ctx.fillStyle='#fff7df';fitType(ctx,label,224,42,700);
+    ctx.fillText(label,a+128,b+34);
     for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
       const along=s*.41*face*sign*scale*(swap?-1:1);
       positions.push(x+(swap?face*.105:along),labelY+t*.105*scale,z+(swap?along:face*.105));

@@ -233,6 +233,6 @@ export function buildKravings({out,at},k,K,half,floor){
     k.C(x,3.083,-51,.53,.16,steel);
     k.B(x,1.87,-47.75,.68,.62,4.5,'#818889');
   }
-  k.T(['FRESH SUBS','79'],2.3,2.45,-44.78,2.25,3.14,{bg:'#196346',fg:'#ffdd47',glow:.17});
+  k.T(['FRESH','SUBS','79'],2.3,2.45,-44.78,2.25,3.14,{bg:'#196346',fg:'#ffdd47',glow:.17});
   out.places.push({n:'Kravings · Dining hall',c:k.Q(0,-6),go:[k.Q(.1,-4),k.Q(-3,-19),2.51],y:.45,key:1});
 }

@@ -78,9 +78,9 @@ The M menu contains the new views. The images below are captures of the playable
 
 In the loaded Vite page from the default starting position run `(await import('/tools/check-tour.mjs')).checkTour(window.__s)` to check ground routes and map destinations. Also run `node tools/check-hostels.mjs` after lift or stair changes.
 
-## Dhriti Hall research
+## Dhriti Hall interior
 
-[Floor study](reviews/dhriti-study.html) and [source notes](reviews/dhriti-research.md) cover the ground floor, levels 1–8, the twin-room arrangement and lift evidence. The 58-room floor is a capacity hypothesis. No verified lift coordinates or floor plan are available. Dhriti interior research is active while the other interior passes remain paused.
+[Floor study](reviews/dhriti-study.html) and [source notes](reviews/dhriti-research.md) cover the ground floor, levels 1–8, the twin-room arrangement and lift evidence. The 58-room floor is a capacity hypothesis. No verified lift coordinates or floor plan are available. [In-game views](reviews/dhriti-interior.jpg) show the playable reconstruction. Choose Dhriti · Twin room or Dhriti · Mess on the map. E operates a door. Inside a lift, E moves up one level and R moves down one. Each two-bedroom pair shares a washroom through mirrored doors. The game uses four lifts, two staircases and 58 twin rooms on each residential floor. Room numbers, dimensions, circulation and amenity locations are estimates. Run `node tools/check-dhriti.mjs` to check access.
 
 ## Exterior review
 

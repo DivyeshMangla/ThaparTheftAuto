@@ -5,7 +5,7 @@ import {kit,stairs,fitSpace} from './hostelKit.js';
 import {tableSetting} from './hostelAmenities.js';
 const cream=0xeee5d5, timber=0xc79867, oak=0x8b613c, rust=0x9c4d34, dark=0x30383c,
   steel=0xa3a7a6, tile=0xb7b5af, white=0xfaf8ee, glow=0xfff0d3;
-const levels=[0,...Array.from({length:8},(_,j)=>4.25+j*3.05)];
+const levels=[.19,...Array.from({length:8},(_,j)=>4.25+j*3.05)];
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
 const sign=(f,x,z,label,swap=false,face=1,labelY=2.48,scale=1.45)=>
   f.doors.push({x,z,label,swap,face,labelY,scale,fixed:true});
@@ -71,14 +71,14 @@ function pair(f,k,mid,v,side,swap,w,depth,start){
     for(const a of [-1,1])put(x+a*.371,2.568,2.37,.58,.033,.149,white);
     put(u+t*.17,2.46,2.48,.29,.31,.86,white);
     put(u+t*.322,2.382,2.48,.018,.055,.79,dark);
-    for(const a of [-1,1])for(let j=0;j<9;j++){
+    for(const a of [-1,1])for(let j=0;j<15;j++){
       const g=a*(w/2-.085-j*.091);
       put(x+g,1.367,depth-.133+.027*(j%2),.096,2.52,.063,
         j%2?0xb9653e:0xc87750);
     }
     r.detailStart=f.boxes.length;
-    for(const [bx,d] of [[t*.54,.966],[t*(w-.55),depth-1.041]]){
-      const length=d<1?1.61:1.91;
+    for(const [bx,d] of [[t*.54,.916],[t*(w-.55),depth-1.041]]){
+      const length=d<1?1.73:1.91;
       put(bx,.236,d,.934,.413,length,timber,true);
       put(bx,.458,d,.917,.154,length-.02,white);
       put(bx,.582,d+.5*length-.24,.685,.104,.353,0xfffcf4);
@@ -90,7 +90,7 @@ function pair(f,k,mid,v,side,swap,w,depth,start){
       for(let j=-4;j<=4;j++)put(bx+direction*.282,1.075,d+j*.075,.012,1.98,.012,oak);
       for(const a of [-.059,.059])put(bx+direction*.305,1.04,d+a,.049,.198,.022,dark);
     }
-    for(const [bx,d,direction] of [[t*(w-.36),1.65,-t],[t*1.194,depth-.42,t]]){
+    for(const [bx,d,direction] of [[t*(w-.36),1.65,-t],[t*1.194,depth-.565,t]]){
       put(bx,.763,d,.581,.071,.98,timber,true);
       for(const a of [-.436,.436])put(bx,.377,d+a,.57,.755,.045,timber);
       put(bx-direction*.274,1.245,d,.042,.863,.942,0x655d53);
@@ -237,7 +237,29 @@ function fitWing(b,f,k){
       fitSpace(f,k,'Gym',25,6.24,16.6,10.72,1);
       fitSpace(f,k,'Laundry',41.38,23.1,5.02,6.18,1);
       fitSpace(f,k,'Pantry',48.32,23.1,4.7,6.18,1);
-      fitSpace(f,k,'Study',41.53,34.75,11.59,8.59,1);
+      lounge(f,k,43.9,51,-1);
+      box(41.78,1.54,51,.13,1.32,2.26,dark);
+      box(41.86,1.54,51,.04,1.2,2.13,0x243444);
+      box(52.96,1.51,54,.46,3,6.1,oak,true);
+      box(51.4,.5,54,.72,1,5.9,timber,true);
+      box(51.4,1.04,54,.84,.1,6.05,dark);
+      for(let j=0;j<39;j++)box(51.03,.5,51.15+j*.15,.048,.94,.043,oak);
+      for(const h of [1.21,1.68,2.15]){
+        box(52.55,h,54,.44,.067,5.71,timber);
+        for(let j=0;j<24;j++)box(52.5,h+.159,51.4+j*.225,.143,.24,.143,[rust,cream,0x567a6a][j%3],false,1);
+      }
+      box(51.53,2.76,54,.8,.5,6.04,dark);
+      box(51.46,2.48,54,.5,.045,5.96,glow,false,2);
+      sign(f,51.08,54,'NIGHT CAFE',true,-1,2.77,2.63);
+      for(const z of [50,53,56,59]){
+        box(49.32,.77,z,.93,.083,.93,timber,true,1);
+        box(49.32,.38,z,.102,.76,.102,dark,false,1);
+        for(const s of [-1,1]){
+          box(49.32,.47,z+s*.77,.42,.1,.42,rust,true,1);
+          box(49.32,.22,z+s*.77,.119,.45,.119,steel,false,1);
+        }
+      }
+      fitSpace(f,k,'Study',41.53,34.75,8.35,8.59,1);
     }
   }
   stairs(b,f,k,f.i===8);
@@ -270,12 +292,13 @@ export function dhritiPlaces(b,camp){
     view('Corridor',[6.26,60.5],[6.2,18],1);
     view('Lift',[3.6,64.46],[3.6,68.5]);
     const [a,c]=b.floors[1].rooms;
-    view('Twin room',a.point(.1,.58),a.point(.03,4.41),1,1.19);
+    view('Twin room',a.point(.1,.41),a.point(.03,4.41),1,1.41);
     view('Shared washroom',a.point(a.w/2,2.18),a.point(a.w/2,3.43),1,1.11);
-    view('Paired room',c.point(-.09,.54),c.point(0,4.3),1,1.22);
+    view('Paired room',c.point(-.09,.41),c.point(0,4.3),1,1.41);
     view('Landing',b.local(-262.95,331.72),[6.26,10.4],3);
   }else{
     view('East wing',[47.32,61],[47.32,24],4);
+    view('Night cafe',[47.58,57.68],[51.88,53.76]);
     view('Gym',[33.35,16.2],[29,7.3]);
     view('Lounge',[45.78,50.22],[42.08,51.73],1);
   }

@@ -1,3 +1,5 @@
+import { fitType } from './signage.js';
+import { wallStudy } from './renderStudy.js';
 // The campus: every mapped building with a facade style taken from photos, and the well-known spots in detail.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -78,12 +80,19 @@ export function buildCampus(D, sc, tex, X) {
       S: (u, v, w, d, h) => solid([Q(u - w / 2, v - d / 2), Q(u + w / 2, v - d / 2), Q(u + w / 2, v + d / 2), Q(u - w / 2, v + d / 2)], h), T: (t, u, y, v, w, h, o = {}) => { const q = Q(u, v); sign(t, q[0], y, q[1], -th + (o.ry || 0), w, h, o); } };
   };
   function sign(t, x, y, z, ry, w, h, o = {}) { // faces +z when ry is 0
-    const c = document.createElement('canvas'); c.width = Math.min(2048, Math.round((512 * w) / Math.max(h, w / 8))); c.height = Math.round((c.width * h) / w); const g = c.getContext('2d'), L = [].concat(t);
+    const c = document.createElement('canvas'); c.width = o.monument ? 1536 : Math.min(2048, Math.round((512 * w) / Math.max(h, w / 8))); c.height = Math.round((c.width * h) / w); const g = c.getContext('2d'), L = [].concat(t);
     if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, c.width, c.height); } o.draw?.(g, c.width, c.height);
     g.fillStyle = o.fg || '#f4f1ea'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    L.forEach((s, i) => { const lh = c.height / L.length; g.font = `${o.wt || 600} ${lh * (o.sz || 0.62)}px "Segoe UI","Nirmala UI",system-ui,sans-serif`; g.fillText(s, c.width / 2, lh * (i + 0.53), c.width * 0.92); });
+    L.forEach((line,i)=>{
+      if(!line)return;
+      const lh=c.height/L.length;
+      fitType(g,line,c.width*.92,lh*(o.sz||.62),o.wt||600);
+      g.fillText(line,c.width/2,lh*(i+.53));
+    });
     const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), pieces({ map: tx, transparent: !o.bg, roughness: 0.5, ...(o.glow ? { emissive: '#fff', emissiveMap: tx, emissiveIntensity: o.glow } : {}) })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; sc.add(m); return m;
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), pieces({ map: tx, transparent: !o.bg, depthWrite: !!o.bg, roughness: o.monument ? .44 : .62, ...(o.monument ? { bumpMap:tx,bumpScale:.003,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1 } : {}), ...(o.glow ? { emissive: '#fff', emissiveMap: tx, emissiveIntensity: o.glow } : {}) })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true;
+    if(o.monument)m.name='Name stone · '+o.monument;
+    sc.add(m); return m;
   }
 
   /* walls and roofs */
@@ -152,7 +161,6 @@ export function buildCampus(D, sc, tex, X) {
     B[b.i] = { ...building(b, k, f, k === 'main' ? { par: 1, directorate: b.i === 200 } : {}), b, c, k }; if (n) out.places.push({ n, p: b.p, c });
   }
 
-  const stone = (t, x, z, th) => { const k = at([x, z], th); k.B(0, 1.05, 0, 3.6, 1.5, 0.45, '#3b3b3c'); k.B(0, 0.18, 0, 4.2, 0.36, 1, '#6a655d'); k.T(t, 0, 1.15, 0.24, 3.2, 0.7, { wt: 400 }); k.S(0, 0, 3.6, 0.6, 2); };
 
   /* G Block canteen: white brick arch, blue board */
   if (B[20]) {
@@ -175,13 +183,12 @@ export function buildCampus(D, sc, tex, X) {
 
   /* under and around the library podium */
   buildUndercroft({ at, out, pool, solid, rn, roof });
-  for (const [n, i, x, z] of [['Vasudha Hall', 46, -14, 0], ['Ananta Hall', 49, -10, 0], ['Ira Hall', 59, -8, 0]]) if (B[i]) { const p = B[i].b.p, xm = Math.min(...p.map((q) => q[0])); stone(n, xm + x + 6, B[i].c[1] + z, Math.PI * 1.5 + 0); }
 
   /* street lamps and benches come from the road list, in main.js, through these */
   Object.assign(out, { box, cyl, at, solid, sign, J, TURN, pool, roof, edges, mid, building });
 
   /* surfaces used by hand-built places: laid stone, stained plaster, roof tiles (drawn in world metres) */
-  const ground0 = (key, frag, { worn: wo, ...o } = {}) => pieces(o, key + (wo === undefined ? '' : 'w' + wo), (s) => { s.uniforms.tK = { value: X.concrete_wall_008 }; s.uniforms.tK2 = { value: X.sandstone_cracks }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKn=normal;'); if (wo !== undefined) worn(wo)(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;uniform sampler2D tK,tK2;float hK(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}').replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 w=wPos();vec2 q=abs(vKn.y)>.7?w.xz:vec2(abs(vKn.x)>.5?w.z:w.x,w.y);${frag}}`); });
+  const ground0 = (key, frag, { worn: wo, ...o } = {}) => pieces(o, key + (wo === undefined ? '' : 'w' + wo), (s) => { s.uniforms.tK = { value: X.concrete_wall_008 }; s.uniforms.tK2 = { value: X.sandstone_cracks }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKn=normal;'); if (wo !== undefined) worn(wo)(s); if(X.concrete_wall_008R && (key==='plas'||key==='pnt')) wallStudy(s,X,key); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKn;uniform sampler2D tK,tK2;float hK(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}').replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 w=wPos();vec2 q=abs(vKn.y)>.7?w.xz:vec2(abs(vKn.x)>.5?w.z:w.x,w.y);${frag}}`); });
   const laid = (key, w, h, joint, vary, o) => ground0('laid' + key, `float row=floor(q.y/${h.toFixed(3)}),wd=${w.toFixed(3)}*(.8+.45*hK(vec2(row,3.1)));vec2 b=vec2(q.x/wd+hK(vec2(row,7.7)),q.y/${h.toFixed(3)});vec2 i=floor(b),e=(.5-abs(fract(b)-.5))*vec2(wd,${h.toFixed(3)});float a=max(fwidth(q.x),fwidth(q.y)),j=1.-smoothstep(.004,.012+a,min(e.x,e.y));float t=hK(i);vec3 g=texture2D(${key === 'marb' ? 'tK' : 'tK2'},q*.35+t*7.).rgb;float l=dot(g,vec3(.33))/${key === 'marb' ? '.45' : '.38'};
 diffuseColor.rgb*=(1.-${joint.toFixed(2)}*j*clamp(1.4-a*22.,.15,1.))*(1.+${vary.toFixed(2)}*(t-.5))*mix(1.,l,${key === 'marb' ? '.4' : '.38'})*mix(vec3(1.),vec3(1.05,.97,.93),hK(i+9.)*${(vary * 2).toFixed(2)});${key === 'marb' ? 'float v=abs(sin((q.x*1.7+q.y*.9+t*20.)+3.*texture2D(tK,q*.13+t).r*4.));diffuseColor.rgb*=mix(.78,1.,smoothstep(0.,.16,v));' : ''}`, o);
   const plaster = (o) => ground0('plas', 'float l=dot(texture2D(tK,q*.23).rgb,vec3(.33))/.45,m=dot(texture2D(tK,q*.031+.3).rgb,vec3(.33))/.45,st=dot(texture2D(tK,vec2(q.x*.42,q.y*.03)).rgb,vec3(.33))/.45;diffuseColor.rgb*=mix(1.,l,.25)*mix(1.,m,.2)*(1.-.16*smoothstep(.95,.7,st))*(1.-.22*exp(-max(q.y,0.)*2.2))*1.06;', o);

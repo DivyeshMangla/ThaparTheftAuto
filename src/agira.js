@@ -1,3 +1,4 @@
+import { nameStone } from './signage.js';
 import { foyer } from './residenceDetails.js';
 // Agira Hall (Hostel A), from a July 2025 photo with GPS, a resident's tour video, the satellite roof and photos of its twin buildings.
 // Sizes come from matching the photo to the map outline (about 5 px off in 1600). The west, north and outer east walls are partly guessed.
@@ -52,7 +53,7 @@ function buildAgira(api, K, V) {
   /* wall pieces, each `w` metres wide; a = where it starts, seen from outside, left to right */
   const P = {
     /* open stair landings where the wings meet: you can see through them */
-    O: (k, a, w) => { if(!V.interior)k.B(a + w / 2, F1 / 2 - 0.1, -0.15, w, F1 - 0.2, 0.3, GREY, pl); for (let i = 0; i < N; i++) { const y = F1 + i * FH; k.B(a + w / 2, y - 0.17, -0.72, w, 0.34, 1.44, SLAB); rail(k, a, a + w, y, -0.08); } k.B(a + w / 2, H - 0.35, -0.72, w, 1.1, 1.44, CREAM, pl); for (const s of [0.05, w - 0.05]) k.B(a + s, (F1 + H) / 2, -0.72, 0.1, H - F1, 1.44, CREAM, pl); },
+    O: (k, a, w) => { if(!V.interior)k.B(a + w / 2, F1 / 2 - 0.1, -0.15, w, F1 - 0.2, 0.3, GREY, pl); for (let i = 0; i < N; i++) { const y = F1 + i * FH; k.B(a + w / 2, y - 0.17, -0.72, w, 0.34, 1.44, SLAB); rail(k, a, a + w, y, -0.08); } k.B(a + w / 2, H - 0.35, -0.72, w, 1.1, 1.44, CREAM, pl); const pierDepth = V.interior ? 0.25 : 1.44; for (const s of [0.05, w - 0.05]) k.B(a + s, (F1 + H) / 2, -pierDepth / 2, 0.1, H - F1, pierDepth, CREAM, pl); },
     K: (k, a, w) => { k.B(a + w / 2, H / 2, -0.15, w, H, 0.3, CREAM, pl); },
     G: (k, a, w) => blind(k, a, a + w),
     /* balconies with a stepped red screen: three strips, shifted one strip at the fifth floor */
@@ -93,7 +94,7 @@ function buildAgira(api, K, V) {
     // Keep the outer bays above both links. Cut the walls and glazing only
     // at the ground-level west and east passages into the entrance hall.
     if(V.interior && (i===1||i===7)){
-      const emit=k.B, mid=(376.2-k.Q(0,0)[1])/Math.sin(k.th);
+      const emit=k.B, mid=(384.9-k.Q(0,0)[1])/Math.sin(k.th);
       k.B=(u,y,v,w,h,d,...args)=>{
         const a=u-w/2,b=u+w/2,l=mid-1.14,r=mid+1.14;
         if(y-h/2>=3.04||a>=r||b<=l)return emit(u,y,v,w,h,d,...args);
@@ -163,11 +164,14 @@ function buildAgira(api, K, V) {
     }else q.S(w / 2, -1.8, w, 3.8, 9); }
 
   /* name stone, flag pole, forecourt */
-  if (V.slab) { const s = at([-446.5, 385.6]); s.B(0, 1.05, 0, 1.5, 2.1, 0.35, V.slab === 1 ? '#8b8f92' : '#3a3d40', pl); s.S(0, 0, 1.5, 0.5, 2); s.T(V.name, 0, 1.35, 0.185, 0.95, 0.42, { wt: 600, bg: '#1d1f21', fg: '#ecebe6' }); }
-  else {
-    const s = at([-462.75, 394.5], -0.12); s.B(0, 0.31, 0, 2.75, 0.62, 0.62, '#17191b', gr); s.B(0, 1.32, 0, 2.6, 1.42, 0.3, '#33363a', gr); s.S(0, 0, 2.7, 0.6, 2); for (const u of [-1.75, 1.78]) for (const [y, r] of [[0.55, 0.52], [1.15, 0.46], [1.6, 0.34]]) K.ball(...[s.Q(u, 0)[0], y, s.Q(u, 0)[1]], r, r * 0.95);
-    s.T(V.pa, 0, 1.76, 0.16, 1.7, 0.34, { wt: 400, sz: 0.8, fg: '#e9e9e6' }); s.T(V.name, 0, 1.34, 0.16, 2.1, 0.46, { wt: 600, sz: 0.86, fg: '#f4f4f1' }); if (!V.pole) s.T('', -0.3, 1.6, 0.165, 0.14, 0.2, { draw: (g, w, h) => { g.fillStyle = '#e9b9a4'; g.beginPath(); g.moveTo(w * 0.55, 0); g.bezierCurveTo(w * 1.1, h * 0.5, w * 0.95, h, w * 0.5, h); g.bezierCurveTo(0, h, 0, h * 0.55, w * 0.55, 0); g.fill(); } });
-    s.T(V.hi, -0.86, 0.86, 0.16, 0.42, 0.2, { wt: 600, sz: 0.8, bg: V.pole ? '#1d1f21' : '#4a3a30' }); if (V.tag) s.T(V.tag, 0.42, 0.86, 0.16, 1.4, 0.2, { wt: 700, sz: 0.62, bg: V.pole ? '#1d1f21' : '#4c4f1c', fg: '#f5f1c8' });
+  const marker = V.slab ? at([-446.5, 385.6]) : at([-462.75, 394.5], -0.12);
+  nameStone(marker,V.name.split(' ')[0]);
+  for(const side of [-1,1])for(const [u,y,v,r] of [[1.79,.51,0,.5],[1.68,1.03,-.11,.4],[1.72,1.47,-.1,.32],[1.95,.79,.16,.34],[1.53,.41,.25,.24]]){
+    const [x,z]=marker.Q(side*u,v);
+    K.ball(x,y,z,r,r*1.14);
+  }
+  if(!V.slab){
+    const s=marker;
     const p = V.pole ? at([-462.7, 400]) : s, [u, v] = V.pole ? [0, 0] : [-4.9, -2.2]; if (V.pole) p.C(0, 0.08, 0, 1.5, 0.16, '#c9c6bc'); p.C(u, 0.16, v, 0.75, 0.32, '#e8e6df'); p.C(u, 0.42, v, 0.42, 0.24, '#e8e6df'); p.C(u, 4, v, 0.05, 7.4, '#eceded'); p.C(u, 7.75, v, 0.09, 0.12, '#c9a24a'); p.S(u, v, 0.8, 0.8, 1);
   }
   if (V.benches) for (const x of [-480, -472.5, -455, -449.5, -441]) { const q = at([x, 393.6]); q.B(0, 0.44, 0, 1.7, 0.05, 0.42, '#1f4a3a'); q.B(0, 0.8, -0.24, 1.7, 0.4, 0.05, '#1f4a3a', { rx: -0.15 }); for (const a of [-0.75, 0.75]) q.B(a, 0.3, 0, 0.06, 0.6, 0.46, '#183a2e'); q.S(0, 0, 1.7, 0.5, 1); }

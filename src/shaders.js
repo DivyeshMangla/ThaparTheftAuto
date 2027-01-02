@@ -1,3 +1,4 @@
+import { laneStudy, roadStudy } from './renderStudy.js';
 // Shared light, haze and the big materials: facades, ground, water, sky.
 import * as T from 'three';
 import { SUN } from './geometry.js';
@@ -185,11 +186,13 @@ diffuseColor.rgb=c;`)
       .replace('#include <normal_fragment_maps>', '{float k=clamp(1.-length(vViewPosition)/120.,0.,1.);normal=normalize((viewMatrix*vec4(gN.x*k,max(gN.z,.4),gN.y*k,0.)).xyz);}')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
       .replace('#include <lights_fragment_maps>', GI('(1.-.72*occ(vP).r)*(1.-.51*occ(vP).g)*.96').replace('radiance*=', 'radiance*=.45*'));
+    if(tex.rr) roadStudy(s,tex);
   });
 }
 
 /* cycle track (kind 0: red, white lines) and footpath (kind 1: tan pavers). uv is metres across and along */
 export const pathMat = (tex, kind) => lit(new T.MeshStandardMaterial({ roughness: 0.6, polygonOffset: true, polygonOffsetFactor: kind ? -2 : -4, polygonOffsetUnits: kind ? -2 : -4 }), 'path' + kind, (s) => {
+  if(tex.rr) laneStudy(s,tex,kind);
   Object.assign(s.uniforms, { tR: { value: tex.r }, tP: { value: tex.p }, tG: { value: tex.g } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=uv;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>

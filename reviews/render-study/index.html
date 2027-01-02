@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thapar · Campus rendering study</title>
+<style>
+*{box-sizing:border-box}body{background:#111513;color:#f4f3ed;font:16px/1.5 system-ui;margin:2.4vw auto;width:94%;max-width:1600px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}h1{font-size:clamp(24px,3.4vw,52px);letter-spacing:-.045em;margin:0}small,a{color:#bcd8ae}button,select{font:inherit;padding:.45em .78em;background:#222925;color:inherit;border:1px solid #465348;border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:#c0e9a6;color:#172217}nav{justify-content:flex-start;margin:1rem 0}#view{position:relative;overflow:hidden;aspect-ratio:16/9;background:#252a28;--cut:50%;border-radius:6px}img{display:block;position:absolute;width:100%;height:100%;object-fit:cover}#new{clip-path:inset(0 0 0 var(--cut))}#line{position:absolute;inset:0 auto 0 var(--cut);width:2px;background:white;box-shadow:0 0 4px #000}#line:after{position:absolute;top:50%;content:'↔';background:white;color:black;border-radius:50%;padding:.25em .5em;transform:translate(-50%,-50%)}#slider{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}#view:focus-within{outline:2px solid #c0e9a6}b{position:absolute;top:12px;left:12px;background:#141917df;font-size:13px;padding:.4em .8em;border-radius:4px}b:last-of-type{left:auto;right:12px}p{max-width:85ch;color:#d3d8d0}footer{font-size:.9rem;margin-bottom:3rem}#zoom{margin-left:auto}
+</style>
+<header><div><small>THAPAR THEFT AUTO &nbsp; / &nbsp; RENDER STUDY</small><h1>Campus in daylight</h1></div>
+<select id="base" aria-label="Left image"><option value="before">Original · adaptive 1152p</option><option value="control">Original · locked 1440p</option></select></header>
+<nav><button id="zoom" aria-pressed="false">Native crop</button></nav>
+<div id="view"><img id="old" alt="Original view"><img id="new" alt="Material and lighting study"><div id="line"></div><b id="label"></b><b>Study · 1440p</b><input type="range" id="slider" aria-label="Comparison divider" value="50"></div>
+<p id="note"></p>
+<footer><span>Drag the divider or use the arrow keys. Select locked 1440p to isolate the shading changes.</span><a id="left">Original JPEG</a><a id="right">Study JPEG</a></footer>
+<script>
+const el=id=>document.getElementById(id),data={
+ street:['Cycle avenue','Inspect the red surface, lane markings and shadows. Check the tree trunks and shrubs too. They still need a geometry pass.',.5,.78],
+ cafe:['Kravings','Compare the sunlit paving and shadow under the bench. The round tables still have sharp, uniform edges.',.6,.75],
+ hall:['Ananta Hall','Watch the screen openings and light under the entrance canopy. Fine patterns are a useful motion test.',.49,.42],
+ west:['Dhriti Hall','Compare the white portal, wall texture and recessed glass. The repetitive windows are an asset issue.',.5,.47]};
+let key='street',crop=false;
+function update(){
+ const [title,note,x,y]=data[key],base=el('base').value;
+ document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot===key));
+ el('note').textContent=note;el('label').textContent=base==='before'?'Original · 1152p':'Original · 1440p';
+ el('left').href=el('old').src=key+'-'+base+'.jpg';el('right').href=el('new').src=key+'-after.jpg';
+ for(const id of ['old','new']){const img=el(id);img.style.objectFit=crop?'none':'cover';img.style.objectPosition=crop?x*100+'% '+y*100+'%':'center'}
+ el('zoom').setAttribute('aria-pressed',crop);
+}
+for(const [id,[name]] of Object.entries(data)){const b=document.createElement('button');b.textContent=name;b.dataset.shot=id;b.onclick=()=>{key=id;update()};el('zoom').before(b)}
+el('zoom').onclick=()=>{crop=!crop;update()};el('slider').oninput=e=>el('view').style.setProperty('--cut',e.target.value+'%');el('base').onchange=update;update();
+</script></html>

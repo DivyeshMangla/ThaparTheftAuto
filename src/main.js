@@ -15,16 +15,31 @@ import { planPaths, plantPaths, buildPaths, besideTrack } from './paths.js';
 import { groundMaps, RECT, WIDE, widthOf, onFoot } from './ground.js';
 
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search);
+// Default to QHD. Preserve explicit DPR overrides for diagnostics and lighter devices.
+const quality=q.get('quality') || (q.has('dpr')?'adaptive':'2k');
+const study=quality==='2k';
+const locked=study || quality==='control';
+const ratio = () => locked ? Math.min(2560 / innerWidth, 1440 / innerHeight)
+  : Math.min(devicePixelRatio, +(q.get('dpr') || 1.25));
 const R = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
-R.setPixelRatio(Math.min(devicePixelRatio, +(q.get('dpr') || 1.25)));
+R.setPixelRatio(ratio());
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = T.NoToneMapping;
 document.body.prepend(R.domElement);
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.15, 4200), sunV = new T.Vector3(...SUN);
-sc.fog = new T.FogExp2(0xb4bdc6, 0.0006);
+sc.fog = new T.FogExp2(0xb4bdc6, study ? 0.00112 : 0.0006);
 
 const tl = new T.TextureLoader(), tex = (n, c) => tl.loadAsync('/tex/light/' + n + '.jpg').then((t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; });
 const names = ['sandstone_cracks', 'concrete_wall_008', 'forrest_ground_01', 'asphalt_02', 'concrete_pavers_02'], X = {};
 const jobs = names.flatMap((n) => [tex(n + '_diff', 1).then((t) => (X[n] = t)), tex(n + '_nor').then((t) => (X[n + 'N'] = t))]);
+if (study) {
+  for (const n of ['concrete_wall_008','asphalt_02','concrete_pavers_02']) {
+    jobs.push(tl.loadAsync('/tex/'+n+'_rough.jpg').then(t => {
+      t.wrapS=t.wrapT=T.RepeatWrapping;
+      t.anisotropy=8;
+      X[n+'R']=t;
+    }));
+  }
+}
 const gl = new GLTFLoader(), P = {};
 for (const n of ['shrub_a']) jobs.push(gl.loadAsync('/models/' + n + '.glb').then((g) => (P[n] = g.scene)));
 let sky; jobs.push(new HDRLoader().loadAsync('/tex/light/sky.hdr').then((t) => (sky = t)));
@@ -38,10 +53,10 @@ await Promise.all(jobs); $('msg').textContent = 'Building the campus…'; await 
   const az = ((bi % w) / w) * Math.PI * 2 - Math.PI, yaw = az - Math.atan2(SUN[2], SUN[0]);
   const cl = half ? T.DataUtils.toHalfFloat(6) : 6; const e = d.slice(); for (let i = 0; i < w * h * 4; i++) if (i % 4 < 3 && val(i) > 6) e[i] = cl;
   const env = new T.DataTexture(e, w, h, sky.format, sky.type); env.mapping = T.EquirectangularReflectionMapping; env.colorSpace = sky.colorSpace; env.minFilter = env.magFilter = T.LinearFilter; env.flipY = sky.flipY; env.needsUpdate = true;
-  sc.environmentRotation.y = yaw; sc.environmentIntensity = 2.6; const pm = new T.PMREMGenerator(R); sc.environment = pm.fromEquirectangular(env).texture;
+  sc.environmentRotation.y = yaw; sc.environmentIntensity = study ? 1.93 : 2.6; const pm = new T.PMREMGenerator(R); sc.environment = pm.fromEquirectangular(env).texture;
   sky.wrapS = T.RepeatWrapping; sky.needsUpdate = true; sc.add(skyDome(sky, yaw));
 }
-const sun = new T.DirectionalLight(new T.Color(1, 0.9, 0.755), 17); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+const sun = new T.DirectionalLight(new T.Color(1, 0.9, 0.755), study ? 15.5 : 17); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 420 }); sun.shadow.bias = -0.00012; sun.shadow.normalBias = 0.07; sun.shadow.radius = 2; sc.add(sun, sun.target);
 
 /* library: the baked light on every corner */
@@ -123,7 +138,7 @@ const GROWN = growTrees(), tr = [], sh = [];
 { let n = 0; for (const r of D.roads) { if (!/residential|unclassified|tertiary/.test(r.t)) continue; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; for (let u = 6; u < L - 5; u += 12.5) for (const s of [-1, 1]) { if (rn() < 0.12 || n > 1500) continue; const o = widthOf(r) / 2 + 8.2, x = a[0] + dx * u - dz * s * o, z = a[1] + dz * u + dx * s * o; if (x < -1650 || x > 1150 || z < -1100 || z > 1200 || inC(x, z) || edgeDist(D.campus, x, z) < 12 || roadGap(x, z) < 6.6 || nearSolid(x, z, 9)) continue; const w = 4.6 + rn() * 1.2, d = 5 + rn() * 1.4, Q = (p, q) => [x + dx * p - dz * q, z + dz * p + dx * q], p = [Q(-w, -d), Q(w, -d), Q(w, d), Q(-w, d)]; camp.building({ i: n, p, h: [] }, 'home' + (1 + Math.floor(rn() * 4)), 1 + Math.floor(rn() * 2.7), { plain: 1 }); n++; } } } }
 
 const maps = groundMaps(D, camp); U.tOcc.value = maps.occ; U.uRect.value.set(...RECT);
-const GT = { g: X.forrest_ground_01, gn: X.forrest_ground_01N, r: X.asphalt_02, rn: X.asphalt_02N, p: X.concrete_pavers_02, pn: X.concrete_pavers_02N };
+const GT = { g: X.forrest_ground_01, gn: X.forrest_ground_01N, r: X.asphalt_02, rn: X.asphalt_02N, p: X.concrete_pavers_02, pn: X.concrete_pavers_02N, rr:X.asphalt_02R, pr:X.concrete_pavers_02R };
 {
   const flat = (g, m, n) => { g.rotateX(Math.PI / 2); const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.computeVertexNormals(); const e = new T.Mesh(g, m); e.position.y = -0.02; e.receiveShadow = true; e.name = n; sc.add(e); };
   const r = (R) => [[R[0], R[1]], [R[0] + R[2], R[1]], [R[0] + R[2], R[1] + R[3]], [R[0], R[1] + R[3]]].map((p) => new T.Vector2(...p)), out = new T.Shape(r([-6000, -6000, 12000, 12000])); out.holes.push(new T.Path(r(RECT)));
@@ -348,10 +363,10 @@ addEventListener('mousemove', (e) => { if (!document.pointerLockElement) return;
 
 const comp = new EffectComposer(R, { frameBufferType: T.HalfFloatType });
 comp.addPass(new RenderPass(sc, cam));
-const ao = new N8AOPostPass(sc, cam, 4, 4); Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 2.2, halfRes: true, gammaCorrection: false }); ao.setQualityMode('Medium'); if (q.get('ao') !== '0') comp.addPass(ao);
-const EXPO = +(q.get('ev') || 0.3);
-R.toneMappingExposure = EXPO; comp.addPass(new EffectPass(cam, new BloomEffect({ intensity: 0.35, luminanceThreshold: 5, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.1 }), new BrightnessContrastEffect({ contrast: 0.15, brightness: 0.025 }), new SMAAEffect(), new VignetteEffect({ darkness: 0.35, offset: 0.3 })));
-const size = () => { comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+const ao = new N8AOPostPass(sc, cam, 4, 4); Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 2.2, halfRes: true, gammaCorrection: false }); if(study) Object.assign(ao.configuration,{aoRadius:1.05,distanceFalloff:.72,intensity:2.55}); ao.setQualityMode(study?'High':'Medium'); if (q.get('ao') !== '0') comp.addPass(ao);
+const EXPO = +(q.get('ev') || (study ? .345 : .3));
+R.toneMappingExposure = EXPO; comp.addPass(new EffectPass(cam, new BloomEffect({ intensity: study ? .12 : .35, luminanceThreshold: 5, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: study ? .018 : .1 }), new BrightnessContrastEffect({ contrast: study ? .105 : .15, brightness: study ? .005 : .025 }), new SMAAEffect(), new VignetteEffect({ darkness: study ? .22 : .35, offset: 0.3 })));
+const size = () => { if(locked) R.setPixelRatio(ratio()); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 let sharpened = false, lastYaw = 0, lastPitch = 0, movedAt = 0, stagedAt = 0;
 function frame(dt) {
   const f = (K.KeyW || K.ArrowUp || 0) - (K.KeyS || K.ArrowDown || 0), s = (K.KeyD || K.ArrowRight || 0) - (K.KeyA || K.ArrowLeft || 0), sp = (K.ShiftLeft ? 9 : 3) * dt;
@@ -382,7 +397,7 @@ look(VIEWS[q.get('v')] || VIEWS[1]); cam.position.set(x, y + 1.65, z); cam.rotat
 $('msg').textContent = 'Click to walk'; for (const p of camp.places.filter((p) => p.key).sort((a, b) => a.n.localeCompare(b.n))) { const b = document.createElement('button'); b.textContent = p.n; b.onclick = () => { $('start').hidden = $('map').hidden = true; goTo(p); }; $('map').append(b); } if (q.get('v')) $('start').hidden = true;
 let slow = 0, t0 = performance.now(), n = 0, tf = t0;
 const share = q.get('full') === null; let seen = performance.now(); addEventListener('focus', () => (seen = performance.now())); // a copy left open in the background draws 8 times a second, so it does not slow the one being played
-R.setAnimationLoop((t) => { if (document.hasFocus()) seen = t; else if (share && t - seen > 20000 && t - t0 < 120) { n = 0; tf = t; return; } frame(Math.min(0.05, (t - t0) / 1000)); t0 = t; if (++n % 30 === 0) { const ms = (t - tf) / 30, r = R.getPixelRatio(), top = Math.min(devicePixelRatio, +(q.get('dpr') || 1.25)); // drop resolution a little when the window is too big for the graphics chip
-  slow = ms > 25 && ms < 200 ? slow + 1 : ms < 15 ? slow - 1 : 0; if ((slow > 2 && r > 0.8) || (slow < -8 && r < top)) { R.setPixelRatio(Math.max(0.8, Math.min(top, r * (slow > 0 ? 0.85 : 1.1)))); size(); slow = 0; }
+R.setAnimationLoop((t) => { if (document.hasFocus()) seen = t; else if (share && t - seen > 20000 && t - t0 < 120) { n = 0; tf = t; return; } frame(Math.min(0.05, (t - t0) / 1000)); t0 = t; if (++n % 30 === 0) { const ms = (t - tf) / 30, r = R.getPixelRatio(), top = ratio(); // drop resolution a little when the window is too big for the graphics chip
+  slow = ms > 25 && ms < 200 ? slow + 1 : ms < 15 ? slow - 1 : 0; if (!locked && ((slow > 2 && r > 0.8) || (slow < -8 && r < top))) { R.setPixelRatio(Math.max(0.8, Math.min(top, r * (slow > 0 ? 0.85 : 1.1)))); size(); slow = 0; }
   $('fps').textContent = Math.round(30000 / (t - tf)) + ' fps'; tf = t; } });
 window.__go = (v) => { $('start').hidden = true; look(typeof v === 'object' ? v : VIEWS[v]); }; window.__goto = (n) => { $('start').hidden = true; goTo(camp.places.find((p) => p.n === n && p.go)); }; window.__s = { camp, maps, tr, U, D, comp, frame, R, sc, sun, cam, MAT, ao, W, get fly() { return fly; }, get pos() { return [x, y, z]; }, ground };

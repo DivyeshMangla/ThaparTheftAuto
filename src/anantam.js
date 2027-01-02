@@ -1,3 +1,4 @@
+import { nameStone } from './signage.js';
 // Anantam Hall (Hostel M): L-shaped towers round a raised garden deck.
 // Look: the 2025 walk-through in docs/references/anantam-hall. Layout and heights: the architects' plan, sections and 3D view, fitted to the mapped outlines (about 2 m off on average).
 // Guessed: the deck west of the centre tower, the back walls of the two western towers, which tower is Block B, room layouts behind the screens.
@@ -187,7 +188,8 @@ export function buildAnantam(api, K) {
     out.places.push({n:'Anantam · Gate',c:[-781,140],go:[[-782.2,139.3],[-779.5,147.6],1.81],key:1});
    }
   { const k = at([-783.9, 146.6], Math.PI * 0.5); k.B(0.9, 1.25, 0, 1.9, 1.9, 0.08, RED2); for (let i = 0; i < 8; i++) k.B(0.1 + i * 0.24, 1.25, 0.05, 0.05, 1.9, 0.05, RED); }
-  { const k = at([-797.5, 144.7], Math.PI - 0.06); k.B(0, 0.42, 0, 2.9, 0.84, 0.75, '#1d1f22', gr); k.B(0, 1.45, 0, 2.7, 1.25, 0.32, '#2d3034', gr); k.T('ਅਨੰਤਮ ਹਾਲ', 0, 1.82, 0.17, 1.8, 0.34, { wt: 400, sz: 0.8, fg: '#ecece8' }); k.T('Anantam Hall', 0, 1.42, 0.17, 2.3, 0.44, { wt: 600, sz: 0.84, fg: '#f4f4f1' }); k.T('अनंतम', -0.85, 1.02, 0.17, 0.5, 0.18, { wt: 600, sz: 0.8, bg: '#4a3a30' }); k.S(0, 0, 3, 0.8, 2); post(-797.5, 144.7, 3, 0.8, 0, 2); }
+  nameStone(at([-797.5,144.7],Math.PI-.06),'Anantam');
+  post(-797.5,144.7,3,.84,0,2.06);
   out.trees2.push([-790.5, 142.9, 1.25, 1.1], [-774, 143, 1.35, 1.2], [-803, 142.8, 1.2, 1.1], [-816, 143, 1.5, 1.3], [-828, 143, 1.4, 1.2], [-760, 143, 1.3, 1.2]);
   (out.keep ||= []).push(rect(-908, -732, 151.5, 284.5), rect(-787, -774, 140.5, 153));
   out.places.push({n:'Anantam · North facade',c:[-794,121],go:[[-816,121],[-785,159],14],key:1});
